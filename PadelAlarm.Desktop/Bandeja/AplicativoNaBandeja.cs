@@ -1,0 +1,180 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+using PadelAlarm.Core.Application;
+using PadelAlarm.Core.Domain;
+using PadelAlarm.Desktop.Desenho;
+using PadelAlarm.Desktop.Mensagens;
+using PadelAlarm.Desktop.Telas;
+
+namespace PadelAlarm.Desktop.Bandeja
+{
+    /// <summary>Mantem o processo vivo pelo icone da bandeja. So "desligar programa" e o Windows o encerram.</summary>
+    internal sealed class AplicativoNaBandeja : ApplicationContext
+    {
+        private readonly IConfiguracaoService _configuracaoService;
+        private readonly IAudioService _audioService;
+        private readonly IAgendador _agendador;
+        private readonly IRegistroDeBips _registro;
+        private readonly IMensageiro _mensageiro;
+        private readonly Action _descartarServicos;
+        private readonly JanelaPrincipal _janela;
+        private readonly ContextMenuStrip _menu = new ContextMenuStrip();
+        private readonly ToolStripMenuItem _itemDePausa;
+        private readonly Icon _iconeRodando = IconeDoApp.Criar(SystemInformation.SmallIconSize.Width, false);
+        private readonly Icon _iconePausado = IconeDoApp.Criar(SystemInformation.SmallIconSize.Width, true);
+        private readonly NotifyIcon _bandeja;
+        private bool _encerrado;
+
+        /// <param name="descartarServicos">Descarta o container, o que devolve o volume da musica.</param>
+        public AplicativoNaBandeja(
+            IConfiguracaoService configuracaoService,
+            IGradeService gradeService,
+            IAgendador agendador,
+            IAudioService audioService,
+            IRegistroDeBips registro,
+            IRelogio relogio,
+            CaminhosDoApp caminhos,
+            IMensageiro mensageiro,
+            Action descartarServicos)
+        {
+            _configuracaoService = configuracaoService;
+            _audioService = audioService;
+            _agendador = agendador;
+            _registro = registro;
+            _mensageiro = mensageiro;
+            _descartarServicos = descartarServicos;
+
+            _janela = new JanelaPrincipal(
+                configuracaoService, gradeService, agendador, audioService, registro, relogio, caminhos, mensageiro);
+            _janela.PausaSolicitada += (remetente, argumentos) => AlternarPausa();
+            _janela.SessaoEncerrada += (remetente, argumentos) => Encerrar();
+
+            ToolStripItem abrir = _menu.Items.Add("Abrir", null, (remetente, argumentos) => _janela.Abrir());
+            abrir.Font = new Font(abrir.Font, FontStyle.Bold);
+            _itemDePausa = new ToolStripMenuItem(string.Empty, null, (remetente, argumentos) => AlternarPausa());
+            _menu.Items.Add(_itemDePausa);
+            _menu.Items.Add(new ToolStripSeparator());
+            _menu.Items.Add("Desligar programa", null, (remetente, argumentos) => Desligar());
+
+            _bandeja = new NotifyIcon { ContextMenuStrip = _menu };
+            _bandeja.MouseClick += (remetente, argumentos) =>
+            {
+                if (argumentos.Button == MouseButtons.Left)
+                {
+                    _janela.Abrir();
+                }
+            };
+        }
+
+        internal JanelaPrincipal Janela
+        {
+            get { return _janela; }
+        }
+
+        internal string TextoDaPausa
+        {
+            get { return _itemDePausa.Text; }
+        }
+
+        public void Iniciar()
+        {
+            _janela.Preparar();
+            RecuperarVolumeDaMusica();
+            _agendador.Iniciar();
+            MostrarPausa();
+            _bandeja.Visible = true;
+            _janela.Abrir();
+        }
+
+        internal void AlternarPausa()
+        {
+            if (_agendador.Pausado)
+            {
+                _agendador.Retomar();
+            }
+            else
+            {
+                _agendador.Pausar();
+            }
+
+            MostrarPausa();
+        }
+
+        internal void Desligar()
+        {
+            if (_mensageiro.Confirmar(
+                "Desligar o PadelAlarm? Nenhum bip toca até o programa ser aberto de novo.", "Desligar programa"))
+            {
+                Encerrar();
+            }
+        }
+
+        /// <summary>
+        /// Sincrono do comeco ao fim: ao voltar daqui durante o desligamento do Windows, o processo pode morrer.
+        /// </summary>
+        internal void Encerrar()
+        {
+            if (_encerrado)
+            {
+                return;
+            }
+
+            _encerrado = true;
+            _janela.Encerrando = true;
+            _janela.PararDeEscutar();
+            TentarOuRegistrar(_janela.GravarPendencias, "Nao foi possivel gravar a configuracao ao desligar: ");
+            _janela.Hide();
+            _bandeja.Visible = false;
+            TentarOuRegistrar(_descartarServicos, "Falha ao desligar o audio: ");
+            ExitThread();
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                _bandeja.Dispose();
+                _menu.Dispose();
+                _janela.Dispose();
+                _iconeRodando.Dispose();
+                _iconePausado.Dispose();
+            }
+
+            base.Dispose(disposing);
+        }
+
+        private void RecuperarVolumeDaMusica()
+        {
+            // Se o app morreu no meio de um bip, o Chrome ficou mudo e so volta por aqui.
+            TentarOuRegistrar(
+                () =>
+                {
+                    ConfiguracaoDeAudio audio = _configuracaoService.Atual.Audio;
+                    _audioService.DefinirVolumeDaMusica(audio.DispositivoMusicaId, audio.VolumeMusica);
+                },
+                "Nao foi possivel recuperar o volume da musica na abertura: ");
+        }
+
+        private void TentarOuRegistrar(Action acao, string mensagem)
+        {
+            try
+            {
+                acao();
+            }
+            catch (Exception falha)
+            {
+                _registro.RegistrarFalha(mensagem + falha.Message);
+            }
+        }
+
+        private void MostrarPausa()
+        {
+            bool pausado = _agendador.Pausado;
+            _itemDePausa.Text = pausado ? "Retomar os bips" : "Pausar os bips";
+            _bandeja.Icon = pausado ? _iconePausado : _iconeRodando;
+            _bandeja.Text = pausado ? "PadelAlarm: PAUSADO, nenhum bip toca" : "PadelAlarm: rodando";
+            _janela.AtualizarEstado();
+        }
+    }
+}

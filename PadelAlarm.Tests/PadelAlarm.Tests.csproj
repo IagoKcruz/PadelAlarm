@@ -3,6 +3,7 @@
   <PropertyGroup>
     <!-- net48 para os testes rodarem no mesmo runtime do PC do clube -->
     <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 

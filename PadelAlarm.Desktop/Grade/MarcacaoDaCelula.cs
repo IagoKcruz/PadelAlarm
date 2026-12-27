@@ -1,0 +1,40 @@
+using System.Windows.Forms;
+using PadelAlarm.Core.Domain;
+
+namespace PadelAlarm.Desktop.Grade
+{
+    /// <summary>Os 3 checkboxes da celula: marcado significa que o bip toca.</summary>
+    internal static class MarcacaoDaCelula
+    {
+        public static CheckState Obter(ElementoDaMatriz elemento, ConfiguracaoBip configuracao)
+        {
+            switch (elemento)
+            {
+                case ElementoDaMatriz.BipFinal:
+                    return configuracao.FinalLigado ? CheckState.Checked : CheckState.Unchecked;
+                case ElementoDaMatriz.BipPreFinal:
+                    return configuracao.PreFinalLigado ? CheckState.Checked : CheckState.Unchecked;
+                default:
+                    if (configuracao.FinalLigado != configuracao.PreFinalLigado)
+                    {
+                        return CheckState.Indeterminate;
+                    }
+
+                    return configuracao.FinalLigado ? CheckState.Checked : CheckState.Unchecked;
+            }
+        }
+
+        public static string ObterRotulo(ElementoDaMatriz elemento)
+        {
+            switch (elemento)
+            {
+                case ElementoDaMatriz.BipFinal:
+                    return "Final";
+                case ElementoDaMatriz.BipPreFinal:
+                    return "Pré-final";
+                default:
+                    return "Todos";
+            }
+        }
+    }
+}

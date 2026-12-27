@@ -1,0 +1,81 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using PadelAlarm.Core.Application;
+using PadelAlarm.Core.Domain;
+
+namespace PadelAlarm.Desktop.Grade
+{
+    /// <summary>Situacoes em que um bip configurado nao vai tocar, e que os services aceitam sem reclamar.</summary>
+    internal static class AvisosDaConfiguracao
+    {
+        private const int MaximoDeHorariosListados = 4;
+
+        public static bool PreFinalNaoCabe(Horario horario, ConfiguracaoBip efetiva)
+        {
+            return efetiva.PreFinalLigado && efetiva.MinutosPreFinal >= horario.Duracao.TotalMinutes;
+        }
+
+        public static IReadOnlyList<string> Obter(
+            ConfiguracaoDoApp configuracao,
+            IReadOnlyList<string> sons,
+            string pastaSons,
+            DateTime agora)
+        {
+            List<string> avisos = new List<string>();
+            AdicionarHorariosSemDias(avisos, configuracao.Grade);
+            AdicionarSomAusente(avisos, "pré-final", configuracao.PadraoGlobal.SomPreFinal, sons, pastaSons);
+            AdicionarSomAusente(avisos, "final", configuracao.PadraoGlobal.SomFinal, sons, pastaSons);
+            AdicionarPreFinalQueNaoCabe(avisos, configuracao, agora);
+            return avisos;
+        }
+
+        private static void AdicionarHorariosSemDias(List<string> avisos, GradeSemanal grade)
+        {
+            int quantidade = grade.Horarios
+                .Count(horario => Calendario.DiasDaSemana.Any(dia => grade.ObterCelula(horario.Id, dia) == null));
+            if (quantidade > 0)
+            {
+                avisos.Add((quantidade == 1 ? "1 horário ainda não toca" : quantidade + " horários ainda não tocam")
+                    + ": clique em \"Configurar para os dias da semana\", na aba Grade.");
+            }
+        }
+
+        private static void AdicionarSomAusente(
+            List<string> avisos,
+            string bip,
+            string som,
+            IReadOnlyList<string> sons,
+            string pastaSons)
+        {
+            if (string.IsNullOrEmpty(som))
+            {
+                avisos.Add("O bip " + bip + " não vai tocar: nenhum som foi escolhido.");
+            }
+            else if (!sons.Contains(som, StringComparer.OrdinalIgnoreCase))
+            {
+                avisos.Add("O bip " + bip + " não vai tocar: o arquivo " + som + " não está em " + pastaSons + ".");
+            }
+        }
+
+        private static void AdicionarPreFinalQueNaoCabe(
+            List<string> avisos,
+            ConfiguracaoDoApp configuracao,
+            DateTime agora)
+        {
+            List<Horario> afetados = configuracao.Grade.Horarios
+                .Where(horario => PreFinalNaoCabe(
+                    horario,
+                    CascataDeConfiguracao.Resolver(configuracao.PadraoGlobal, horario, null, agora)))
+                .ToList();
+            if (afetados.Count > 0)
+            {
+                avisos.Add("O pré-final não toca em "
+                    + (afetados.Count > MaximoDeHorariosListados
+                        ? afetados.Count + " horários"
+                        : string.Join(", ", afetados))
+                    + ": os minutos de antecedência são iguais ou maiores que a duração do horário.");
+            }
+        }
+    }
+}
