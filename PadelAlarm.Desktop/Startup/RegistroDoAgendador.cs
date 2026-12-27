@@ -1,4 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
+using PadelAlarm.Core.Application;
+using PadelAlarm.Infrastructure.Registro;
+using PadelAlarm.Infrastructure.Relogio;
 
 namespace PadelAlarm.Desktop.Startup
 {
@@ -7,6 +10,9 @@ namespace PadelAlarm.Desktop.Startup
     {
         public static void Registrar(IServiceCollection services)
         {
+            services.AddSingleton<IRelogio, RelogioDoSistema>();
+            services.AddSingleton<IRegistroDeBips, RegistroDeBipsEmArquivo>();
+            services.AddSingleton<IAgendador, AgendadorService>();
         }
     }
 }
