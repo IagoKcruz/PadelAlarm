@@ -1,0 +1,279 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using PadelAlarm.Core.Application;
+using PadelAlarm.Core.Domain;
+
+namespace PadelAlarm.Infrastructure.Audio
+{
+    public sealed class AudioService : IAudioService
+    {
+        private static readonly string[] ExtensoesDeSom = { ".wav", ".mp3", ".wma", ".m4a" };
+        private static readonly TimeSpan LimiteParaEncerrar = TimeSpan.FromSeconds(5);
+
+        private readonly CaminhosDoApp _caminhos;
+        private readonly IRegistroDeBips _registro;
+        private readonly ICoreAudio _coreAudio;
+        private readonly IReprodutorDeSom _reprodutor;
+        private readonly ControleDaMusica _musica;
+        private readonly SemaphoreSlim _fila = new SemaphoreSlim(1, 1);
+        private readonly CancellationTokenSource _encerramento = new CancellationTokenSource();
+        private int _encerrado;
+
+        public AudioService(CaminhosDoApp caminhos, IRegistroDeBips registro)
+            : this(caminhos, registro, new CoreAudioDoWindows(), new ReprodutorWasapi(), new CronometroDoSistema())
+        {
+        }
+
+        internal AudioService(
+            CaminhosDoApp caminhos,
+            IRegistroDeBips registro,
+            ICoreAudio coreAudio,
+            IReprodutorDeSom reprodutor,
+            ICronometro cronometro)
+        {
+            _caminhos = caminhos;
+            _registro = registro;
+            _coreAudio = coreAudio;
+            _reprodutor = reprodutor;
+            _musica = new ControleDaMusica(coreAudio, cronometro, registro);
+        }
+
+        /// <summary>Para os testes acionarem sem esperar o temporizador.</summary>
+        internal ControleDaMusica Musica
+        {
+            get { return _musica; }
+        }
+
+        public IReadOnlyList<DispositivoDeSaida> ListarDispositivos()
+        {
+            LancarSeEncerrado();
+            try
+            {
+                return ExecutarEmMta(_coreAudio.ListarDispositivos);
+            }
+            catch (Exception excecao)
+            {
+                _registro.RegistrarFalha("Nao foi possivel listar os dispositivos de audio: " + excecao.Message);
+                return new DispositivoDeSaida[0];
+            }
+        }
+
+        public IReadOnlyList<string> ListarSons()
+        {
+            if (!Directory.Exists(_caminhos.PastaSons))
+            {
+                return new string[0];
+            }
+
+            return Directory.EnumerateFiles(_caminhos.PastaSons)
+                .Where(arquivo => ExtensoesDeSom.Contains(Path.GetExtension(arquivo), StringComparer.OrdinalIgnoreCase))
+                .Select(Path.GetFileName)
+                .OrderBy(nome => nome, StringComparer.CurrentCultureIgnoreCase)
+                .ToList();
+        }
+
+        public int? ObterVolumeDaMusica(string dispositivoMusicaId)
+        {
+            LancarSeEncerrado();
+            return ExecutarEmMta(() => _musica.ObterVolume(dispositivoMusicaId));
+        }
+
+        public bool DefinirVolumeDaMusica(string dispositivoMusicaId, int volume)
+        {
+            LancarSeEncerrado();
+            if (volume < 0 || volume > ConfiguracaoDeAudio.VolumeMaximo)
+            {
+                throw new ArgumentOutOfRangeException(nameof(volume), "O volume deve estar entre 0 e 100.");
+            }
+
+            return ExecutarEmMta(() => _musica.DefinirVolume(dispositivoMusicaId, volume));
+        }
+
+        public Task TocarBipAsync(string som, ConfiguracaoDeAudio configuracao, CancellationToken cancellationToken)
+        {
+            LancarSeEncerrado();
+            if (configuracao == null)
+            {
+                throw new ArgumentNullException(nameof(configuracao));
+            }
+
+            // Task.Run leva para uma thread MTA, sem o contexto da UI.
+            return Task.Run(() => TocarNaVezAsync(som, configuracao, cancellationToken));
+        }
+
+        public Task TestarSomAsync(string som, ConfiguracaoDeAudio configuracao, CancellationToken cancellationToken)
+        {
+            return TocarBipAsync(som, configuracao, cancellationToken);
+        }
+
+        /// <summary>Interrompe o bip em curso e espera a musica voltar ao volume configurado.</summary>
+        public void Dispose()
+        {
+            if (Interlocked.Exchange(ref _encerrado, 1) != 0)
+            {
+                return;
+            }
+
+            ExecutarEmMta(() =>
+            {
+                _encerramento.Cancel();
+                return _fila.Wait(LimiteParaEncerrar);
+            });
+
+            // _fila e _encerramento ficam para o GC: chamadas ainda na fila precisam deles para sair canceladas.
+            _musica.Dispose();
+        }
+
+        private async Task TocarNaVezAsync(
+            string som,
+            ConfiguracaoDeAudio configuracao,
+            CancellationToken cancellationToken)
+        {
+            using (CancellationTokenSource vinculado =
+                CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _encerramento.Token))
+            {
+                await _fila.WaitAsync(vinculado.Token).ConfigureAwait(false);
+                try
+                {
+                    await TocarComAlternativaAsync(LocalizarSom(som), configuracao, vinculado.Token)
+                        .ConfigureAwait(false);
+                }
+                finally
+                {
+                    _fila.Release();
+                }
+            }
+        }
+
+        private async Task TocarComAlternativaAsync(
+            string arquivo,
+            ConfiguracaoDeAudio configuracao,
+            CancellationToken cancellationToken)
+        {
+            string dispositivoBip = ResolverComRegistro(configuracao.DispositivoBipId, "dos bips");
+            try
+            {
+                await TocarNoDispositivoAsync(arquivo, dispositivoBip, configuracao, cancellationToken)
+                    .ConfigureAwait(false);
+            }
+            catch (Exception excecao) when (!(excecao is OperationCanceledException) && Sumiu(dispositivoBip))
+            {
+                _registro.RegistrarFalha(
+                    "O dispositivo dos bips sumiu durante o toque; tocando de novo no dispositivo padrao.");
+                await TocarNoDispositivoAsync(
+                    arquivo,
+                    _coreAudio.ResolverDispositivo(null),
+                    configuracao,
+                    cancellationToken).ConfigureAwait(false);
+            }
+        }
+
+        private async Task TocarNoDispositivoAsync(
+            string arquivo,
+            string dispositivoBip,
+            ConfiguracaoDeAudio configuracao,
+            CancellationToken cancellationToken)
+        {
+            if (dispositivoBip == null)
+            {
+                throw new InvalidOperationException("O Windows nao tem nenhum dispositivo de saida de audio ativo.");
+            }
+
+            string dispositivoMusica = ResolverComRegistro(configuracao.DispositivoMusicaId, "da musica");
+            using (IReproducaoDeSom reproducao = _reprodutor.Preparar(arquivo, dispositivoBip))
+            {
+                MaximizarSessaoDoApp(dispositivoBip);
+                try
+                {
+                    if (dispositivoMusica == dispositivoBip)
+                    {
+                        await _musica.AbaixarAsync(dispositivoMusica, configuracao.VolumeMusica, cancellationToken)
+                            .ConfigureAwait(false);
+                    }
+
+                    await reproducao.TocarAsync(cancellationToken).ConfigureAwait(false);
+                }
+                finally
+                {
+                    await _musica.RestaurarAsync(cancellationToken).ConfigureAwait(false);
+                }
+            }
+        }
+
+        private string LocalizarSom(string som)
+        {
+            if (string.IsNullOrWhiteSpace(som))
+            {
+                throw new ArgumentException("Nenhum som foi escolhido.", nameof(som));
+            }
+
+            if (som != Path.GetFileName(som))
+            {
+                throw new ArgumentException("O som deve ser um arquivo da pasta de sons: " + som, nameof(som));
+            }
+
+            string arquivo = Path.Combine(_caminhos.PastaSons, som);
+            if (!File.Exists(arquivo))
+            {
+                throw new FileNotFoundException("O arquivo de som nao existe: " + som, arquivo);
+            }
+
+            return arquivo;
+        }
+
+        private string ResolverComRegistro(string dispositivoId, string uso)
+        {
+            string resolvido = _coreAudio.ResolverDispositivo(dispositivoId);
+            if (!string.IsNullOrEmpty(dispositivoId)
+                && !string.Equals(resolvido, dispositivoId, StringComparison.OrdinalIgnoreCase))
+            {
+                _registro.RegistrarFalha(
+                    "O dispositivo " + uso + " nao esta disponivel; usando o padrao do Windows. Id: " + dispositivoId);
+            }
+
+            return resolvido;
+        }
+
+        private bool Sumiu(string dispositivo)
+        {
+            return dispositivo != null
+                && !string.Equals(
+                    _coreAudio.ResolverDispositivo(dispositivo),
+                    dispositivo,
+                    StringComparison.OrdinalIgnoreCase);
+        }
+
+        private void MaximizarSessaoDoApp(string dispositivo)
+        {
+            try
+            {
+                _coreAudio.MaximizarSessaoDoApp(dispositivo);
+            }
+            catch (Exception excecao)
+            {
+                // Um bip mais baixo ainda e melhor do que nenhum.
+                _registro.RegistrarFalha("Nao foi possivel por o bip em 100%: " + excecao.Message);
+            }
+        }
+
+        private void LancarSeEncerrado()
+        {
+            if (Volatile.Read(ref _encerrado) != 0)
+            {
+                throw new ObjectDisposedException(nameof(AudioService));
+            }
+        }
+
+        /// <summary>A thread da UI e STA; os objetos COM de audio ficam todos em MTA.</summary>
+        private static T ExecutarEmMta<T>(Func<T> acao)
+        {
+            return Thread.CurrentThread.GetApartmentState() == ApartmentState.MTA
+                ? acao()
+                : Task.Run(acao).GetAwaiter().GetResult();
+        }
+    }
+}
