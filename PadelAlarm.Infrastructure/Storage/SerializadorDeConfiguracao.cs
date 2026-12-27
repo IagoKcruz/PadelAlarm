@@ -1,0 +1,71 @@
+using System.IO;
+using System.Text;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using Newtonsoft.Json.Serialization;
+using PadelAlarm.Core.Domain;
+using PadelAlarm.Infrastructure.Storage.Documentos;
+
+namespace PadelAlarm.Infrastructure.Storage
+{
+    internal sealed class SerializadorDeConfiguracao
+    {
+        // Com BOM, o Bloco de Notas do Windows 7 salva de volta em UTF-8; sem ele, um som com acento sairia em ANSI.
+        private static readonly Encoding Codificacao = new UTF8Encoding(true, true);
+
+        private readonly MigradorDeConfiguracao _migrador;
+        private readonly JsonSerializer _serializer = JsonSerializer.Create(new JsonSerializerSettings
+        {
+            ContractResolver = new CamelCasePropertyNamesContractResolver(),
+            Formatting = Formatting.Indented
+        });
+
+        public SerializadorDeConfiguracao(MigradorDeConfiguracao migrador)
+        {
+            _migrador = migrador;
+        }
+
+        public byte[] Serializar(ConfiguracaoDoApp configuracao)
+        {
+            using (MemoryStream memoria = new MemoryStream())
+            {
+                using (StreamWriter escritor = new StreamWriter(memoria, Codificacao))
+                {
+                    _serializer.Serialize(escritor, ConversorDeDocumento.ParaDocumento(configuracao));
+                }
+
+                return memoria.ToArray();
+            }
+        }
+
+        /// <summary>Lanca excecao se o conteudo nao formar uma configuracao valida.</summary>
+        public ConfiguracaoDoApp Desserializar(byte[] conteudo, out int? versaoMigrada)
+        {
+            JObject json = LerJson(conteudo);
+            int versaoOriginal = _migrador.Migrar(json);
+            versaoMigrada = _migrador.PrecisaMigrar(versaoOriginal) ? versaoOriginal : (int?)null;
+            return ConversorDeDocumento.ParaDominio(json.ToObject<ConfiguracaoDocumento>(_serializer));
+        }
+
+        private static JObject LerJson(byte[] conteudo)
+        {
+            using (StreamReader texto = new StreamReader(new MemoryStream(conteudo), Codificacao, true))
+            using (JsonTextReader leitor = new JsonTextReader(texto) { DateParseHandling = DateParseHandling.None })
+            {
+                JObject json = JObject.Load(
+                    leitor,
+                    new JsonLoadSettings { DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error });
+
+                while (leitor.Read())
+                {
+                    if (leitor.TokenType != JsonToken.Comment)
+                    {
+                        throw new InvalidDataException("Ha conteudo sobrando depois do fim do JSON.");
+                    }
+                }
+
+                return json;
+            }
+        }
+    }
+}
