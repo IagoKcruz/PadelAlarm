@@ -17,6 +17,9 @@ namespace PadelAlarm.Core.Application
         /// <summary>O som a substituir esta tocando agora; o anterior continua intacto.</summary>
         SomEmUso = 12,
 
-        FalhaDeAcesso = 13
+        FalhaDeAcesso = 13,
+
+        /// <summary>Windows 7 N ou KN, sem Media Foundation.</summary>
+        SemSuporteAMp3 = 14
     }
 }

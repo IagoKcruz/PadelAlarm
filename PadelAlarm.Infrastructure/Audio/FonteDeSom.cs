@@ -13,11 +13,23 @@ namespace PadelAlarm.Infrastructure.Audio
         // O WasapiOut para o dispositivo sem conferir se o buffer esvaziou: sem esta folga o fim do som seria cortado.
         private static readonly TimeSpan SilencioNoFim = TimeSpan.FromMilliseconds(300);
 
+        // O Media Foundation reabre o arquivo pelo caminho a cada trecho: sem isto, substituir um MP3 durante o bip
+        // misturaria o som antigo com o novo.
+        private readonly FileStream _trava;
         private readonly WaveStream _leitor;
 
         public FonteDeSom(string arquivo)
         {
-            _leitor = Abrir(arquivo);
+            _trava = File.OpenRead(arquivo);
+            try
+            {
+                _leitor = Abrir(arquivo);
+            }
+            catch
+            {
+                _trava.Dispose();
+                throw;
+            }
         }
 
         public long Posicao
@@ -49,24 +61,27 @@ namespace PadelAlarm.Infrastructure.Audio
             return new OffsetSampleProvider(amostras) { LeadOut = SilencioNoFim }.ToWaveProvider();
         }
 
-        /// <summary>Le ate o fim, sem tocar, e devolve quanto som saiu. Depois disso a fonte esta esgotada.</summary>
-        public TimeSpan DecodificarTudo()
+        /// <summary>Decodifica sem tocar, ate o fim ou ate passar do limite, e devolve quanto som saiu.</summary>
+        public TimeSpan DecodificarAte(TimeSpan limite)
         {
             byte[] dados = new byte[_leitor.WaveFormat.BlockAlign * QuadrosPorLeitura];
+            TimeSpan decodificado = TimeSpan.Zero;
             long total = 0;
             int lidos;
-            while ((lidos = _leitor.Read(dados, 0, dados.Length)) > 0)
+            while (decodificado <= limite && (lidos = _leitor.Read(dados, 0, dados.Length)) > 0)
             {
                 total += lidos;
+                decodificado = TimeSpan.FromSeconds(
+                    (double)total / _leitor.WaveFormat.BlockAlign / _leitor.WaveFormat.SampleRate);
             }
 
-            return TimeSpan.FromSeconds(
-                (double)total / _leitor.WaveFormat.BlockAlign / _leitor.WaveFormat.SampleRate);
+            return decodificado;
         }
 
         public void Dispose()
         {
             _leitor.Dispose();
+            _trava.Dispose();
         }
 
         private static WaveStream Abrir(string arquivo)

@@ -13,15 +13,20 @@ namespace PadelAlarm.Infrastructure.Audio
         private const long BytesPorMegabyte = 1024 * 1024;
         private const int SegundosMaximos = 30;
 
+        private static readonly TimeSpan DuracaoMaxima = TimeSpan.FromSeconds(SegundosMaximos);
+
+        // O decodificador pode descartar o silencio que todo codificador de MP3 poe no comeco e no fim.
+        private static readonly TimeSpan FolgaDoDecodificador = TimeSpan.FromMilliseconds(200);
+
         private static readonly CultureInfo Portugues = CultureInfo.GetCultureInfo("pt-BR");
 
         public static void ValidarExtensao(string nome)
         {
-            if (!EhWav(nome))
+            if (!TemExtensao(nome, ".wav") && !TemExtensao(nome, ".mp3"))
             {
                 throw new SomRecusadoException(
                     MotivoDaRecusaDeSom.ExtensaoNaoAceita,
-                    "O arquivo \"" + nome + "\" não é de um tipo aceito. Escolha um arquivo .wav.");
+                    "O arquivo \"" + nome + "\" não é de um tipo aceito. Escolha um arquivo .wav ou .mp3.");
             }
         }
 
@@ -46,13 +51,14 @@ namespace PadelAlarm.Infrastructure.Audio
         {
             try
             {
-                InspecaoDeWav.Validar(arquivo, nome);
-                using (FonteDeSom fonte = new FonteDeSom(arquivo))
+                if (TemExtensao(nome, ".mp3"))
                 {
-                    if (fonte.DecodificarTudo() == TimeSpan.Zero)
-                    {
-                        throw CriarRecusaDeCorrompido(nome);
-                    }
+                    ValidarMp3(arquivo, nome);
+                }
+                else
+                {
+                    InspecaoDeWav.Validar(arquivo, nome);
+                    Decodificar(arquivo, nome);
                 }
             }
             catch (Exception excecao) when (!(excecao is SomRecusadoException))
@@ -90,9 +96,52 @@ namespace PadelAlarm.Infrastructure.Audio
                     + "Copie ou baixe o arquivo de novo.");
         }
 
-        private static bool EhWav(string nome)
+        private static void ValidarMp3(string arquivo, string nome)
         {
-            return string.Equals(Path.GetExtension(nome), ".wav", StringComparison.OrdinalIgnoreCase);
+            TimeSpan prometido = InspecaoDeMp3.Validar(arquivo, nome);
+            TimeSpan decodificado;
+            try
+            {
+                decodificado = Decodificar(arquivo, nome);
+            }
+            catch (Exception excecao) when (SuporteAMp3.Falta(excecao))
+            {
+                throw new SomRecusadoException(
+                    MotivoDaRecusaDeSom.SemSuporteAMp3,
+                    "Este Windows não tem suporte a MP3. Use um arquivo WAV.");
+            }
+
+            if (decodificado > DuracaoMaxima)
+            {
+                // Sem dizer quanto tem: a leitura para no limite, e a duracao escrita no MP3 pode ser so estimada.
+                throw new SomRecusadoException(
+                    MotivoDaRecusaDeSom.DuracaoAcimaDoLimite,
+                    "O som \"" + nome + "\" é comprido demais: tem mais de 30 segundos, que é o limite.");
+            }
+
+            if (decodificado < prometido - FolgaDoDecodificador)
+            {
+                throw CriarRecusaDeCorrompido(nome);
+            }
+        }
+
+        private static TimeSpan Decodificar(string arquivo, string nome)
+        {
+            using (FonteDeSom fonte = new FonteDeSom(arquivo))
+            {
+                TimeSpan decodificado = fonte.DecodificarAte(DuracaoMaxima);
+                if (decodificado == TimeSpan.Zero)
+                {
+                    throw CriarRecusaDeCorrompido(nome);
+                }
+
+                return decodificado;
+            }
+        }
+
+        private static bool TemExtensao(string nome, string extensao)
+        {
+            return string.Equals(Path.GetExtension(nome), extensao, StringComparison.OrdinalIgnoreCase);
         }
 
         /// <summary>Para cima, senao um arquivo pouco acima do limite apareceria como igual a ele.</summary>
