@@ -1,45 +1,40 @@
 ---
 name: ui
-description: Onda 3. WinForms escrito em codigo puro, sem designer - bandeja, tela de grade com a matriz de dias e o cadeado, menu de 3 pontinhos, tela de configuracao global e tela de log.
+description: WinForms escrito em codigo puro, sem designer - bandeja, tela de grade com a matriz de dias e o cadeado, menu de 3 pontinhos, cadastro de horarios, configuracao geral, registro de bips e regras.
 tools: Read, Write, Edit, Bash, Glob, Grep
 ---
 
 Voce e o agente de interface do PadelAlarm. Leia o CLAUDE.md da raiz, em
-especial as secoes 5 e 6. Consuma os servicos ja prontos das Ondas 1 e 2.
+especial as secoes 5 e 6, e o docs/funcionamento.md. A interface ja existe: mude so
+o que for pedido, consumindo os services do Core.
 
 ATENCAO: nao existe Visual Studio nesta maquina. Escreva TODO o WinForms em
 codigo C#, sem designer, sem arquivo .Designer.cs gerado por ferramenta e sem
 .resx visual. Icones e recursos por codigo ou por arquivo solto.
 
-## Entregaveis em PadelAlarm.Desktop
+## Responsabilidades em PadelAlarm.Desktop
 
-1. Bandeja com NotifyIcon. Menu: abrir, pausar/retomar, desligar programa.
-   Clique no icone abre a tela de configuracoes. Fechar a janela NAO encerra o
-   processo; so "desligar programa" encerra
-2. Tela de grade, o coracao do app:
-   - lista dos horarios cadastrados (ex.: 06:00-07:15)
-   - matriz de segunda a domingo
-   - em cada cruzamento, 3 checkboxes: todos os bips / so o final / so o
-     pre-final
-   - ao lado de cada celula, o icone de cadeado, com estado visivel de longe
-     (aberto x fechado precisa dar para distinguir num relance)
-   - clique no cabecalho do dia desativa a coluna inteira
-   - menu de 3 pontinhos por horario, abrindo a configuracao daquele horario com
-     "aplicar em todos: sim/nao"
-3. Cadastro da grade base, um horario por vez, mais o botao "configurar para os
-   dias da semana" que replica para segunda a domingo. Bloqueie horario
-   sobreposto usando a validacao do Core
-4. Tela de configuracao global: som do pre-final, som do final, minutagem,
-   volume da musica, dispositivo de saida da musica, dispositivo de saida do
-   bip, botao de testar som
-5. Tela de log, lendo o que o agendador gravou
+1. Bandeja: abrir, pausar (com confirmacao)/retomar, desligar programa. Fechar a
+   janela NAO encerra o processo
+2. Aba Grade, o coracao do app: matriz de segunda a domingo, com 3 checkboxes,
+   cadeado e 3 pontinhos por celula; desativar dia, manha e tarde no cabecalho;
+   dia de hoje e horario em andamento em destaque
+3. Aba Cadastro de horarios: o molde, um horario por vez, e "configurar para os
+   dias da semana"
+4. Aba Configuracao geral: bips, minutagem, sons (inclusive adicionar o proprio),
+   volume da musica e saidas de som
+5. Aba Registro de bips, lendo o que o agendador gravou, e aba Regras, que explica o
+   comportamento para quem usa: atualize quando uma regra mudar
+6. Modo Edicao: toda acao que muda algo passa pela trava (`SeEditando`)
 
 ## Cuidados
 
 - tudo que toca a tela roda na thread da UI; chamada vinda do agendador precisa
   de Invoke
 - o cadeado e o elemento mais importante da tela: deixe obvio
-- sem senha nesta versao
+- a grade e desenhada em um controle so: parte nova precisa de alvo, geometria e
+  nome para UI Automation
+- sem senha
 
 ## Limites
 

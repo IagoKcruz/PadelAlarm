@@ -1,4 +1,4 @@
-# Pesquisa - Onda 0
+# Pesquisa
 
 Data: 27/12/2026. Alvo: Windows 7 SP1 + .NET Framework 4.8. Nada aqui muda o
 escopo do CLAUDE.md; o que diverge esta em "Perguntar ao Iago".
@@ -21,7 +21,7 @@ Nada foi executado: nenhum teste rodou em Windows 7 nem no PC do clube.
    Chrome pode ficar mudo ate depois de reiniciar o PC.
 4. Registro e pasta Startup so abrem o app no logon. Para reabrir quando alguem
    fecha, precisa do Agendador de Tarefas (ou de um segundo processo).
-5. Duas coisas para olhar no PC do clube antes da Onda 2: por onde o som sai (se
+5. Duas coisas para olhar no PC do clube antes da instalacao: por onde o som sai (se
    for pelo monitor, ele pode sumir com o monitor desligado) e se o relogio esta
    uma hora adiantado por causa do horario de verao extinto.
 

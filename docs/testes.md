@@ -1,51 +1,42 @@
-# Testes - v2
+# Testes
 
-Data: 28/12/2026. Base: commit 4af4681. Tudo rodou no PC de desenvolvimento
-(Windows 11). Nada aqui rodou em Windows 7 nem no PC do clube.
+## Como rodar
 
-## Resultado
+Compilar em Debug: `PadelAlarm.Desktop\bin\Release\net48` tem o `config.json` de
+uso real do Iago, e abrir o app ali mexe nele.
 
-| Item | Resultado |
+```
+dotnet build -c Debug
+dotnet test -c Debug --no-build
+```
+
+Tem que dar 0 avisos e todos os testes aprovados. Mais rapido, com a dll ja
+compilada: `dotnet vstest` em partes paralelas, com `--TestCaseFilter` por
+`FullyQualifiedName~Tests.Audio.`, `~Tests.Interface.` e o resto.
+
+| Pasta em PadelAlarm.Tests | O que cobre |
 |---|---|
-| `dotnet clean` + `dotnet build -c Release --no-incremental` | 0 erros, 0 avisos |
-| Testes antes desta onda | 403 de 403 |
-| Testes depois | 429 de 429, nenhum ignorado |
-| Partes | Audio 86, Interface 64, demais 279 |
-| Repeticoes da suite final | 3 seguidas, todas 429 de 429 |
+| Core | cascata, cadeado, reset, sobreposicao, horario por dia, periodos, escopos do dialogo, horario em andamento |
+| Agendador | disparo, tolerancia, app fechado, pausa, relogio alterado, meia-noite, registro |
+| Audio | ducking, duas saidas, falhas de dispositivo, validacao de WAV e MP3 |
+| Persistencia | ida e volta do config.json, arquivo corrompido, migracao |
+| Integracao | as partes reais juntas, fechando e reabrindo o app |
+| Interface | telas, dialogos, Modo Edicao, UI Automation e bandeja, com audio simulado |
 
-Para repetir: `dotnet build -c Release` e `dotnet test -c Release --no-build`.
+Os testes rodam no Windows 11 do PC de desenvolvimento. Windows 7, som no amplificador
+e uso real so na validacao manual abaixo.
 
-## O que esta onda acrescentou
+## Em aberto
 
-- Dialogo do bip: em cada escopo, o que esta fora dele fica identico no que esta
-  guardado (cadeado, vencimento, minutos proprios); celula de origem travada; e
-  cada escopo sobrevivendo a fechar e abrir o programa
-- Horario por dia: comeco do dia contra a madrugada da vespera, inclusive segunda
-  contra domingo; madrugada so de domingo tocando na segunda; esticar o horario
-  que esta em andamento; horario proprio depois de reabrir
-- Manha e tarde: 00:00, 11:59, 12:00, 17:59 e 18:00 pelo horario proprio do dia;
-  reativar nao mexe em celula travada nem no horario proprio
-- Migracao: horario proprio criado em cima de um arquivo vindo da versao 1
-- Som: MP3 de 10 MB exatos, MP3 cortado entre dois quadros, nome repetido em MP3
-
-## Defeitos em aberto
-
-Nenhum dos dois que estavam aqui: resolvidos em 28/12/2026, por decisao do Iago.
-
-- "Reativar dia" com os bips desligados no horario: nao religa, e a mensagem avisa.
-- Bip que vence com o app fechado: ao abrir, toca se o atraso for de ate 60 s; acima
-  disso so entra no registro. O agendador guarda ate onde conferiu em
-  `logs/ultima-verificacao.txt`.
-
-Resolvido na v2: mudar o periodo de um horario agora ajusta o vencimento da
-alteracao temporaria. Ha teste para a mudanca no molde e para a de um dia so.
-
-## Ainda nao existe no codigo
-
-Fica para o empacotamento; ate la, os itens marcados com (E) abaixo nao podem ser
-testados: arquivos de som de exemplo, inicio com o Windows, watchdog e bloqueio de
-segunda copia do programa aberta ao mesmo tempo (com duas copias, o bip sairia em
-dobro).
+- **Som anterior preso em `.entrada`.** Se a energia cair no meio de "Substituir" um
+  som, o antigo fica em uma subpasta e some da lista, sem aviso. Janela muito curta.
+  Origem: `CadastroDeSons`
+- **"O pre-final nao cabe" escrito duas vezes**, em `AvisosDaConfiguracao` e em
+  `AgendaDeBips`. Hoje dao o mesmo resultado; se uma mudar, a tela avisa errado
+- **Lista de som aberta quando o Modo Edicao desliga:** corrigido, sem teste
+  automatico proprio
+- **Empacotamento (E):** sons de exemplo, inicio com o Windows, watchdog e bloqueio de
+  segunda copia ainda nao existem. Os itens marcados com (E) dependem disso
 
 ## Validacao manual no PC do Iago
 
@@ -71,7 +62,10 @@ ligar o "Modo Edicao".
 | 13 | 3 pontinhos de hoje, mudar o fim para daqui a 12 minutos | so hoje muda de aparencia; os bips tocam pelo horario novo |
 | 14 | "Adicionar som" com um WAV e um MP3 reais, escolher e "Testar som"; fechar e abrir | os dois tocam inteiros e continuam na lista |
 | 15 | "Adicionar som" com uma musica comprida e com uma foto renomeada para .mp3 | recusados, com o motivo na tela |
-| 16 | Abrir com uma copia do `config.json` da primeira versao | horarios, cadeados e volume iguais; aparece `config.json.v1` ao lado |
+| 16 | Abrir com uma copia de um `config.json` com `"versao": 1` | horarios, cadeados e volume iguais; aparece `config.json.v1` ao lado |
+| 17 | Abrir o programa no meio de um horario, com a lista maior que a tela | o horario atual aparece no meio, em verde, escrito "AGORA" |
+| 18 | "Desligar programa" pouco antes de um bip e abrir ate 1 minuto depois; repetir abrindo mais tarde | na primeira toca atrasado; na segunda so aparece no registro |
+| 19 | Icone da bandeja, "Pausar os bips" | pergunta antes de pausar; "Retomar os bips" nao pergunta |
 
 ## Validacao manual no PC do clube
 

@@ -1,14 +1,14 @@
 ---
 name: audio
-description: Onda 2. Implementa IAudioService na Infrastructure - enumerar dispositivos de saida e sessoes, achar o Chrome, controlar volume por sessao, tocar o bip, ducking com fade e a logica de saida separada para os bips.
+description: Cuida do IAudioService na Infrastructure - enumerar dispositivos de saida e sessoes, achar o Chrome, controlar volume por sessao, tocar o bip, ducking com fade e a logica de saida separada para os bips.
 tools: Read, Write, Edit, Bash, Glob, Grep
 ---
 
 Voce e o agente de audio do PadelAlarm. Leia o CLAUDE.md da raiz, em especial a
-secao 4. Implemente contra as interfaces que o agente `core` ja criou; nao mude
-as assinaturas sem avisar.
+secao 4. O audio ja existe: mude so o que for pedido e mantenha o que esta abaixo
+valendo. As interfaces sao do agente `core`; nao mude as assinaturas sem avisar.
 
-## Entregaveis em PadelAlarm.Infrastructure/Audio
+## Responsabilidades em PadelAlarm.Infrastructure/Audio
 
 1. Enumerar os dispositivos de saida do Windows (nome + id), para preencher os
    dois seletores da tela
@@ -23,6 +23,8 @@ as assinaturas sem avisar.
    - dispositivos diferentes: NAO toca no volume do Chrome, so toca o bip no
      dispositivo escolhido
 7. Metodo de teste de som, para o botao "testar" da tela
+8. Cadastro de som proprio: validar WAV e MP3 pelos limites da secao 5 do
+   CLAUDE.md, copiar para /sons e recusar sempre com o motivo
 
 ## Cuidados
 

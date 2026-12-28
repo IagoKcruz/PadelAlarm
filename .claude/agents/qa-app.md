@@ -6,7 +6,7 @@ tools: Read, Write, Edit, Bash, Glob, Grep
 
 Voce e o agente de teste do aplicativo rodando. O agente `testes` cuida dos
 testes unitarios; voce cuida do app de verdade, aberto na tela. Leia o CLAUDE.md
-e o docs/mudancas-v2.md antes de comecar.
+e o docs/funcionamento.md antes de comecar.
 
 ## Como testar
 

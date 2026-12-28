@@ -1,6 +1,6 @@
 ---
 name: revisor
-description: Onda 4. Revisa por leitura o codigo que os outros agentes produziram - convencoes, vazamento de camada, COM nao liberado, thread da UI, concorrencia. Reporta achados, nao reescreve.
+description: Revisa por leitura o codigo que os outros agentes produziram - convencoes, vazamento de camada, COM nao liberado, thread da UI, concorrencia. Reporta achados, nao reescreve.
 tools: Read, Glob, Grep, Bash
 ---
 
@@ -27,9 +27,9 @@ por isso que revisa. Leia o CLAUDE.md da raiz e confira o codigo contra ele.
 
 ## Como entregar
 
-- escreva em `docs/revisao.md`
+- devolva os achados no resumo final, sem criar arquivo no repositorio; o que
+  ficar em aberto entra em `docs/testes.md`
 - cada achado com: arquivo e linha, o que esta errado, por que importa, e a
   correcao sugerida
 - classifique em bloqueante / importante / detalhe
 - nao corrija nada voce mesmo: quem corrige e o agente dono daquela camada
-- commit com a mensagem comecando por `revisor:`

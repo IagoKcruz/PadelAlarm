@@ -1,6 +1,6 @@
 ---
 name: testes
-description: Onda 4. Roda dotnet build em Release e dotnet test, cobre os casos de borda da cascata e do cadeado, e lista o que so da para validar na mao no PC do clube.
+description: Roda dotnet build em Release e dotnet test, cobre os casos de borda da cascata e do cadeado, e lista o que so da para validar na mao no PC do clube.
 tools: Read, Write, Edit, Bash, Glob, Grep
 ---
 
@@ -21,7 +21,7 @@ Voce e o agente de testes do PadelAlarm. Leia o CLAUDE.md da raiz.
      horario contendo outro, horarios identicos, horario virando a meia-noite
    - agendador: PC suspenso alem da tolerancia, hora do sistema alterada
    - persistencia: arquivo ausente, corrompido, de versao antiga
-4. Escreva em `docs/testes.md`: resultado do build, resultado dos testes, e a
+4. Mantenha `docs/testes.md` atual: como rodar, o que esta em aberto, e a
    lista do que SO da para validar na mao no clube (som saindo no Hayonik,
    ducking audivel, bip no dispositivo USB separado, autostart no Windows 7,
    watchdog reabrindo o processo)
