@@ -259,6 +259,13 @@ qualquer secao acima, esta secao vence. O detalhamento esta em
    escolher entre os que ja estao em /sons. Com criterio de aceite validando o
    arquivo antes de aceitar
 
+### Dialogo do bip
+
+10. O dialogo do bip passa a existir em todas as celulas, com dois toggles
+    (habilitar bip final de quadra e habilitar bip pre-final de quadra) e dois
+    escopos separados, cada um Sim/Nao: aplicar a todos os dias deste horario, e
+    aplicar a todos os dias e horarios. Detalhe no item 9 do docs/mudancas-v2.md
+
 ### Regra de negocio alterada
 
 9. Horario por dia: ver a secao 5, "Cadastro da grade". A lista e so o molde;

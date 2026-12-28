@@ -152,3 +152,38 @@ Pronto quando:
 - o som adicionado sobrevive a fechar e reabrir o app
 
 Agentes: `audio` (validacao e copia) + `ui` (botao e mensagens)
+
+## 9. Dialogo do bip refeito
+
+Hoje o dialogo chama "Bip pre-final do horario 06:00-07:15", tem um toggle so,
+o campo de minutos e um "Aplicar em todos? Nao / Sim". Muda para:
+
+- o dialogo existe em TODAS as celulas, aberto pelos 3 pontinhos da celula
+  (item 4), nao so na linha do horario
+- dois toggles no lugar de um:
+  - habilitar bip final de quadra
+  - habilitar bip pre-final de quadra
+- o campo "Tocar N minutos antes do fim" continua, valendo para o pre-final
+- o "Aplicar em todos" vira DOIS escopos separados, cada um com Sim / Nao:
+  - aplicar a todos os dias deste horario (a linha inteira, ex.: 06:00-07:15 de
+    segunda a domingo)
+  - aplicar a todos os dias e horarios (a grade inteira)
+
+Comportamento dos escopos:
+- os dois em Nao: muda so aquela celula, aquele dia
+- so o primeiro em Sim: muda aquele horario em todos os dias
+- o segundo em Sim: muda a grade inteira, e manda no primeiro
+- os dois escopos IGNORAM o cadeado, igual a regra ja existente de "aplicar em
+  todos"
+- o titulo do dialogo precisa dizer de que celula ele veio (dia + horario),
+  senao o Iago nao sabe o que vai alterar
+
+Pronto quando:
+- abre pelos 3 pontinhos de qualquer celula
+- os dois toggles gravam separado, e desligar o pre-final nao desliga o final
+- cada escopo altera exatamente o conjunto descrito acima, inclusive celulas
+  travadas no cadeado
+- com os dois escopos em Nao, nenhuma outra celula e tocada
+
+Agentes: `ui` (dialogo) + `core` (aplicacao dos escopos e interacao com o
+cadeado) + `testes` (um caso por escopo)
