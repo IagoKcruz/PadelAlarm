@@ -75,7 +75,7 @@ namespace PadelAlarm.Tests
         {
             ConfiguracaoDoApp anterior = _cenario.Configuracao.Atual;
 
-            Assert.Throws<ArgumentException>(
+            Assert.Throws<MinutosNaoCabemException>(
                 () => _cenario.Grade.ConfigurarPreFinal(_cenario.Primeiro, null, 75, aplicarEmTodos));
 
             Assert.Same(anterior, _cenario.Configuracao.Atual);

@@ -1,4 +1,5 @@
 using System;
+using PadelAlarm.Core.Application;
 using PadelAlarm.Core.Domain;
 using PadelAlarm.Tests.Apoio;
 using Xunit;
@@ -67,6 +68,25 @@ namespace PadelAlarm.Tests
 
             Assert.False(_cenario.Efetiva(_cenario.Segundo, DiaDaSemana.Segunda).PreFinalLigado);
             Assert.True(_cenario.Grade.ObterEstadoDaCelula(_cenario.Segundo, DiaDaSemana.Segunda).CadeadoFechado);
+        }
+
+        [Fact]
+        public void TravadaNaoSegueMaisOPadraoDoHorarioNemOGlobal()
+        {
+            _cenario.Grade.AplicarBip(
+                _cenario.Primeiro, DiaDaSemana.Segunda, new AlteracaoDeBip(false, false, null, true));
+            _cenario.Grade.DefinirCadeado(_cenario.Primeiro, DiaDaSemana.Segunda, true);
+            _cenario.Grade.DefinirCadeado(_cenario.Segundo, DiaDaSemana.Segunda, true);
+
+            _cenario.Grade.RestaurarPadraoDoHorario(_cenario.Primeiro);
+            _cenario.Configuracao.Alterar(configuracao => configuracao.ComPadraoGlobal(
+                new ConfiguracaoBip(false, false, 10, "a.wav", "b.wav")));
+
+            Assert.False(_cenario.Efetiva(_cenario.Primeiro, DiaDaSemana.Segunda).FinalLigado);
+            Assert.False(_cenario.Efetiva(_cenario.Primeiro, DiaDaSemana.Segunda).PreFinalLigado);
+            Assert.True(_cenario.Efetiva(_cenario.Segundo, DiaDaSemana.Segunda).FinalLigado);
+            Assert.True(_cenario.Efetiva(_cenario.Segundo, DiaDaSemana.Segunda).PreFinalLigado);
+            Assert.False(_cenario.Efetiva(_cenario.Segundo, DiaDaSemana.Terca).FinalLigado);
         }
 
         [Fact]

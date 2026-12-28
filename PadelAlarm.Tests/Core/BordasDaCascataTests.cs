@@ -44,7 +44,6 @@ namespace PadelAlarm.Tests
         [Fact]
         public void CelulaQueSoMudaOFinalContinuaHerdandoOPreFinalDoHorario()
         {
-            _cenario.Grade.DefinirCadeado(_cenario.Primeiro, DiaDaSemana.Segunda, true);
             _cenario.Grade.DefinirBipDaCelula(_cenario.Primeiro, DiaDaSemana.Segunda, TipoBip.Final, false);
 
             _cenario.Grade.ConfigurarPreFinal(_cenario.Primeiro, false, 5, false);
@@ -74,7 +73,7 @@ namespace PadelAlarm.Tests
         {
             _cenario.Grade.ConfigurarPreFinal(_cenario.Primeiro, null, 40, false);
 
-            Assert.Throws<ArgumentException>(() => _cenario.Grade.AtualizarHorario(
+            Assert.Throws<MinutosNaoCabemException>(() => _cenario.Grade.AtualizarHorario(
                 _cenario.Primeiro, CenarioDeGrade.Hora("06:00"), CenarioDeGrade.Hora("06:40")));
 
             Assert.Equal(

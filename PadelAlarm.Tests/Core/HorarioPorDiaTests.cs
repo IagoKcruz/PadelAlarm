@@ -247,10 +247,10 @@ namespace PadelAlarm.Tests
         public void PeriodoCurtoDemaisParaAMinutagemERecusado()
         {
             _cenario.Grade.ConfigurarPreFinal(_cenario.Primeiro, null, 40, false);
-            Assert.Throws<ArgumentException>(() => Alterar(_cenario.Primeiro, DiaDaSemana.Terca, "06:00", "06:40"));
+            Assert.Throws<MinutosNaoCabemException>(() => Alterar(_cenario.Primeiro, DiaDaSemana.Terca, "06:00", "06:40"));
 
             Alterar(_cenario.Primeiro, DiaDaSemana.Terca, "06:00", "06:50");
-            ArgumentException erro = Assert.Throws<ArgumentException>(
+            ArgumentException erro = Assert.Throws<MinutosNaoCabemException>(
                 () => _cenario.Grade.ConfigurarPreFinal(_cenario.Primeiro, null, 55, false));
             Assert.Contains("06:00-06:50 de terca", erro.Message);
         }

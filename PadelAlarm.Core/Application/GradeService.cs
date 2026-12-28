@@ -203,9 +203,15 @@ namespace PadelAlarm.Core.Application
                     return celula;
                 }
 
-                return fechado
-                    ? new CelulaGrade(horarioId, dia, celula.PreFinalLigado, celula.FinalLigado, true)
-                    : new CelulaGrade(horarioId, dia);
+                if (!fechado)
+                {
+                    return new CelulaGrade(horarioId, dia);
+                }
+
+                // Guarda o que a celula mostra, inclusive o herdado: senao a travada mudaria sozinha com o horario.
+                ConfiguracaoBip efetiva = CascataDeConfiguracao.Resolver(
+                    configuracao.PadraoGlobal, horario, celula, _relogio.Agora);
+                return new CelulaGrade(horarioId, dia, efetiva.PreFinalLigado, efetiva.FinalLigado, true);
             });
         }
 
@@ -351,9 +357,7 @@ namespace PadelAlarm.Core.Application
         {
             if (horario.MinutosPreFinal >= horario.Duracao.TotalMinutes)
             {
-                throw new ArgumentException(
-                    "Os minutos do pre-final devem ser menores que a duracao do horario " + horario
-                        + (dia.HasValue ? " de " + dia.Value.ToString().ToLowerInvariant() : string.Empty) + ".");
+                throw new MinutosNaoCabemException(horario, dia);
             }
         }
 
@@ -403,8 +407,8 @@ namespace PadelAlarm.Core.Application
                 return atual;
             }
 
-            // A travada que tinha valor proprio guarda o novo; so herdando, ela mudaria sozinha com o horario depois.
-            return celula.CadeadoFechado && atual.HasValue ? aplicado : null;
+            // A travada guarda o valor novo: so herdando, ela mudaria sozinha com o horario depois.
+            return celula.CadeadoFechado ? aplicado : null;
         }
 
         private static ExcecaoDeHorario RemoverMinutos(ExcecaoDeHorario excecao)

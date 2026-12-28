@@ -220,7 +220,7 @@ namespace PadelAlarm.Tests
                 _cenario.Primeiro, Origem, CenarioDeGrade.Hora("06:00"), CenarioDeGrade.Hora("06:30"));
             ConfiguracaoDoApp anterior = _cenario.Configuracao.Atual;
 
-            Assert.Throws<ArgumentException>(() => _cenario.Grade.AplicarBip(
+            Assert.Throws<MinutosNaoCabemException>(() => _cenario.Grade.AplicarBip(
                 _cenario.Primeiro, Origem, new AlteracaoDeBip(false, null, 30, todosOsDias, todaAGrade)));
 
             Assert.Same(anterior, _cenario.Configuracao.Atual);
