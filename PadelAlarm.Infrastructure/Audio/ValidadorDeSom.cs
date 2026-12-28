@@ -5,7 +5,7 @@ using PadelAlarm.Core.Application;
 
 namespace PadelAlarm.Infrastructure.Audio
 {
-    /// <summary>Criterio de aceite do item 8 de docs/mudancas-v2.md. Recusa lancando SomRecusadoException.</summary>
+    /// <summary>Criterio de aceite da secao "Sons" do CLAUDE.md. Recusa lancando SomRecusadoException.</summary>
     internal static class ValidadorDeSom
     {
         public const long TamanhoMaximo = 10 * BytesPorMegabyte;

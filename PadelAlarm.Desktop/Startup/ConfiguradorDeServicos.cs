@@ -18,7 +18,7 @@ namespace PadelAlarm.Desktop.Startup
             services.AddSingleton<IConfiguracaoService, ConfiguracaoService>();
             services.AddSingleton<IGradeService, GradeService>();
 
-            // Um arquivo por agente, para a Onda 2 registrar em paralelo sem conflito.
+            // Um arquivo por camada, para mudancas em paralelo nao conflitarem.
             RegistroDeAudio.Registrar(services);
             RegistroDePersistencia.Registrar(services);
             RegistroDoAgendador.Registrar(services);

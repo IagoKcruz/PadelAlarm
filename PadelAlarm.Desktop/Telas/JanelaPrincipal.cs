@@ -51,6 +51,7 @@ namespace PadelAlarm.Desktop.Telas
         private readonly Bitmap _logotipo;
 
         private int _telaAtual;
+        private bool _minimizada;
         private string _ultimoBip = string.Empty;
 
         public JanelaPrincipal(
@@ -248,7 +249,20 @@ namespace PadelAlarm.Desktop.Telas
             {
                 PrepararTelaAtual();
                 Atualizar();
+                CentralizarGrade();
             }
+        }
+
+        protected override void OnSizeChanged(EventArgs e)
+        {
+            base.OnSizeChanged(e);
+            bool minimizada = WindowState == FormWindowState.Minimized;
+            if (_minimizada && !minimizada)
+            {
+                CentralizarGrade();
+            }
+
+            _minimizada = minimizada;
         }
 
         protected override void OnActivated(EventArgs e)
@@ -433,6 +447,16 @@ namespace PadelAlarm.Desktop.Telas
             _cabecalho.ResumeLayout(true);
         }
 
+        /// <summary>So ao abrir: durante o uso, a rolagem e de quem esta mexendo.</summary>
+        private void CentralizarGrade()
+        {
+            if (IsHandleCreated)
+            {
+                // Adiado: so depois deste evento a grade tem o tamanho final.
+                BeginInvoke((Action)_grade.CentralizarAgora);
+            }
+        }
+
         private void PrepararTelaAtual()
         {
             _configuracaoGlobal.TentarGravarPendencias();
@@ -473,6 +497,7 @@ namespace PadelAlarm.Desktop.Telas
             {
                 _ultimoBip = "  ·  último bip " + argumentos.TocadoEm.ToString("HH:mm");
                 AtualizarEstado();
+                _grade.Atualizar();
                 _log.Atualizar();
             });
         }

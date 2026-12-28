@@ -18,6 +18,21 @@ namespace PadelAlarm.Desktop.Desenho
             return caminho;
         }
 
+        /// <summary>So a borda, por cima do que ja foi desenhado.</summary>
+        public static void Contornar(Graphics graphics, RectangleF area, float raio, Color cor, float espessura)
+        {
+            SmoothingMode anterior = graphics.SmoothingMode;
+            graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            RectangleF contorno = RectangleF.Inflate(area, -espessura / 2, -espessura / 2);
+            using (GraphicsPath caminho = CriarRetanguloArredondado(contorno, raio))
+            using (Pen caneta = new Pen(cor, espessura))
+            {
+                graphics.DrawPath(caneta, caminho);
+            }
+
+            graphics.SmoothingMode = anterior;
+        }
+
         public static void Desenhar(Graphics graphics, RectangleF area, float raio, Color fundo, Color borda)
         {
             SmoothingMode anterior = graphics.SmoothingMode;

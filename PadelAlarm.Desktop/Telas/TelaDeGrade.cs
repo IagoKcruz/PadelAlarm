@@ -57,7 +57,24 @@ namespace PadelAlarm.Desktop.Telas
         public override void Atualizar()
         {
             _linhas = _montador.Montar();
-            _matriz.Mostrar(_linhas, Calendario.ObterDia(_relogio.Agora));
+            DateTime agora = _relogio.Agora;
+            _matriz.Mostrar(
+                _linhas,
+                Calendario.ObterDia(agora),
+                HorarioDoMomento.ObterAtual(_configuracaoService.Atual.Grade, agora));
+        }
+
+        /// <summary>Leva a rolagem ao horario em andamento ou, no intervalo, ao proximo.</summary>
+        public void CentralizarAgora()
+        {
+            GradeSemanal grade = _configuracaoService.Atual.Grade;
+            DateTime agora = _relogio.Agora;
+            HorarioNaData ocorrencia =
+                HorarioDoMomento.ObterAtual(grade, agora) ?? HorarioDoMomento.ObterProximo(grade, agora);
+            if (ocorrencia != null)
+            {
+                _matriz.Centralizar(ocorrencia.HorarioId);
+            }
         }
 
         public override void Rolar(int delta)

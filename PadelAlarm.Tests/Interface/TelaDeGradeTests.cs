@@ -17,6 +17,47 @@ namespace PadelAlarm.Tests.Interface
         private readonly CenarioDaInterface _cenario = new CenarioDaInterface();
 
         [Fact]
+        public void AoAbrirOHorarioEmAndamentoFicaNoMeioEDepoisARolagemNaoMexeSozinha()
+        {
+            for (int hora = 9; hora < 23; hora++)
+            {
+                _cenario.Base.Grade.AdicionarHorario(System.TimeSpan.FromHours(hora), System.TimeSpan.FromHours(hora + 1));
+            }
+
+            _cenario.Base.Grade.ReplicarParaSemana();
+            _cenario.Base.Relogio.Agora = CenarioDeGrade.Segunda.AddHours(15.5);
+            ThreadDeTela.Executar(() =>
+            {
+                using (TelaDeGrade tela = _cenario.CriarTelaDeGrade())
+                {
+                    tela.Size = new Size(1200, 520);
+                    tela.CentralizarAgora();
+
+                    // Duas linhas do cenario e as que comecam das 9 as 14 vem antes.
+                    Assert.True(tela.Matriz.EstaEmAndamento(8));
+                    Rectangle linha = tela.Matriz.Geometria.ObterHorario(8);
+                    int meio = (tela.Matriz.Geometria.AlturaDoCabecalho + tela.Matriz.ClientSize.Height) / 2;
+                    Assert.InRange(linha.Y + (linha.Height / 2), meio - 2, meio + 2);
+
+                    tela.Rolar(120);
+                    int rolada = tela.Matriz.Geometria.ObterHorario(8).Y;
+                    _cenario.Base.Relogio.Agora = CenarioDeGrade.Segunda.AddHours(16);
+                    tela.Atualizar();
+                    Assert.False(tela.Matriz.EstaEmAndamento(8));
+                    Assert.True(tela.Matriz.EstaEmAndamento(9));
+                    Assert.Equal(rolada, tela.Matriz.Geometria.ObterHorario(8).Y);
+
+                    // No intervalo da noite, vai para o primeiro do dia seguinte.
+                    _cenario.Base.Relogio.Agora = CenarioDeGrade.Segunda.AddHours(23.5);
+                    tela.Atualizar();
+                    tela.CentralizarAgora();
+                    Assert.Equal(
+                        tela.Matriz.Geometria.AlturaDoCabecalho, tela.Matriz.Geometria.ObterHorario(0).Y);
+                }
+            });
+        }
+
+        [Fact]
         public void CadaCheckBoxDesligaSoOQueDiz()
         {
             ThreadDeTela.Executar(() =>
@@ -258,7 +299,7 @@ namespace PadelAlarm.Tests.Interface
                     matriz.Size = new Size(1300, 600);
                     MontadorDaMatriz montador =
                         new MontadorDaMatriz(_cenario.Base.Configuracao, _cenario.Base.Grade);
-                    matriz.Mostrar(montador.Montar(), DiaDaSemana.Segunda);
+                    matriz.Mostrar(montador.Montar(), DiaDaSemana.Segunda, null);
                     GeometriaDaMatriz geometria = new GeometriaDaMatriz(
                         matriz.Font.Height, 1300 - SystemInformation.VerticalScrollBarWidth, 0);
 

@@ -41,6 +41,11 @@ namespace PadelAlarm.Desktop.Grade
         {
             get
             {
+                if (Existe && _alvo.Elemento == ElementoDaMatriz.Horario)
+                {
+                    return _matriz.EstaEmAndamento(_alvo.Linha) ? "Acontecendo agora." : null;
+                }
+
                 return !Existe || _alvo.Dia == null || _alvo.EhDoCabecalho
                     ? null
                     : TextoDaCelula.Descrever(_matriz.ObterLinha(_alvo).Estados[_alvo.Dia.Value]);

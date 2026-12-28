@@ -42,6 +42,7 @@ namespace PadelAlarm.Desktop.Grade
 
         private IReadOnlyList<LinhaDaMatriz> _linhas = new LinhaDaMatriz[0];
         private DiaDaSemana _hoje;
+        private HorarioNaData _atual;
         private AlvoDaMatriz _alvoSobMouse;
         private bool _editavel;
         private ProvedorDaMatriz _provedor;
@@ -86,16 +87,39 @@ namespace PadelAlarm.Desktop.Grade
             get { return CriarGeometria(_rolagem.Valor); }
         }
 
+        /// <param name="atual">O horario em andamento, ou null no intervalo entre horarios.</param>
         public void Mostrar(
             IReadOnlyList<LinhaDaMatriz> linhas,
-            DiaDaSemana hoje)
+            DiaDaSemana hoje,
+            HorarioNaData atual)
         {
             _linhas = linhas;
             _hoje = hoje;
+            _atual = atual;
             _alvoSobMouse = null;
             AtualizarAlvos();
             AjustarRolagem();
             Invalidate();
+        }
+
+        /// <summary>Rola ate a linha ficar no meio da area visivel, ou o mais perto disso que a lista permitir.</summary>
+        internal void Centralizar(int horarioId)
+        {
+            int linha = _linhas.ToList().FindIndex(candidata => candidata.Horario.Id == horarioId);
+            if (linha < 0)
+            {
+                return;
+            }
+
+            GeometriaDaMatriz geometria = CriarGeometria(0);
+            Rectangle area = geometria.ObterHorario(linha);
+            int visivel = ClientSize.Height - geometria.AlturaDoCabecalho;
+            _rolagem.Valor = area.Y - geometria.AlturaDoCabecalho - ((visivel - area.Height) / 2);
+        }
+
+        internal bool EstaEmAndamento(int linha)
+        {
+            return _atual != null && _linhas[linha].Horario.Id == _atual.HorarioId;
         }
 
         internal AlvoDaMatriz LocalizarAlvo(Point ponto)
@@ -483,7 +507,11 @@ namespace PadelAlarm.Desktop.Grade
             LinhaDaMatriz dados = _linhas[linha];
             Rectangle faixa = new Rectangle(
                 0, geometria.ObterHorario(linha).Y, geometria.ObterSemana(linha).Right, geometria.ObterHorario(linha).Height);
-            Preencher(graphics, Aparencia.FundoDeHoje, geometria.ObterCelula(linha, _hoje));
+            bool emAndamento = EstaEmAndamento(linha);
+            Preencher(
+                graphics,
+                emAndamento ? Aparencia.FundoLigado : Aparencia.FundoDeHoje,
+                emAndamento ? faixa : geometria.ObterCelula(linha, _hoje));
             DesenharDivisoria(graphics, faixa);
             DesenharHorario(graphics, geometria, linha, dados);
 
@@ -511,6 +539,17 @@ namespace PadelAlarm.Desktop.Grade
                     DesenharCelula(graphics, geometria, linha, dia, estado);
                 }
             }
+
+            if (emAndamento)
+            {
+                // Por cima: o cadeado e a alteracao temporaria continuam com as cores deles por baixo.
+                Formas.Contornar(
+                    graphics,
+                    geometria.ObterCelula(linha, _atual.Dia),
+                    geometria.Escalar(8),
+                    Aparencia.Ligado,
+                    geometria.Escalar(3));
+            }
         }
 
         private void DesenharAviso(Graphics graphics, GeometriaDaMatriz geometria, Rectangle area, string texto)
@@ -524,6 +563,12 @@ namespace PadelAlarm.Desktop.Grade
         private void DesenharHorario(Graphics graphics, GeometriaDaMatriz geometria, int linha, LinhaDaMatriz dados)
         {
             Rectangle area = geometria.ObterHorario(linha);
+            if (EstaEmAndamento(linha))
+            {
+                DesenharHorarioEmAndamento(graphics, geometria, area, dados);
+                return;
+            }
+
             TextRenderer.DrawText(
                 graphics,
                 dados.Horario.ToString(),
@@ -531,6 +576,26 @@ namespace PadelAlarm.Desktop.Grade
                 Rectangle.FromLTRB(area.X + geometria.Escalar(6), area.Y, area.Right, area.Bottom),
                 Aparencia.Texto,
                 TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter);
+        }
+
+        private void DesenharHorarioEmAndamento(
+            Graphics graphics,
+            GeometriaDaMatriz geometria,
+            Rectangle area,
+            LinhaDaMatriz dados)
+        {
+            Rectangle fundo = Rectangle.Inflate(area, -geometria.Escalar(2), -geometria.Escalar(4));
+            Formas.Desenhar(graphics, fundo, geometria.Escalar(7), Aparencia.Ligado, Aparencia.Ligado);
+            int meio = fundo.Y + (fundo.Height / 2);
+            int altura = geometria.Escalar(21);
+            DesenharCentralizado(
+                graphics,
+                dados.Horario.ToString(),
+                _fonteDoHorario,
+                Color.White,
+                new Rectangle(fundo.X, meio - altura, fundo.Width, altura));
+            DesenharCentralizado(
+                graphics, "AGORA", _fonteForte, Color.White, new Rectangle(fundo.X, meio, fundo.Width, altura));
         }
 
         private void DesenharMenu(Graphics graphics, GeometriaDaMatriz geometria, int linha, DiaDaSemana dia)
@@ -655,8 +720,10 @@ namespace PadelAlarm.Desktop.Grade
                 return;
             }
 
+            // A legenda e um pouco mais larga que o cadeado; ha folga dos dois lados.
+            int folga = geometria.Escalar(6);
             Rectangle texto = Rectangle.FromLTRB(
-                area.X, simbolo.Bottom, area.Right, area.Bottom - geometria.Escalar(5));
+                area.X - folga, simbolo.Bottom, area.Right + geometria.Escalar(3), area.Bottom - geometria.Escalar(5));
             DesenharCentralizado(
                 graphics,
                 estado.CadeadoFechado ? "Fechado" : "só 1 dia",
