@@ -75,6 +75,10 @@ A validacao de sobreposicao passa a valer dentro de cada dia: um horario
 alterado na terca nao pode cair em cima de outro horario da terca. Os outros
 dias nao sao afetados.
 
+Decidido pelo Iago em 27/12/2026: o horario proprio de um dia vale toda semana,
+com cadeado aberto ou fechado, ate clicar em "voltar ao molde". A virada do dia
+nao desfaz. O cadeado continua valendo so para ligar e desligar bips.
+
 Pronto quando:
 - o dominio guarda o molde e as excecoes por dia, sem duplicar a grade inteira
 - a validacao roda por dia e recusa a alteracao com mensagem clara
@@ -91,9 +95,10 @@ Agentes: `core` (regra e testes), `persistencia` (schema e migracao),
 No cabecalho de cada dia, alem de "Desativar dia", dois botoes: desativar manha
 e desativar tarde.
 
-A definir com o Iago, nao invente sozinho: onde corta manha e tarde. Proposta a
-confirmar: manha ate 12:00, tarde das 12:00 em diante. Como o clube tem aula de
-manha e de tarde ate as 17h, pode ser que ele queira outro corte.
+Decidido pelo Iago em 27/12/2026: manha ate 12:00, tarde das 12:00 as 18:00,
+noite das 18:00 em diante. Conta pelo inicio do horario naquele dia: o que comeca
+as 12:00 em ponto e tarde, o que comeca as 18:00 em ponto e noite. Os botoes
+continuam sendo dois (manha e tarde); nenhum deles mexe na noite.
 
 Pronto quando:
 - os dois botoes aparecem no cabecalho do dia
@@ -135,10 +140,10 @@ Comportamento:
   caminho de fora, senao o som some quando ele mexer no pendrive
 - depois de copiar, o som aparece no seletor e da para testar
 
-Criterio de aceite do arquivo (proposta, confirmar com o Iago):
-- extensao .wav. MP3 so se o agente `pesquisa` confirmar que o NAudio no net48
+Criterio de aceite do arquivo (WAV e MP3 confirmados pelo Iago em 27/12/2026):
+- extensao .wav ou .mp3. MP3 so entra se o agente `pesquisa` confirmar que o NAudio no net48
   decodifica sem dependencia extra
-- PCM 8 ou 16 bits, mono ou estereo, taxa de 8 kHz a 48 kHz
+- WAV: PCM 8 ou 16 bits, mono ou estereo, taxa de 8 kHz a 48 kHz
 - duracao de no maximo 30 segundos: o bip nao pode atropelar o horario seguinte
 - tamanho de no maximo 10 MB
 - o arquivo tem que abrir e tocar de verdade na validacao; arquivo corrompido ou
