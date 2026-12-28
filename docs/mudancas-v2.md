@@ -121,6 +121,8 @@ Comportamento:
 - o estado precisa ser obvio: quando ligado, algo visivel na tela inteira avisa
   que esta editavel
 - ao desligar, volta a travar. Nao persiste ligado entre execucoes
+- decidido pelo Iago em 28/12/2026: "Pausar os bips" no menu da bandeja funciona
+  com o modo desligado, mas pede confirmacao. Retomar nao pede
 
 Pronto quando:
 - com o modo desligado, nenhum clique muda nada em nenhuma tela
@@ -182,6 +184,8 @@ Comportamento dos escopos:
 - o segundo em Sim: muda a grade inteira, e manda no primeiro
 - os dois escopos IGNORAM o cadeado, igual a regra ja existente de "aplicar em
   todos"
+- decidido pelo Iago em 28/12/2026: com escopo em Sim, vai so o que foi alterado no
+  dialogo; o que ele nao mexeu fica como estava em cada celula
 - o titulo do dialogo precisa dizer de que celula ele veio (dia + horario),
   senao o Iago nao sabe o que vai alterar
 

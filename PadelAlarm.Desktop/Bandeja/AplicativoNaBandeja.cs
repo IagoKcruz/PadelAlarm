@@ -63,7 +63,8 @@ namespace PadelAlarm.Desktop.Bandeja
 
             ToolStripItem abrir = _menu.Items.Add("Abrir", null, (remetente, argumentos) => _janela.Abrir());
             abrir.Font = new Font(abrir.Font, FontStyle.Bold);
-            _itemDePausa = new ToolStripMenuItem(string.Empty, null, (remetente, argumentos) => AlternarPausa());
+            _itemDePausa = new ToolStripMenuItem(
+                string.Empty, null, (remetente, argumentos) => AlternarPausaPelaBandeja());
             _menu.Items.Add(_itemDePausa);
             _menu.Items.Add(new ToolStripSeparator());
             _menu.Items.Add("Desligar programa", null, (remetente, argumentos) => Desligar());
@@ -110,6 +111,26 @@ namespace PadelAlarm.Desktop.Bandeja
             }
 
             MostrarPausa();
+        }
+
+        /// <summary>O icone fica fora da trava do Modo Edicao, entao silenciar tudo por ele pede confirmacao.</summary>
+        internal void AlternarPausaPelaBandeja()
+        {
+            if (_agendador.Pausado)
+            {
+                AlternarPausa();
+                return;
+            }
+
+            bool confirmado = _mensageiro.Confirmar(
+                "Pausar os bips? Nenhum bip toca, em nenhuma quadra, até alguém clicar em \"Retomar os bips\".",
+                "Pausar os bips");
+
+            // De novo: com a pergunta aberta, a pausa pode ter vindo pela janela, e alternar retomaria.
+            if (confirmado && !_agendador.Pausado)
+            {
+                AlternarPausa();
+            }
         }
 
         internal void Desligar()

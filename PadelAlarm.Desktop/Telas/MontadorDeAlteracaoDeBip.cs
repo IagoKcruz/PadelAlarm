@@ -7,7 +7,7 @@ namespace PadelAlarm.Desktop.Telas
     internal static class MontadorDeAlteracaoDeBip
     {
         /// <summary>
-        /// Unico lugar desta decisao, ainda a confirmar com o Iago. So vai o que ele mudou: com escopo, mandar os tres
+        /// Unico lugar desta decisao, confirmada pelo Iago em 28/12/2026. So vai o que ele mudou: com escopo, mandar os tres
         /// campos religaria bips silenciados com cadeado so porque ele mexeu nos minutos. Com escopo e nada mudado, a
         /// unica leitura possivel e "copie esta celula", e ai vao os tres.
         /// </summary>

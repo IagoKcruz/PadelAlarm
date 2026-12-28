@@ -132,6 +132,25 @@ namespace PadelAlarm.Tests.Interface
         }
 
         [Fact]
+        public void PausarPelaBandejaPedeConfirmacaoERetomarNao()
+        {
+            ComAplicativo(aplicativo =>
+            {
+                _cenario.Mensageiro.Resposta = false;
+                aplicativo.AlternarPausaPelaBandeja();
+                Assert.False(_cenario.Agendador.Pausado);
+
+                _cenario.Mensageiro.Resposta = true;
+                aplicativo.AlternarPausaPelaBandeja();
+                Assert.True(_cenario.Agendador.Pausado);
+
+                _cenario.Mensageiro.Resposta = false;
+                aplicativo.AlternarPausaPelaBandeja();
+                Assert.False(_cenario.Agendador.Pausado);
+            });
+        }
+
+        [Fact]
         public void EventosDeOutraThreadNaoEsperamATela()
         {
             Horario horario = _cenario.Base.Configuracao.Atual.Grade.Horarios[0];
