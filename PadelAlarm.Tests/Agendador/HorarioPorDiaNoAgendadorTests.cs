@@ -68,6 +68,66 @@ namespace PadelAlarm.Tests.Agendador
         }
 
         [Fact]
+        public async Task PassarOMoldeParaAMadrugadaNaoReligaOBipDesativadoAntesDoFim()
+        {
+            int noturno = _cenario.Base.Grade.AdicionarHorario(Hora("22:00"), Hora("23:15")).Id;
+            _cenario.Base.Grade.ReplicarParaSemana();
+            _cenario.IniciarEm(CenarioDoAgendador.Em("20:00:00"));
+            _cenario.Base.Grade.DefinirTodosOsBipsDaCelula(noturno, DiaDaSemana.Segunda, false);
+            _cenario.Base.Grade.AtualizarHorario(noturno, Hora("23:30"), Hora("00:45"));
+
+            await _cenario.TickEm(CenarioDoAgendador.Em("00:00:00", 1));
+            await _cenario.TickEm(CenarioDoAgendador.Em("00:35:00", 1));
+            await _cenario.TickEm(CenarioDoAgendador.Em("00:45:00", 1));
+            Assert.Empty(_cenario.Audio.Tocados);
+
+            await _cenario.TickEm(CenarioDoAgendador.Em("00:50:00", 1));
+            Assert.True(_cenario.Base.Efetiva(noturno, DiaDaSemana.Segunda).FinalLigado);
+        }
+
+        [Fact]
+        public async Task MadrugadaSoDeDomingoTocaNaSegundaENaoNosOutrosDias()
+        {
+            _cenario.Base.Grade.AlterarHorarioNoDia(
+                _cenario.Base.Primeiro, DiaDaSemana.Domingo, Hora("23:30"), Hora("00:45"));
+            _cenario.IniciarEm(CenarioDoAgendador.Em("12:00:00", 5));
+
+            for (DateTime momento = CenarioDoAgendador.Em("12:00:00", 5);
+                momento <= CenarioDoAgendador.Em("01:00:00", 8);
+                momento = momento.AddMinutes(1))
+            {
+                await _cenario.TickEm(momento);
+            }
+
+            Assert.Equal(
+                new[] { "08:20:00", "08:30:00" }, _cenario.Linhas(6).Select(linha => linha.Substring(0, 8)));
+            Assert.Equal(
+                new[] { "00:35:00", "00:45:00", "07:05:00", "07:15:00", "08:20:00", "08:30:00" },
+                _cenario.Linhas(7).Select(linha => linha.Substring(0, 8)));
+            Assert.Empty(_cenario.Linhas(8));
+        }
+
+        [Fact]
+        public async Task EsticarOHorarioDeHojeEmAndamentoTocaNoFimNovo()
+        {
+            _cenario.Base.Grade.AlterarHorarioNoDia(
+                _cenario.Base.Segundo, DiaDaSemana.Segunda, Hora("10:00"), Hora("11:15"));
+            _cenario.IniciarEm(CenarioDoAgendador.Em("07:00:00"));
+            await _cenario.TickEm(CenarioDoAgendador.Em("07:05:00"));
+
+            _cenario.Base.Grade.AlterarHorarioNoDia(
+                _cenario.Base.Primeiro, DiaDaSemana.Segunda, Hora("06:00"), Hora("07:30"));
+            for (int minuto = 6; minuto <= 40; minuto++)
+            {
+                await _cenario.TickEm(CenarioDoAgendador.Em("07:00:00").AddMinutes(minuto));
+            }
+
+            Assert.Equal(
+                new[] { "07:05:00", "07:20:00", "07:30:00" },
+                _cenario.Linhas().Select(linha => linha.Substring(0, 8)));
+        }
+
+        [Fact]
         public void SairDaMadrugadaNaoEmpurraAAlteracaoDeOntemParaASemanaSeguinte()
         {
             GradeService grade = _cenario.Base.Grade;

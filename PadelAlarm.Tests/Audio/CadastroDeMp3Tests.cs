@@ -114,6 +114,48 @@ namespace PadelAlarm.Tests.Audio
         }
 
         [Fact]
+        public async Task Mp3DeDezMegabytesExatosPassa()
+        {
+            // So a etiqueta do comeco, onde vai a capa do disco, faz um som curto pesar tanto.
+            byte[] quadros = CriarQuadros(50);
+            int capa = (10 * 1024 * 1024) - 10 - quadros.Length;
+            byte[] etiqueta = Encoding.ASCII.GetBytes("ID3\u0003\0\0")
+                .Concat(new[] { 21, 14, 7, 0 }.Select(deslocamento => (byte)((capa >> deslocamento) & 0x7F)))
+                .ToArray();
+
+            await _cenario.VerificarAceito(
+                _cenario.Gravar("exato.mp3", etiqueta.Concat(new byte[capa]).Concat(quadros).ToArray()));
+        }
+
+        [Fact]
+        public async Task Mp3CortadoEntreDoisQuadrosERecusadoPelaContagemDoCabecalho()
+        {
+            await _cenario.VerificarAceito(_cenario.Gravar("inteiro.mp3", CriarQuadrosComContagem(50, 50)));
+
+            await _cenario.VerificarRecusa(
+                _cenario.Gravar("cortado.mp3", CriarQuadrosComContagem(50, 40)),
+                MotivoDaRecusaDeSom.ArquivoCorrompido);
+        }
+
+        [Fact]
+        public async Task NomeRepetidoEmMp3PerguntaERenomeiaMasWavDeMesmoNomeNaoConta()
+        {
+            _cenario.Pasta.CriarWav("sino.wav", new WaveFormat(8000, 16, 1), 1);
+            await _cenario.VerificarAceito(CriarMp3("sino.mp3", 50));
+            string novo = CriarMp3("sino.mp3", 80);
+
+            ResultadoDoCadastroDeSom pergunta = await _cenario.Adicionar(novo);
+            Assert.Equal(SituacaoDoCadastroDeSom.NomeJaExiste, pergunta.Situacao);
+            Assert.Equal("sino (2).mp3", pergunta.NomeSugerido);
+
+            ResultadoDoCadastroDeSom renomeado = await _cenario.Adicionar(novo, AcaoParaNomeExistente.Renomear);
+            Assert.Equal("sino (2).mp3", renomeado.Nome);
+            Assert.Equal(CriarQuadros(50), _cenario.LerSom("sino.mp3"));
+            Assert.Equal(File.ReadAllBytes(novo), _cenario.LerSom("sino (2).mp3"));
+            Assert.Equal(3, _cenario.ListarSons().Length);
+        }
+
+        [Fact]
         public async Task Mp3TocandoNaoESubstituidoEVaiAteOFim()
         {
             await _cenario.VerificarAceito(CriarMp3("sino.mp3", QuadrosEmTrintaSegundos));
@@ -212,6 +254,16 @@ namespace PadelAlarm.Tests.Audio
         private string CriarMp3(string nome, int quadros)
         {
             return _cenario.Gravar(nome, CriarQuadros(quadros));
+        }
+
+        /// <summary>O primeiro quadro, sem som, diz quantos quadros o arquivo deveria ter.</summary>
+        private static byte[] CriarQuadrosComContagem(int prometidos, int presentes)
+        {
+            const int PosicaoDaContagem = 36;
+            byte[] quadros = CriarQuadros(presentes + 1);
+            Encoding.ASCII.GetBytes("Info\0\0\0\u0001").CopyTo(quadros, PosicaoDaContagem);
+            quadros[PosicaoDaContagem + 11] = (byte)prometidos;
+            return quadros;
         }
 
         private static byte[] CriarQuadros(int quantidade)

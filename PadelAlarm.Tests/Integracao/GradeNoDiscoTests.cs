@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using PadelAlarm.Core.Application;
 using PadelAlarm.Core.Domain;
 using PadelAlarm.Tests.Apoio;
 using Xunit;
@@ -95,6 +96,48 @@ namespace PadelAlarm.Tests.Integracao
             Assert.False(_app.Efetiva(_segundo, DiaDaSemana.Quarta).FinalLigado);
         }
 
+        [Theory]
+        [InlineData(false, false, 1)]
+        [InlineData(true, false, 7)]
+        [InlineData(false, true, 14)]
+        public void CadaEscopoDoDialogoSobreviveAoReinicio(bool todosOsDias, bool todaAGrade, int celulasAlteradas)
+        {
+            _app.Grade.DefinirCadeado(_primeiro, DiaDaSemana.Quarta, true);
+            _app.Grade.DefinirCadeado(_segundo, DiaDaSemana.Sexta, true);
+
+            _app.Grade.AplicarBip(
+                _primeiro, DiaDaSemana.Quarta, new AlteracaoDeBip(true, false, 5, todosOsDias, todaAGrade));
+            _app.Reabrir(Segunda.AddDays(9));
+            _app.Grade.AplicarReset();
+
+            ConfiguracaoBip[] efetivas = _app.Configuracao.Atual.Grade.Celulas
+                .Select(celula => _app.Efetiva(celula.HorarioId, celula.Dia))
+                .ToArray();
+            Assert.Equal(celulasAlteradas, efetivas.Count(efetiva => !efetiva.PreFinalLigado));
+            Assert.Equal(celulasAlteradas, efetivas.Count(efetiva => efetiva.MinutosPreFinal == 5));
+            Assert.All(efetivas, efetiva => Assert.True(efetiva.FinalLigado));
+            Assert.False(_app.Efetiva(_primeiro, DiaDaSemana.Quarta).PreFinalLigado);
+            Assert.Equal(2, _app.Configuracao.Atual.Grade.Celulas.Count(celula => celula.CadeadoFechado));
+        }
+
+        [Fact]
+        public void HorarioProprioDoDiaSobreviveAoReinicioEAViradaETocaNaHoraDele()
+        {
+            _app.Grade.AlterarHorarioNoDia(
+                _primeiro, DiaDaSemana.Segunda, CenarioDeGrade.Hora("10:00"), CenarioDeGrade.Hora("11:15"));
+            DateTime proxima = Segunda.AddDays(7);
+
+            _app.Reabrir(proxima);
+            _app.Grade.AplicarReset();
+
+            Assert.Equal(new[] { "08:20", "08:30", "11:05", "11:15" }, HorasDosBips(proxima));
+            Assert.Equal(new[] { "07:05", "07:15", "08:20", "08:30" }, HorasDosBips(proxima.AddDays(1)));
+
+            _app.Grade.VoltarAoMolde(_primeiro, DiaDaSemana.Segunda);
+            _app.Reabrir(proxima);
+            Assert.Equal(new[] { "07:05", "07:15", "08:20", "08:30" }, HorasDosBips(proxima));
+        }
+
         [Fact]
         public void HorarioDeDomingoEmAndamentoContinuaDesligadoAoReabrirNaSegunda()
         {
@@ -151,6 +194,13 @@ namespace PadelAlarm.Tests.Integracao
             _app.CadastrarHorario("06:00", "07:15");
             _app.Reabrir(Segunda.AddHours(6));
             Assert.Equal("06:00-07:15", _app.Configuracao.Atual.Grade.Horarios.Single().ToString());
+        }
+
+        private string[] HorasDosBips(DateTime dia)
+        {
+            return _app.Grade.ObterBips(dia, dia.AddDays(1))
+                .Select(bip => bip.Momento.ToString("HH:mm"))
+                .ToArray();
         }
     }
 }

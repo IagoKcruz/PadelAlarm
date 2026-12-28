@@ -116,6 +116,31 @@ namespace PadelAlarm.Tests.Persistencia
             Assert.Equal(3, CriarRepository().Carregar().Grade.Horarios.Count);
         }
 
+        [Fact]
+        public void HorarioProprioCriadoDepoisDaMigracaoVaiEVoltaSemPerderOAntigo()
+        {
+            ConfiguracaoDoApp migrada = CriarRepository().Carregar();
+            GradeSemanal grade = migrada.Grade;
+            ExcecaoDeHorario naTravada = new ExcecaoDeHorario(
+                1, DiaDaSemana.Terca, new TimeSpan(5, 30, 0), new TimeSpan(6, 45, 0), 7);
+            CriarRepository().Salvar(migrada.ComGrade(
+                new GradeSemanal(grade.Horarios, grade.Celulas, new[] { naTravada })));
+
+            GradeSemanal lida = CriarRepository().Carregar().Grade;
+
+            Horario daTerca = lida.ObterHorarioDoDia(1, DiaDaSemana.Terca);
+            Assert.Equal("05:30-06:45", daTerca.ToString());
+            Assert.Equal(7, daTerca.MinutosPreFinal);
+            Assert.Equal("06:00-07:15", lida.ObterHorarioDoDia(1, DiaDaSemana.Quarta).ToString());
+            Assert.Single(lida.Excecoes);
+            Assert.True(lida.ObterCelula(1, DiaDaSemana.Terca).CadeadoFechado);
+            Assert.False(lida.ObterCelula(1, DiaDaSemana.Terca).PreFinalLigado);
+            Assert.Equal(
+                new DateTime(2027, 1, 4, 0, 45, 0), lida.ObterCelula(15, DiaDaSemana.Domingo).ExpiraEm);
+            Assert.Equal(Original, File.ReadAllBytes(CopiaDaVersao1));
+            Assert.Empty(_registro.Falhas);
+        }
+
         private JsonConfiguracaoRepository CriarRepository()
         {
             return new JsonConfiguracaoRepository(_pasta.Caminhos, _registro);

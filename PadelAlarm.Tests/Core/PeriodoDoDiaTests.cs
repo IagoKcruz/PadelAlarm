@@ -79,6 +79,44 @@ namespace PadelAlarm.Tests
             Assert.False(_cenario.Efetiva(_cenario.Primeiro, DiaDaSemana.Terca).FinalLigado);
         }
 
+        [Theory]
+        [InlineData("00:00", true, false)]
+        [InlineData("11:59", true, false)]
+        [InlineData("12:00", false, true)]
+        [InlineData("17:59", false, true)]
+        [InlineData("18:00", false, false)]
+        public void LimitesContamPeloInicioProprioDoDia(string inicio, bool pelaManha, bool pelaTarde)
+        {
+            _cenario.Grade.AlterarHorarioNoDia(
+                _cenario.Primeiro, DiaDaSemana.Segunda, Hora(inicio), Hora(inicio) + Hora("01:15"));
+
+            _cenario.Grade.DesativarPeriodo(DiaDaSemana.Segunda, PeriodoDoDia.Manha);
+            Assert.Equal(!pelaManha, FinalLigado(_cenario.Primeiro));
+            _cenario.Grade.ReativarPeriodo(DiaDaSemana.Segunda, PeriodoDoDia.Manha);
+            Assert.True(FinalLigado(_cenario.Primeiro));
+
+            _cenario.Grade.DesativarPeriodo(DiaDaSemana.Segunda, PeriodoDoDia.Tarde);
+            Assert.Equal(!pelaTarde, FinalLigado(_cenario.Primeiro));
+            _cenario.Grade.ReativarPeriodo(DiaDaSemana.Segunda, PeriodoDoDia.Tarde);
+            Assert.True(FinalLigado(_cenario.Primeiro));
+        }
+
+        [Fact]
+        public void ReativarNaoReligaATravadaNemTiraOHorarioProprio()
+        {
+            _cenario.Grade.AlterarHorarioNoDia(_cenario.Primeiro, DiaDaSemana.Segunda, Hora("12:00"), Hora("13:15"));
+            _cenario.Grade.DefinirCadeado(_cenario.Primeiro, DiaDaSemana.Segunda, true);
+            _cenario.Grade.DefinirTodosOsBipsDaCelula(_cenario.Primeiro, DiaDaSemana.Segunda, false);
+
+            Assert.Equal(0, _cenario.Grade.ReativarPeriodo(DiaDaSemana.Segunda, PeriodoDoDia.Manha));
+            Assert.Equal(1, _cenario.Grade.ReativarPeriodo(DiaDaSemana.Segunda, PeriodoDoDia.Tarde));
+
+            Assert.False(FinalLigado(_cenario.Primeiro));
+            Assert.Equal(
+                "12:00-13:15",
+                _cenario.Grade.ObterEstadoDaCelula(_cenario.Primeiro, DiaDaSemana.Segunda).Horario.ToString());
+        }
+
         [Fact]
         public void NoiteERecusada()
         {

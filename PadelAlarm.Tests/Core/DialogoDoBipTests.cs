@@ -38,6 +38,51 @@ namespace PadelAlarm.Tests
             });
         }
 
+        /// <summary>Compara o que esta guardado, e nao so o efeito: a sobra errada so apareceria dias depois.</summary>
+        [Theory]
+        [InlineData(false, false)]
+        [InlineData(true, false)]
+        [InlineData(false, true)]
+        public void ForaDoEscopoOQueEstaGuardadoFicaIdentico(bool todosOsDias, bool todaAGrade)
+        {
+            foreach (int horarioId in new[] { _cenario.Primeiro, _cenario.Segundo })
+            {
+                Travar(horarioId, DiaDaSemana.Sexta);
+                _cenario.Grade.DefinirTodosOsBipsDaCelula(horarioId, DiaDaSemana.Sexta, false);
+                _cenario.Grade.DefinirBipDaCelula(horarioId, DiaDaSemana.Quinta, TipoBip.Final, false);
+                _cenario.Grade.AplicarBip(horarioId, DiaDaSemana.Terca, new AlteracaoDeBip(minutosPreFinal: 20));
+            }
+
+            string[] antes = DescreverForaDoEscopo(todosOsDias, todaAGrade);
+
+            _cenario.Grade.AplicarBip(
+                _cenario.Primeiro, Origem, new AlteracaoDeBip(true, false, 5, todosOsDias, todaAGrade));
+
+            Assert.Equal(todaAGrade ? 0 : todosOsDias ? 7 : 13, antes.Length);
+            Assert.Equal(antes, DescreverForaDoEscopo(todosOsDias, todaAGrade));
+            Assert.False(_cenario.Efetiva(_cenario.Primeiro, Origem).PreFinalLigado);
+        }
+
+        [Theory]
+        [InlineData(false, false)]
+        [InlineData(true, false)]
+        [InlineData(false, true)]
+        public void OrigemTravadaMudaEmCadaEscopoEContinuaTravada(bool todosOsDias, bool todaAGrade)
+        {
+            Travar(_cenario.Primeiro, Origem);
+            _cenario.Grade.DefinirTodosOsBipsDaCelula(_cenario.Primeiro, Origem, false);
+
+            _cenario.Grade.AplicarBip(
+                _cenario.Primeiro, Origem, new AlteracaoDeBip(true, false, 5, todosOsDias, todaAGrade));
+            _cenario.IrPara(CenarioDeGrade.Segunda.AddDays(9));
+
+            EstadoDaCelula estado = _cenario.Grade.ObterEstadoDaCelula(_cenario.Primeiro, Origem);
+            Assert.True(estado.CadeadoFechado);
+            Assert.True(estado.Configuracao.FinalLigado);
+            Assert.False(estado.Configuracao.PreFinalLigado);
+            Assert.Equal(5, estado.Configuracao.MinutosPreFinal);
+        }
+
         [Theory]
         [InlineData(false, false)]
         [InlineData(true, false)]
@@ -192,6 +237,31 @@ namespace PadelAlarm.Tests
                 _cenario.Configuracao.Atual.Grade.Celulas,
                 celula => Assert.Equal(5, _cenario.Efetiva(celula.HorarioId, celula.Dia).MinutosPreFinal));
             Assert.False(_cenario.Configuracao.Atual.Grade.Excecoes.Any());
+        }
+
+        private string[] DescreverForaDoEscopo(bool todosOsDias, bool todaAGrade)
+        {
+            GradeSemanal grade = _cenario.Configuracao.Atual.Grade;
+            return grade.Celulas
+                .Where(celula => !todaAGrade
+                    && (celula.HorarioId != _cenario.Primeiro || (!todosOsDias && celula.Dia != Origem)))
+                .Select(celula =>
+                {
+                    Horario molde = grade.ObterHorario(celula.HorarioId);
+                    return string.Join(
+                        "|",
+                        molde,
+                        molde.FinalLigado,
+                        molde.PreFinalLigado,
+                        molde.MinutosPreFinal,
+                        celula.Dia,
+                        celula.FinalLigado,
+                        celula.PreFinalLigado,
+                        celula.CadeadoFechado,
+                        celula.ExpiraEm,
+                        grade.ObterExcecao(celula.HorarioId, celula.Dia)?.MinutosPreFinal);
+                })
+                .ToArray();
         }
 
         private void Travar(int horarioId, DiaDaSemana dia)

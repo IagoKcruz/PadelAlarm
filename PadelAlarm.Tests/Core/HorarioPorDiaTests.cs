@@ -94,6 +94,30 @@ namespace PadelAlarm.Tests
             Assert.Null(_cenario.Grade.ObterConflitoNoDia(noturno, DiaDaSemana.Segunda, Hora("23:00"), Hora("05:30")));
         }
 
+        /// <summary>O 23:30-00:45 so existe na vespera; nos outros dias ele e 22:00-23:15 e a madrugada esta livre.</summary>
+        [Theory]
+        [InlineData(DiaDaSemana.Segunda, DiaDaSemana.Domingo)]
+        [InlineData(DiaDaSemana.Quinta, DiaDaSemana.Quarta)]
+        [InlineData(DiaDaSemana.Domingo, DiaDaSemana.Sabado)]
+        public void ComecoDoDiaEComparadoComAMadrugadaDaVespera(DiaDaSemana dia, DiaDaSemana vespera)
+        {
+            int noturno = _cenario.Grade.AdicionarHorario(Hora("22:00"), Hora("23:15")).Id;
+            _cenario.Grade.ReplicarParaSemana();
+            Alterar(noturno, vespera, "23:30", "00:45");
+
+            foreach (string inicio in new[] { "00:00", "00:44" })
+            {
+                ConflitoDeHorario conflito = _cenario.Grade.ObterConflitoNoDia(
+                    _cenario.Primeiro, dia, Hora(inicio), Hora("01:30"));
+                Assert.Equal(dia, conflito.Dia);
+                Assert.Equal(vespera, conflito.DiaDoConflito);
+                Assert.Equal("23:30-00:45", conflito.Conflito.ToString());
+            }
+
+            Assert.Null(_cenario.Grade.ObterConflitoNoDia(_cenario.Primeiro, dia, Hora("00:45"), Hora("01:30")));
+            Assert.Null(_cenario.Grade.ObterConflitoNoDia(_cenario.Primeiro, vespera, Hora("00:00"), Hora("01:30")));
+        }
+
         [Fact]
         public void HorarioDaMadrugadaNaoPodeInvadirEleMesmoNoDiaSeguinte()
         {
