@@ -68,6 +68,29 @@ namespace PadelAlarm.Tests.Interface
                 proprio.Horario, _cenario.Estado(DiaDaSemana.Terca), DiaDaSemana.Terca));
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void ReativarAvisaQuandoOsBipsSeguemDesligadosNoHorario(bool soManha)
+        {
+            ElementoDaMatriz bloco = soManha ? ElementoDaMatriz.Manha : ElementoDaMatriz.Dia;
+            _cenario.Base.Grade.AplicarBip(
+                _cenario.Base.Primeiro, DiaDaSemana.Terca, new AlteracaoDeBip(false, false, null, true));
+            ThreadDeTela.Executar(() =>
+            {
+                using (TelaDeGrade tela = _cenario.CriarTelaDeGrade())
+                {
+                    Clicar(tela, bloco, DiaDaSemana.Terca);
+                    Clicar(tela, bloco, DiaDaSemana.Terca);
+
+                    Assert.Contains("1 horário continua com bip desligado", tela.Resultado);
+                    Assert.DoesNotContain("reativado", tela.Resultado);
+                }
+            });
+
+            Assert.False(_cenario.Estado(DiaDaSemana.Terca).Configuracao.FinalLigado);
+        }
+
         [Fact]
         public void CadeadoFechaEAbre()
         {

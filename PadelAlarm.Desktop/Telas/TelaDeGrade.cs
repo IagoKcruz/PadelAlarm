@@ -159,7 +159,10 @@ namespace PadelAlarm.Desktop.Telas
             int travadas = 0;
             if (Tentar(() => travadas = Alternar(dia, periodo, reativar)))
             {
-                MostrarResultado(DescreverMudanca(bloco, reativar, travadas));
+                int desligados = reativar
+                    ? MontadorDaMatriz.ContarDesligadosPorHeranca(_montador.Montar(), dia, periodo)
+                    : 0;
+                MostrarResultado(DescreverMudanca(bloco, reativar, travadas, desligados));
             }
         }
 
@@ -175,9 +178,16 @@ namespace PadelAlarm.Desktop.Telas
             return reativar ? _gradeService.ReativarDia(dia) : _gradeService.DesativarDia(dia);
         }
 
-        private static string DescreverMudanca(string bloco, bool reativado, int travadas)
+        private static string DescreverMudanca(string bloco, bool reativado, int travadas, int desligados)
         {
             string texto = bloco + (reativado ? ": reativado." : ": desativado até o dia acabar.");
+            if (desligados > 0)
+            {
+                texto = bloco + ": não está mais desativado, mas "
+                    + (desligados == 1 ? "1 horário continua" : desligados + " horários continuam")
+                    + " com bip desligado no próprio horário ou na configuração geral.";
+            }
+
             if (travadas == 0)
             {
                 return texto;

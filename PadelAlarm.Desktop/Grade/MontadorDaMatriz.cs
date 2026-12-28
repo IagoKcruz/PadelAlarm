@@ -41,6 +41,18 @@ namespace PadelAlarm.Desktop.Grade
                 && livres.All(estado => !estado.Configuracao.PreFinalLigado && !estado.Configuracao.FinalLigado);
         }
 
+        /// <summary>Celulas sem cadeado que, mesmo sem alteracao propria, tem algum bip desligado por heranca.</summary>
+        /// <param name="periodo">Null para o dia inteiro.</param>
+        public static int ContarDesligadosPorHeranca(
+            IReadOnlyList<LinhaDaMatriz> linhas,
+            DiaDaSemana dia,
+            PeriodoDoDia? periodo)
+        {
+            return ObterEstados(linhas, dia, periodo).Count(estado => !estado.CadeadoFechado
+                && !estado.PossuiAlteracao
+                && (!estado.Configuracao.PreFinalLigado || !estado.Configuracao.FinalLigado));
+        }
+
         public static bool PossuiHorario(IReadOnlyList<LinhaDaMatriz> linhas, DiaDaSemana dia, PeriodoDoDia? periodo)
         {
             return ObterEstados(linhas, dia, periodo).Any();
