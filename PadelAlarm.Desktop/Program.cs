@@ -17,25 +17,35 @@ namespace PadelAlarm.Desktop
             Application.SetCompatibleTextRenderingDefault(false);
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
 
-            using (ServiceProvider provider = ConfiguradorDeServicos.Criar(AppDomain.CurrentDomain.BaseDirectory))
+            string pasta = AppDomain.CurrentDomain.BaseDirectory;
+            using (InstanciaUnica instancia = new InstanciaUnica(pasta))
             {
-                IRegistroDeBips registro = provider.GetRequiredService<IRegistroDeBips>();
-                IMensageiro mensageiro = provider.GetRequiredService<IMensageiro>();
-
-                // Um erro de tela nao pode derrubar o processo, senao ninguem mais ouve bip nenhum.
-                Application.ThreadException += (remetente, argumentos) =>
+                if (!instancia.Assumir())
                 {
-                    registro.RegistrarFalha("Erro na tela: " + argumentos.Exception.Message);
-                    mensageiro.Informar(DescricaoDeErro.Descrever(argumentos.Exception));
-                };
-                AppDomain.CurrentDomain.UnhandledException += (remetente, argumentos) =>
-                    registro.RegistrarFalha("Erro que encerrou o programa: " + argumentos.ExceptionObject);
+                    return;
+                }
 
-                using (AplicativoNaBandeja aplicativo =
-                    ActivatorUtilities.CreateInstance<AplicativoNaBandeja>(provider, (Action)provider.Dispose))
+                using (ServiceProvider provider = ConfiguradorDeServicos.Criar(pasta))
                 {
-                    aplicativo.Iniciar();
-                    Application.Run(aplicativo);
+                    IRegistroDeBips registro = provider.GetRequiredService<IRegistroDeBips>();
+                    IMensageiro mensageiro = provider.GetRequiredService<IMensageiro>();
+
+                    // Um erro de tela nao pode derrubar o processo, senao ninguem mais ouve bip nenhum.
+                    Application.ThreadException += (remetente, argumentos) =>
+                    {
+                        registro.RegistrarFalha("Erro na tela: " + argumentos.Exception.Message);
+                        mensageiro.Informar(DescricaoDeErro.Descrever(argumentos.Exception));
+                    };
+                    AppDomain.CurrentDomain.UnhandledException += (remetente, argumentos) =>
+                        registro.RegistrarFalha("Erro que encerrou o programa: " + argumentos.ExceptionObject);
+
+                    using (AplicativoNaBandeja aplicativo =
+                        ActivatorUtilities.CreateInstance<AplicativoNaBandeja>(provider, (Action)provider.Dispose))
+                    {
+                        aplicativo.Iniciar();
+                        instancia.Escutar(aplicativo.AbrirAPedido);
+                        Application.Run(aplicativo);
+                    }
                 }
             }
         }

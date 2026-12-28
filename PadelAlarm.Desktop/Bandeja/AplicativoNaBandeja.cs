@@ -99,6 +99,18 @@ namespace PadelAlarm.Desktop.Bandeja
             _janela.Abrir();
         }
 
+        /// <summary>Alguem abriu o programa de novo. Vem de outra thread; falso se ja esta encerrando.</summary>
+        internal bool AbrirAPedido()
+        {
+            if (_janela.Encerrando)
+            {
+                return false;
+            }
+
+            _janela.BeginInvoke((Action)_janela.Abrir);
+            return true;
+        }
+
         internal void AlternarPausa()
         {
             if (_agendador.Pausado)
