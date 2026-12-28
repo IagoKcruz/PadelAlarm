@@ -52,6 +52,22 @@ namespace PadelAlarm.Tests.Interface
             Assert.DoesNotContain("07:15", aviso);
         }
 
+        [Fact]
+        public void AvisoDeLeituraSoApareceEnquantoAGradeEstaVazia()
+        {
+            CenarioDeGrade vazio = new CenarioDeGrade();
+            foreach (Horario horario in vazio.Configuracao.Atual.Grade.Horarios)
+            {
+                vazio.Grade.RemoverHorario(horario.Id);
+            }
+
+            string[] sons = { "bip-simples.wav", "bip-duplo.wav" };
+            Assert.Equal("perdida", Assert.Single(AvisosDaConfiguracao.Obter(
+                vazio.Configuracao.Atual, sons, "sons", vazio.Relogio.Agora, "perdida")));
+            Assert.Empty(AvisosDaConfiguracao.Obter(
+                _cenario.Configuracao.Atual, sons, "sons", _cenario.Relogio.Agora, "perdida"));
+        }
+
         private IReadOnlyList<string> Obter(params string[] sons)
         {
             return AvisosDaConfiguracao.Obter(

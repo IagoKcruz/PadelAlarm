@@ -278,8 +278,8 @@ namespace PadelAlarm.Core.Application
                 _registro.RegistrarFalha(
                     (abertoEm.HasValue
                         ? "O PadelAlarm ficou fechado por mais de 24 horas. "
-                        : "O PC ficou suspenso ou o relogio mudou por mais de 24 horas. ")
-                    + "Os bips anteriores as ultimas 24 horas nao tocaram e nao estao listados.");
+                        : "O PC ficou suspenso ou o relógio mudou por mais de 24 horas. ")
+                    + "Os bips anteriores às últimas 24 horas não tocaram e não estão listados.");
             }
 
             List<Task> reproducoes = new List<Task>();
@@ -318,7 +318,7 @@ namespace PadelAlarm.Core.Application
         {
             if (_tocados.Contains(Tuple.Create(bip.Tipo, bip.Momento)))
             {
-                return "ja tinha tocado antes de o relogio do PC ser atrasado";
+                return "já tinha tocado antes de o relógio do PC ser atrasado";
             }
 
             if (venceuNaPausa)
@@ -333,7 +333,7 @@ namespace PadelAlarm.Core.Application
 
             return venceuComAppFechado
                 ? "o PadelAlarm estava fechado"
-                : "passou da hora; o PC estava suspenso ou o relogio foi adiantado";
+                : "passou da hora; o PC estava suspenso ou o relógio foi adiantado";
         }
 
         private async Task TocarAsync(Bip bip, DateTime tocadoEm)
@@ -350,7 +350,7 @@ namespace PadelAlarm.Core.Application
             }
             catch (Exception falha)
             {
-                _registro.RegistrarFalha("A tela nao foi avisada do bip: " + falha.Message);
+                _registro.RegistrarFalha("A tela não foi avisada do bip: " + falha.Message);
             }
         }
 
@@ -373,7 +373,7 @@ namespace PadelAlarm.Core.Application
                     if (primeira != reproducao && !_desligamento.IsCancellationRequested)
                     {
                         cancelamento.Cancel();
-                        throw new TimeoutException("o audio nao terminou dentro do limite de tempo");
+                        throw new TimeoutException("o áudio não terminou dentro do limite de tempo");
                     }
 
                     await reproducao.ConfigureAwait(false);
@@ -387,7 +387,7 @@ namespace PadelAlarm.Core.Application
             catch (Exception falha)
             {
                 _registro.RegistrarFalha(
-                    "Nao tocou o " + DescricaoDeBip.Descrever(bip) + " (" + bip.Som + "): " + falha.Message);
+                    "Não tocou o " + DescricaoDeBip.Descrever(bip) + " (" + bip.Som + "): " + falha.Message);
             }
 
             return false;

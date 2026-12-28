@@ -148,6 +148,8 @@ namespace PadelAlarm.Desktop.Telas
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 Padding = new Padding(0, 0, 16, 12),
                 Margin = new Padding(0, 0, 14, 12),
+                // Sem o prefixo, o cartao "Modo Edicao" teria o mesmo nome do botao do cabecalho.
+                Name = "Regra" + Identificador.Criar(titulo),
                 AccessibleName = titulo
             };
             cartao.Controls.Add(conteudo);

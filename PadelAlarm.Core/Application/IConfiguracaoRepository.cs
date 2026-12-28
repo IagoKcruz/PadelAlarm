@@ -11,6 +11,9 @@ namespace PadelAlarm.Core.Application
         /// <summary>Nunca devolve null: arquivo ausente ou corrompido resulta em new ConfiguracaoDoApp().</summary>
         ConfiguracaoDoApp Carregar();
 
+        /// <summary>O que dizer na tela quando a grade ficou de fora do ultimo Carregar; null se foi tudo lido.</summary>
+        string AvisoDeLeitura { get; }
+
         /// <summary>Grava de forma atomica; lanca excecao se nao conseguir gravar.</summary>
         void Salvar(ConfiguracaoDoApp configuracao);
     }

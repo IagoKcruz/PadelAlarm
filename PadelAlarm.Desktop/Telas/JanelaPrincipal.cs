@@ -51,6 +51,7 @@ namespace PadelAlarm.Desktop.Telas
         private readonly Bitmap _logotipo;
 
         private int _telaAtual;
+        private int _recuoDaMoldura;
         private bool _minimizada;
         private string _ultimoBip = string.Empty;
 
@@ -173,7 +174,7 @@ namespace PadelAlarm.Desktop.Telas
             _grade.Atualizar();
             _cadastro.Atualizar();
             _configuracaoGlobal.Atualizar();
-            _avisos.Mostrar(ObterAvisos());
+            MostrarAvisos();
             AtualizarEstado();
         }
 
@@ -270,7 +271,7 @@ namespace PadelAlarm.Desktop.Telas
             base.OnActivated(e);
 
             // Quem acabou de copiar um som para a pasta volta para ca esperando ver o aviso sumir.
-            _avisos.Mostrar(ObterAvisos());
+            MostrarAvisos();
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -414,7 +415,44 @@ namespace PadelAlarm.Desktop.Telas
             _faixaDeEdicao.Mostrar(string.Empty);
             _faixaDeEdicao.Visible = ligado;
             _moldura.ForEach(barra => barra.Visible = ligado);
+            DescontarMoldura(ligado ? _moldura[0].Width : 0);
+            OrdenarPaineis();
             ResumeLayout(true);
+        }
+
+        /// <summary>A moldura ocupa a margem do conteudo: se a grade estreitasse, perderia as legendas.</summary>
+        private void DescontarMoldura(int recuo)
+        {
+            int diferenca = recuo - _recuoDaMoldura;
+            Padding margem = _conteudo.Padding;
+            _conteudo.Padding = new Padding(
+                margem.Left - diferenca, margem.Top, margem.Right - diferenca, margem.Bottom - diferenca);
+            _recuoDaMoldura = recuo;
+        }
+
+        private void MostrarAvisos()
+        {
+            _avisos.Mostrar(ObterAvisos());
+            OrdenarPaineis();
+        }
+
+        /// <summary>
+        /// O Windows Forms muda a ordem dos controles quando um deles aparece pela primeira vez, e o Dock segue essa
+        /// ordem: o aviso ia parar em cima da faixa de edicao.
+        /// </summary>
+        private void OrdenarPaineis()
+        {
+            List<Control> ordem = new List<Control> { _conteudo, _avisos };
+            ordem.AddRange(_moldura);
+            ordem.Add(_faixaDeEdicao);
+            ordem.Add(_cabecalho);
+            for (int posicao = 0; posicao < ordem.Count; posicao++)
+            {
+                if (Controls.GetChildIndex(ordem[posicao]) != posicao)
+                {
+                    Controls.SetChildIndex(ordem[posicao], posicao);
+                }
+            }
         }
 
         private void SolicitarPausa()
@@ -483,7 +521,11 @@ namespace PadelAlarm.Desktop.Telas
             }
 
             return AvisosDaConfiguracao.Obter(
-                _configuracaoService.Atual, sons, _caminhos.PastaSons, _relogio.Agora);
+                _configuracaoService.Atual,
+                sons,
+                _caminhos.PastaSons,
+                _relogio.Agora,
+                _configuracaoService.AvisoDeLeitura);
         }
 
         private void AoAlterarConfiguracao(object remetente, EventArgs argumentos)

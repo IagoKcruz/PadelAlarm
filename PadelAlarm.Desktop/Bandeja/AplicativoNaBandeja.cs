@@ -155,10 +155,10 @@ namespace PadelAlarm.Desktop.Bandeja
             _encerrado = true;
             _janela.Encerrando = true;
             _janela.PararDeEscutar();
-            TentarOuRegistrar(_janela.GravarPendencias, "Nao foi possivel gravar a configuracao ao desligar: ");
+            TentarOuRegistrar(_janela.GravarPendencias, "Não foi possível gravar a configuração ao desligar: ");
             _janela.Hide();
             _bandeja.Visible = false;
-            TentarOuRegistrar(_descartarServicos, "Falha ao desligar o audio: ");
+            TentarOuRegistrar(_descartarServicos, "Falha ao desligar o áudio: ");
             ExitThread();
         }
 
@@ -185,7 +185,7 @@ namespace PadelAlarm.Desktop.Bandeja
                     ConfiguracaoDeAudio audio = _configuracaoService.Atual.Audio;
                     _audioService.DefinirVolumeDaMusica(audio.DispositivoMusicaId, audio.VolumeMusica);
                 },
-                "Nao foi possivel recuperar o volume da musica na abertura: ");
+                "Não foi possível recuperar o volume da música na abertura: ");
         }
 
         private void TentarOuRegistrar(Action acao, string mensagem)

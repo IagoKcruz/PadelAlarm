@@ -29,8 +29,8 @@ namespace PadelAlarm.Core.Domain
 
         public override string ToString()
         {
-            return "O horario " + Horario + DescreverDia(Dia)
-                + " se sobrepoe ao horario " + Conflito + DescreverDia(DiaDoConflito) + ".";
+            return "O horário " + Horario + DescreverDia(Dia)
+                + " se sobrepõe ao horário " + Conflito + DescreverDia(DiaDoConflito) + ".";
         }
 
         private static string DescreverDia(DiaDaSemana? dia)

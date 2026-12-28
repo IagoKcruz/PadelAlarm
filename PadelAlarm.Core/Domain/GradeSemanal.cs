@@ -43,7 +43,7 @@ namespace PadelAlarm.Core.Domain
                 if (!ordemPorId.ContainsKey(celula.HorarioId))
                 {
                     throw new ArgumentException(
-                        "Existe celula para o horario inexistente " + celula.HorarioId + ".",
+                        "Existe célula para o horário inexistente " + celula.HorarioId + ".",
                         nameof(celulas));
                 }
 
@@ -63,8 +63,8 @@ namespace PadelAlarm.Core.Domain
                 if (!_celulas.ContainsKey(chave))
                 {
                     throw new ArgumentException(
-                        "Existe horario proprio de " + excecao.Dia + " para o horario " + excecao.HorarioId
-                            + ", que nao esta nesse dia.",
+                        "Existe horário próprio de " + excecao.Dia + " para o horário " + excecao.HorarioId
+                            + ", que não está nesse dia.",
                         nameof(excecoes));
                 }
 
@@ -97,7 +97,7 @@ namespace PadelAlarm.Core.Domain
         public Horario ObterHorario(int horarioId)
         {
             return Horarios.FirstOrDefault(horario => horario.Id == horarioId)
-                ?? throw new KeyNotFoundException("Horario " + horarioId + " nao encontrado.");
+                ?? throw new KeyNotFoundException("Horário " + horarioId + " não encontrado.");
         }
 
         /// <summary>Devolve null quando o horario nao foi replicado para o dia.</summary>
@@ -136,7 +136,7 @@ namespace PadelAlarm.Core.Domain
                 .FirstOrDefault(grupo => grupo.Count() > 1);
             if (repetido != null)
             {
-                throw new ArgumentException("Id de horario repetido: " + repetido.Key + ".", nameof(horarios));
+                throw new ArgumentException("Id de horário repetido: " + repetido.Key + ".", nameof(horarios));
             }
         }
     }

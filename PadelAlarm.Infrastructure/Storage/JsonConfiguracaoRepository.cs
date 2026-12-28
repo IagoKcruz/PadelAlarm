@@ -33,8 +33,11 @@ namespace PadelAlarm.Infrastructure.Storage
             _serializador = new SerializadorDeConfiguracao(migrador);
         }
 
+        public string AvisoDeLeitura { get; private set; }
+
         public ConfiguracaoDoApp Carregar()
         {
+            AvisoDeLeitura = null;
             _arquivoPendenteDePreservacao = false;
             if (!File.Exists(_caminho))
             {
@@ -50,9 +53,11 @@ namespace PadelAlarm.Infrastructure.Storage
             {
                 // O conteudo pode estar bom: fica no lugar para a proxima abertura e so e movido se houver gravacao.
                 _arquivoPendenteDePreservacao = true;
+                AvisoDeLeitura = "A grade não foi carregada: outro programa está usando o config.json ou ele não pode ser "
+                    + "lido. Desligue o PadelAlarm e abra de novo antes de mudar qualquer coisa.";
                 _registro.RegistrarFalha(
-                    "Nao foi possivel ler " + _caminho + " (" + excecao.Message
-                    + "). O app esta com a configuracao padrao, sem a grade.");
+                    "Não foi possível ler " + _caminho + " (" + excecao.Message
+                    + "). O app está com a configuração padrão, sem a grade.");
                 return new ConfiguracaoDoApp();
             }
 
@@ -94,21 +99,32 @@ namespace PadelAlarm.Infrastructure.Storage
                 GravarMigrada(configuracao, conteudo, versaoMigrada.Value);
             }
 
+            if (configuracao.Grade.Horarios.Count == 0 && File.Exists(_caminho + ExtensaoDoInvalido))
+            {
+                // O aviso precisa sobreviver a reabrir o app: o arquivo novo, vazio, ja e valido.
+                AvisoDeLeitura = "A grade está vazia, e existe uma cópia anterior em " + _caminho + ExtensaoDoInvalido
+                    + ". Cadastre os horários de novo ou recupere essa cópia.";
+            }
+
             return configuracao;
         }
 
         private ConfiguracaoDoApp RecomecarLimpo(Exception motivo)
         {
             _arquivoPendenteDePreservacao = true;
+            AvisoDeLeitura = "A grade não foi carregada: o config.json está com defeito. Nenhum bip toca até os horários "
+                + "serem cadastrados de novo.";
             _registro.RegistrarFalha(
-                _caminho + " invalido: " + motivo.Message + " O app comecou com a configuracao padrao, sem a grade.");
+                "O config.json está com defeito e a grade não foi carregada. O app começou com a configuração padrão. "
+                + "Detalhe: " + motivo.Message);
             try
             {
                 PreservarArquivo();
+                AvisoDeLeitura += " O arquivo antigo foi guardado em " + _caminho + ExtensaoDoInvalido + ".";
             }
             catch (Exception excecao) when (ArquivoAtomico.EhFalhaDeAcesso(excecao))
             {
-                _registro.RegistrarFalha("Nao foi possivel renomear o arquivo invalido: " + excecao.Message);
+                _registro.RegistrarFalha("Não foi possível renomear o arquivo inválido: " + excecao.Message);
                 return new ConfiguracaoDoApp();
             }
 
@@ -122,7 +138,7 @@ namespace PadelAlarm.Infrastructure.Storage
                 string destino = _caminho + ExtensaoDoInvalido;
                 LiberarNome(destino);
                 ArquivoAtomico.Mover(_caminho, destino);
-                _registro.RegistrarFalha("O arquivo de configuracao anterior foi preservado em " + destino + ".");
+                _registro.RegistrarFalha("O arquivo de configuração anterior foi preservado em " + destino + ".");
             }
 
             _arquivoPendenteDePreservacao = false;
@@ -154,7 +170,7 @@ namespace PadelAlarm.Infrastructure.Storage
             }
             catch (Exception excecao) when (ArquivoAtomico.EhFalhaDeAcesso(excecao))
             {
-                _registro.RegistrarFalha("Nao foi possivel criar " + _caminho + ": " + excecao.Message);
+                _registro.RegistrarFalha("Não foi possível criar " + _caminho + ": " + excecao.Message);
             }
 
             return padrao;
@@ -172,7 +188,7 @@ namespace PadelAlarm.Infrastructure.Storage
             }
             catch (Exception excecao) when (ArquivoAtomico.EhFalhaDeAcesso(excecao))
             {
-                _registro.RegistrarFalha("Nao foi possivel gravar a configuracao migrada: " + excecao.Message);
+                _registro.RegistrarFalha("Não foi possível gravar a configuração migrada: " + excecao.Message);
             }
         }
 

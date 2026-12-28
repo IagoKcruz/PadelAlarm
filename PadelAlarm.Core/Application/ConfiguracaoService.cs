@@ -27,6 +27,18 @@ namespace PadelAlarm.Core.Application
             }
         }
 
+        public string AvisoDeLeitura
+        {
+            get
+            {
+                lock (_trava)
+                {
+                    ObterOuCarregar();
+                    return _repository.AvisoDeLeitura;
+                }
+            }
+        }
+
         public void Alterar(Func<ConfiguracaoDoApp, ConfiguracaoDoApp> alteracao)
         {
             lock (_trava)

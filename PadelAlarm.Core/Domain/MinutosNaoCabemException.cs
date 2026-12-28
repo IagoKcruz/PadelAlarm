@@ -7,7 +7,7 @@ namespace PadelAlarm.Core.Domain
     {
         /// <param name="dia">Null quando o problema esta no molde.</param>
         public MinutosNaoCabemException(Horario horario, DiaDaSemana? dia)
-            : base("Os minutos do pre-final devem ser menores que a duracao do horario " + horario
+            : base("Os minutos do pré-final devem ser menores que a duração do horário " + horario
                 + (dia.HasValue ? " de " + dia.Value.ToString().ToLowerInvariant() : string.Empty) + ".")
         {
             Horario = horario;

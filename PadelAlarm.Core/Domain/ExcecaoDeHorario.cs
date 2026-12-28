@@ -22,12 +22,12 @@ namespace PadelAlarm.Core.Domain
 
             if (inicio.HasValue != fim.HasValue)
             {
-                throw new ArgumentException("O horario proprio de um dia precisa ter inicio e fim.", nameof(fim));
+                throw new ArgumentException("O horário próprio de um dia precisa ter início e fim.", nameof(fim));
             }
 
             if (!inicio.HasValue && !minutosPreFinal.HasValue)
             {
-                throw new ArgumentException("A excecao do dia precisa mudar o periodo ou os minutos do pre-final.");
+                throw new ArgumentException("A exceção do dia precisa mudar o período ou os minutos do pré-final.");
             }
 
             if (inicio.HasValue)

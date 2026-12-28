@@ -169,6 +169,23 @@ namespace PadelAlarm.Tests.Persistencia
         }
 
         [Fact]
+        public void GradePerdidaGeraAvisoQueSobreviveAReabrir()
+        {
+            File.WriteAllText(_pasta.Config, "{ \"versao\": 2, \"horarios\": [");
+            JsonConfiguracaoRepository repository = CriarRepository();
+            repository.Carregar();
+            Assert.Contains("config.json.bak", repository.AvisoDeLeitura);
+
+            repository = CriarRepository();
+            repository.Carregar();
+            Assert.Contains("config.json.bak", repository.AvisoDeLeitura);
+
+            File.WriteAllText(_pasta.Config, CriarJson(DoisHorarios));
+            repository.Carregar();
+            Assert.Null(repository.AvisoDeLeitura);
+        }
+
+        [Fact]
         public void ArquivoBloqueadoNaoESobrescrito()
         {
             string conteudo = CriarJson(DoisHorarios);
@@ -179,6 +196,7 @@ namespace PadelAlarm.Tests.Persistencia
             {
                 Assert.Empty(repository.Carregar().Grade.Horarios);
                 Assert.Single(_registro.Falhas);
+                Assert.NotNull(repository.AvisoDeLeitura);
                 Assert.Throws<IOException>(() => repository.Salvar(new ConfiguracaoDoApp()));
             }
 

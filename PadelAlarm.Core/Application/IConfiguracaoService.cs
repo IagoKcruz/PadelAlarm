@@ -11,6 +11,9 @@ namespace PadelAlarm.Core.Application
 
         ConfiguracaoDoApp Atual { get; }
 
+        /// <summary>Ver IConfiguracaoRepository.AvisoDeLeitura.</summary>
+        string AvisoDeLeitura { get; }
+
         /// <summary>
         /// Aplica a alteracao e grava na hora. Se a alteracao ou a gravacao lancar excecao, o estado anterior e mantido.
         /// Devolver a mesma instancia significa que nada mudou: nao grava nem dispara o evento.

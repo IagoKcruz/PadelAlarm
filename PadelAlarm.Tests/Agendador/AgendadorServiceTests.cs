@@ -32,10 +32,10 @@ namespace PadelAlarm.Tests.Agendador
             Assert.Equal(
                 new[]
                 {
-                    "07:05:00  TOCOU      pre-final de quadra do horario 06:00-07:15 (bip-simples.wav)",
-                    "07:15:00  TOCOU      final de quadra do horario 06:00-07:15 (bip-duplo.wav)",
-                    "08:20:00  TOCOU      pre-final de quadra do horario 07:15-08:30 (bip-simples.wav)",
-                    "08:30:00  TOCOU      final de quadra do horario 07:15-08:30 (bip-duplo.wav)"
+                    "07:05:00  TOCOU      pré-final de quadra do horário 06:00-07:15 (bip-simples.wav)",
+                    "07:15:00  TOCOU      final de quadra do horário 06:00-07:15 (bip-duplo.wav)",
+                    "08:20:00  TOCOU      pré-final de quadra do horário 07:15-08:30 (bip-simples.wav)",
+                    "08:30:00  TOCOU      final de quadra do horário 07:15-08:30 (bip-duplo.wav)"
                 },
                 _cenario.Linhas());
         }
@@ -360,7 +360,7 @@ namespace PadelAlarm.Tests.Agendador
             await _cenario.ReabrirEm(CenarioDoAgendador.Em("07:15:20"));
 
             Assert.Single(_cenario.Audio.Tocados);
-            Assert.Equal(1, _cenario.Linhas().Count);
+            Assert.Single(_cenario.Linhas());
         }
 
         [Fact]

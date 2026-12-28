@@ -57,7 +57,7 @@ namespace PadelAlarm.Infrastructure.Audio
             }
             catch (Exception excecao)
             {
-                _registro.RegistrarFalha("Nao foi possivel listar os dispositivos de audio: " + excecao.Message);
+                _registro.RegistrarFalha("Não foi possível listar os dispositivos de áudio: " + excecao.Message);
                 return new DispositivoDeSaida[0];
             }
         }
@@ -163,7 +163,7 @@ namespace PadelAlarm.Infrastructure.Audio
             catch (Exception excecao) when (!(excecao is OperationCanceledException) && Sumiu(dispositivoBip))
             {
                 _registro.RegistrarFalha(
-                    "O dispositivo dos bips sumiu durante o toque; tocando de novo no dispositivo padrao.");
+                    "O dispositivo dos bips sumiu durante o toque; tocando de novo no dispositivo padrão.");
                 await TocarNoDispositivoAsync(
                     arquivo,
                     _coreAudio.ResolverDispositivo(null),
@@ -180,10 +180,10 @@ namespace PadelAlarm.Infrastructure.Audio
         {
             if (dispositivoBip == null)
             {
-                throw new InvalidOperationException("O Windows nao tem nenhum dispositivo de saida de audio ativo.");
+                throw new InvalidOperationException("O Windows não tem nenhum dispositivo de saída de áudio ativo.");
             }
 
-            string dispositivoMusica = ResolverComRegistro(configuracao.DispositivoMusicaId, "da musica");
+            string dispositivoMusica = ResolverComRegistro(configuracao.DispositivoMusicaId, "da música");
             using (IReproducaoDeSom reproducao = _reprodutor.Preparar(arquivo, dispositivoBip))
             {
                 MaximizarSessaoDoApp(dispositivoBip);
@@ -219,7 +219,7 @@ namespace PadelAlarm.Infrastructure.Audio
             string arquivo = Path.Combine(_caminhos.PastaSons, som);
             if (!File.Exists(arquivo))
             {
-                throw new FileNotFoundException("O arquivo de som nao existe: " + som, arquivo);
+                throw new FileNotFoundException("O arquivo de som não existe: " + som, arquivo);
             }
 
             return arquivo;
@@ -232,7 +232,7 @@ namespace PadelAlarm.Infrastructure.Audio
                 && !string.Equals(resolvido, dispositivoId, StringComparison.OrdinalIgnoreCase))
             {
                 _registro.RegistrarFalha(
-                    "O dispositivo " + uso + " nao esta disponivel; usando o padrao do Windows. Id: " + dispositivoId);
+                    "O dispositivo " + uso + " não está disponível; usando o padrão do Windows. Id: " + dispositivoId);
             }
 
             return resolvido;
@@ -256,7 +256,7 @@ namespace PadelAlarm.Infrastructure.Audio
             catch (Exception excecao)
             {
                 // Um bip mais baixo ainda e melhor do que nenhum.
-                _registro.RegistrarFalha("Nao foi possivel por o bip em 100%: " + excecao.Message);
+                _registro.RegistrarFalha("Não foi possível pôr o bip em 100%: " + excecao.Message);
             }
         }
 

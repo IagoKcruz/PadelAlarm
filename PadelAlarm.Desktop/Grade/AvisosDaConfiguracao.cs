@@ -20,9 +20,15 @@ namespace PadelAlarm.Desktop.Grade
             ConfiguracaoDoApp configuracao,
             IReadOnlyList<string> sons,
             string pastaSons,
-            DateTime agora)
+            DateTime agora,
+            string avisoDeLeitura = null)
         {
             List<string> avisos = new List<string>();
+            if (avisoDeLeitura != null && configuracao.Grade.Horarios.Count == 0)
+            {
+                avisos.Add(avisoDeLeitura);
+            }
+
             AdicionarHorariosSemDias(avisos, configuracao.Grade);
             AdicionarSomAusente(avisos, "pré-final", configuracao.PadraoGlobal.SomPreFinal, sons, pastaSons);
             AdicionarSomAusente(avisos, "final", configuracao.PadraoGlobal.SomFinal, sons, pastaSons);

@@ -12,6 +12,8 @@ namespace PadelAlarm.Tests.Apoio
 
         public Exception FalhaAoSalvar { get; set; }
 
+        public string AvisoDeLeitura { get; set; }
+
         public ConfiguracaoDoApp Carregar()
         {
             return Gravada;

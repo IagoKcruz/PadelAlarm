@@ -95,7 +95,7 @@ namespace PadelAlarm.Infrastructure.Audio
             if (leitor.Length == 0)
             {
                 leitor.Dispose();
-                throw new InvalidDataException("O arquivo de som esta vazio: " + Path.GetFileName(arquivo));
+                throw new InvalidDataException("O arquivo de som está vazio: " + Path.GetFileName(arquivo));
             }
 
             WaveFormatEncoding codificacao = leitor.WaveFormat.Encoding;

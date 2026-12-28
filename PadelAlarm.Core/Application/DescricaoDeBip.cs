@@ -7,8 +7,8 @@ namespace PadelAlarm.Core.Application
     {
         public static string Descrever(Bip bip)
         {
-            string nome = bip.Tipo == TipoBip.PreFinal ? "pre-final de quadra" : "final de quadra";
-            return nome + " do horario " + bip.Horario;
+            string nome = bip.Tipo == TipoBip.PreFinal ? "pré-final de quadra" : "final de quadra";
+            return nome + " do horário " + bip.Horario;
         }
     }
 }

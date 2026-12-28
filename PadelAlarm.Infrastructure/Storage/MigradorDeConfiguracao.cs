@@ -33,13 +33,13 @@ namespace PadelAlarm.Infrastructure.Storage
             if (versaoOriginal > _versaoAtual)
             {
                 throw new InvalidDataException(
-                    "O arquivo e da versao " + versaoOriginal + " e este app so conhece ate a " + _versaoAtual + ".");
+                    "O arquivo é da versão " + versaoOriginal + " e este app só conhece até a " + _versaoAtual + ".");
             }
 
             for (int versao = versaoOriginal; versao < _versaoAtual; versao++)
             {
                 IMigracaoDeConfiguracao migracao = _migracoes.SingleOrDefault(item => item.VersaoDeOrigem == versao)
-                    ?? throw new InvalidDataException("Nao ha migracao a partir da versao " + versao + ".");
+                    ?? throw new InvalidDataException("Não há migração a partir da versão " + versao + ".");
                 migracao.Aplicar(documento);
                 documento[CampoVersao] = versao + 1;
             }

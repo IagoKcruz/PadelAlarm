@@ -339,7 +339,7 @@ namespace PadelAlarm.Core.Application
             Horario horario = grade.ObterHorario(horarioId);
             if (grade.ObterCelula(horarioId, dia) == null)
             {
-                throw new InvalidOperationException("O horario " + horario + " ainda nao foi replicado para a semana.");
+                throw new InvalidOperationException("O horário " + horario + " ainda não foi replicado para a semana.");
             }
         }
 

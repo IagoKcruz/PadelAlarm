@@ -60,7 +60,7 @@ namespace PadelAlarm.Tests.Agendador
             _registro.RegistrarBipDescartado(bip, "motivo");
 
             Assert.Equal(
-                "08:00:00  NAO TOCOU  final de quadra do horario 06:00-07:15, previsto para 04/01 07:15: motivo",
+                "08:00:00  NAO TOCOU  final de quadra do horário 06:00-07:15, previsto para 04/01 07:15: motivo",
                 Assert.Single(_registro.LerDia(Agora)));
         }
 

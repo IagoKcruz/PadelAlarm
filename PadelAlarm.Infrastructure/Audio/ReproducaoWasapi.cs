@@ -69,7 +69,7 @@ namespace PadelAlarm.Infrastructure.Audio
                 ultimaPosicao = posicao;
                 if (semProgresso >= LimiteSemProgresso)
                 {
-                    throw new TimeoutException("O dispositivo de audio parou de responder durante o bip.");
+                    throw new TimeoutException("O dispositivo de áudio parou de responder durante o bip.");
                 }
             }
 

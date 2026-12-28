@@ -1,4 +1,5 @@
 using System;
+using System.Drawing;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
@@ -28,6 +29,35 @@ namespace PadelAlarm.Tests.Interface
             ComAplicativo(aplicativo => { });
 
             Assert.Equal(new[] { "volume 100", "iniciar agendador" }, _cenario.Chamadas.Take(2));
+        }
+
+        [Fact]
+        public void ModoEdicaoNaoEstreitaAGradeEOAvisoFicaAbaixoDaFaixa()
+        {
+            ComAplicativo(aplicativo =>
+            {
+                Control grade = aplicativo.Janela.Controls.Find("Matriz", true).Single();
+                Size desligado = grade.Size;
+
+                aplicativo.Janela.ModoEdicao.Ligar();
+                Assert.Equal(desligado.Width, grade.Width);
+
+                _cenario.Base.Grade.AdicionarHorario(CenarioDeGrade.Hora("08:30"), CenarioDeGrade.Hora("09:45"));
+                Application.DoEvents();
+                Control faixa = aplicativo.Janela.Controls["FaixaDeEdicao"];
+                Control avisos = aplicativo.Janela.Controls["Avisos"];
+                Assert.True(avisos.Visible && faixa.Visible);
+                Assert.True(avisos.Top >= faixa.Bottom, "aviso em " + avisos.Top + ", faixa ate " + faixa.Bottom);
+
+                aplicativo.Janela.ModoEdicao.Desligar();
+                Assert.Equal(desligado.Width, grade.Width);
+            });
+        }
+
+        [Fact]
+        public void NomesUsadosPeloUiAutomationNaoSeRepetemNaJanela()
+        {
+            ComAplicativo(aplicativo => Assert.Single(aplicativo.Janela.Controls.Find("ModoEdicao", true)));
         }
 
         [Fact]

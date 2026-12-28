@@ -64,7 +64,7 @@ namespace PadelAlarm.Infrastructure.Audio
                 }
                 catch (Exception excecao)
                 {
-                    RegistrarFalha("Nao foi possivel ler o volume da musica: " + excecao.Message);
+                    RegistrarFalha("Não foi possível ler o volume da música: " + excecao.Message);
                     return null;
                 }
             }
@@ -91,7 +91,7 @@ namespace PadelAlarm.Infrastructure.Audio
                 }
                 catch (Exception excecao)
                 {
-                    RegistrarFalha("Nao foi possivel ajustar o volume da musica: " + excecao.Message);
+                    RegistrarFalha("Não foi possível ajustar o volume da música: " + excecao.Message);
                 }
 
                 AgendarPendente(dispositivoId, volume);
@@ -123,7 +123,7 @@ namespace PadelAlarm.Infrastructure.Audio
             }
             catch (Exception excecao) when (!(excecao is OperationCanceledException))
             {
-                RegistrarFalha("Nao foi possivel abaixar a musica: " + excecao.Message);
+                RegistrarFalha("Não foi possível abaixar a música: " + excecao.Message);
             }
         }
 
@@ -152,7 +152,7 @@ namespace PadelAlarm.Infrastructure.Audio
             }
             catch (Exception excecao)
             {
-                RegistrarFalha("Falha no fade in da musica: " + excecao.Message);
+                RegistrarFalha("Falha no fade in da música: " + excecao.Message);
             }
 
             lock (_trava)
@@ -295,7 +295,7 @@ namespace PadelAlarm.Infrastructure.Audio
             }
             catch (Exception excecao)
             {
-                RegistrarFalha("Uma sessao do Chrome nao informou o volume: " + excecao.Message);
+                RegistrarFalha("Uma sessão do Chrome não informou o volume: " + excecao.Message);
                 return null;
             }
         }
@@ -310,7 +310,7 @@ namespace PadelAlarm.Infrastructure.Audio
             catch (Exception excecao)
             {
                 // Uma sessao que morreu nao pode impedir o ajuste das outras.
-                RegistrarFalha("Uma sessao do Chrome nao aceitou o volume: " + excecao.Message);
+                RegistrarFalha("Uma sessão do Chrome não aceitou o volume: " + excecao.Message);
                 return false;
             }
         }
