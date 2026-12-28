@@ -27,13 +27,15 @@ namespace PadelAlarm.Tests.Agendador
 
         public RegistroDeBipsEmArquivo Registro { get; }
 
+        public MarcadorEmMemoria Marcador { get; } = new MarcadorEmMemoria();
+
         public AgendadorService Agendador { get; private set; }
 
         public AgendadorService Criar(TimeSpan intervalo, TimeSpan limiteDeReproducao)
         {
             Agendador?.Dispose();
             Agendador = new AgendadorService(
-                Base.Grade, Base.Configuracao, Audio, Registro, Base.Relogio, intervalo, limiteDeReproducao);
+                Base.Grade, Base.Configuracao, Audio, Registro, Base.Relogio, Marcador, intervalo, limiteDeReproducao);
             return Agendador;
         }
 
@@ -47,6 +49,14 @@ namespace PadelAlarm.Tests.Agendador
         {
             Base.Relogio.Agora = momento;
             Agendador.Iniciar();
+        }
+
+        /// <summary>Fecha o app e abre outro sobre os mesmos arquivos, ja com o primeiro tick.</summary>
+        public Task ReabrirEm(DateTime momento)
+        {
+            Criar(Timeout.InfiniteTimeSpan, TimeSpan.FromSeconds(30));
+            IniciarEm(momento);
+            return Agendador.Verificar();
         }
 
         public Task TickEm(DateTime momento)

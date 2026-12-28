@@ -129,6 +129,7 @@ namespace PadelAlarm.Tests.Integracao
                 provedor.GetRequiredService<IAudioService>(),
                 provedor.GetRequiredService<IRegistroDeBips>(),
                 provedor.GetRequiredService<IRelogio>(),
+                provedor.GetRequiredService<IMarcadorDeVerificacao>(),
                 Timeout.InfiniteTimeSpan,
                 TimeSpan.FromSeconds(30)));
             return services.BuildServiceProvider();

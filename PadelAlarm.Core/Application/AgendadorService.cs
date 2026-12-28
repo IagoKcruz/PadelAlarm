@@ -20,6 +20,9 @@ namespace PadelAlarm.Core.Application
         // Com a pilha da placa-mae gasta, o relogio salta anos de uma vez; listar cada bip perdido inundaria o log.
         private static readonly TimeSpan BuscaMaxima = TimeSpan.FromDays(1);
 
+        // Quando ha bip, o marcador e gravado na hora; isto so limita o que se perde sem bip nenhum no meio.
+        private static readonly TimeSpan IntervaloDoMarcador = TimeSpan.FromSeconds(30);
+
         private static readonly TimeSpan MemoriaDeTocados = TimeSpan.FromDays(7);
 
         private readonly IGradeService _gradeService;
@@ -27,6 +30,7 @@ namespace PadelAlarm.Core.Application
         private readonly IAudioService _audioService;
         private readonly IRegistroDeBips _registro;
         private readonly IRelogio _relogio;
+        private readonly IMarcadorDeVerificacao _marcador;
         private readonly TimeSpan _intervalo;
         private readonly TimeSpan _limiteDeReproducao;
         private readonly Timer _timer;
@@ -36,13 +40,16 @@ namespace PadelAlarm.Core.Application
         // estar esperando esta mesma trava em Pausar.
         private readonly object _trava = new object();
         private bool _iniciado;
+        private bool _jaIniciou;
         private bool _pausado;
         private bool _descartado;
         private DateTime _verificadoAte;
         private DateTime _pausadoAte;
+        private DateTime? _abertoEm;
 
         // Usados apenas dentro de Verificar, que nunca roda em paralelo.
         private readonly HashSet<Tuple<TipoBip, DateTime>> _tocados = new HashSet<Tuple<TipoBip, DateTime>>();
+        private DateTime _marcadoEm;
         private Type _ultimaFalha;
         private int _verificando;
 
@@ -51,13 +58,15 @@ namespace PadelAlarm.Core.Application
             IConfiguracaoService configuracaoService,
             IAudioService audioService,
             IRegistroDeBips registro,
-            IRelogio relogio)
+            IRelogio relogio,
+            IMarcadorDeVerificacao marcador)
             : this(
                 gradeService,
                 configuracaoService,
                 audioService,
                 registro,
                 relogio,
+                marcador,
                 IntervaloPadrao,
                 LimiteDeReproducaoPadrao)
         {
@@ -69,6 +78,7 @@ namespace PadelAlarm.Core.Application
             IAudioService audioService,
             IRegistroDeBips registro,
             IRelogio relogio,
+            IMarcadorDeVerificacao marcador,
             TimeSpan intervalo,
             TimeSpan limiteDeReproducao)
         {
@@ -77,6 +87,7 @@ namespace PadelAlarm.Core.Application
             _audioService = audioService;
             _registro = registro;
             _relogio = relogio;
+            _marcador = marcador;
             _intervalo = intervalo;
             _limiteDeReproducao = limiteDeReproducao;
             _timer = new Timer(estado => Verificar(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
@@ -110,7 +121,19 @@ namespace PadelAlarm.Core.Application
                 }
 
                 _iniciado = true;
-                _verificadoAte = ObterInstanteAnterior(_relogio.Agora);
+                DateTime agora = _relogio.Agora;
+                _verificadoAte = ObterInstanteAnterior(agora);
+                if (!_jaIniciou)
+                {
+                    // Retoma de onde a execucao anterior parou, para o que venceu com o app fechado nao sumir calado.
+                    _jaIniciou = true;
+                    DateTime? marcado = _marcador.Ler();
+                    if (marcado < _verificadoAte)
+                    {
+                        _verificadoAte = marcado.Value;
+                        _abertoEm = agora;
+                    }
+                }
 
                 // A primeira verificacao, com o reset da abertura, ja sai fora da thread da UI.
                 _timer.Change(_intervalo < TimeSpan.Zero ? _intervalo : TimeSpan.Zero, _intervalo);
@@ -238,25 +261,32 @@ namespace PadelAlarm.Core.Application
 
             bool pausado;
             DateTime pausadoAte;
+            DateTime? abertoEm;
             lock (_trava)
             {
                 // Avanca antes de tocar: uma falha daqui em diante nao pode repetir o bip no proximo tick.
                 _verificadoAte = agora;
                 pausado = _pausado;
                 pausadoAte = _pausadoAte;
+                abertoEm = _abertoEm;
+                _abertoEm = null;
             }
 
+            Marcar(agora, bips.Count > 0);
             if (saltoLongo)
             {
                 _registro.RegistrarFalha(
-                    "O PC ficou suspenso ou o relogio mudou por mais de 24 horas. "
+                    (abertoEm.HasValue
+                        ? "O PadelAlarm ficou fechado por mais de 24 horas. "
+                        : "O PC ficou suspenso ou o relogio mudou por mais de 24 horas. ")
                     + "Os bips anteriores as ultimas 24 horas nao tocaram e nao estao listados.");
             }
 
             List<Task> reproducoes = new List<Task>();
             foreach (Bip bip in bips)
             {
-                string motivo = ObterMotivoDoDescarte(bip, agora, pausado || bip.Momento <= pausadoAte);
+                string motivo = ObterMotivoDoDescarte(
+                    bip, agora, pausado || bip.Momento <= pausadoAte, bip.Momento < abertoEm);
                 if (motivo == null)
                 {
                     _tocados.RemoveWhere(tocado => tocado.Item2 < bip.Momento - MemoriaDeTocados);
@@ -272,7 +302,19 @@ namespace PadelAlarm.Core.Application
             return Task.WhenAll(reproducoes);
         }
 
-        private string ObterMotivoDoDescarte(Bip bip, DateTime agora, bool venceuNaPausa)
+        /// <summary>
+        /// Antes de tocar, pelo mesmo motivo de _verificadoAte: se o app cair durante o som, reabrir nao o repete.
+        /// </summary>
+        private void Marcar(DateTime agora, bool houveBip)
+        {
+            if (houveBip || agora < _marcadoEm || agora - _marcadoEm >= IntervaloDoMarcador)
+            {
+                _marcador.Gravar(agora);
+                _marcadoEm = agora;
+            }
+        }
+
+        private string ObterMotivoDoDescarte(Bip bip, DateTime agora, bool venceuNaPausa, bool venceuComAppFechado)
         {
             if (_tocados.Contains(Tuple.Create(bip.Tipo, bip.Momento)))
             {
@@ -284,9 +326,14 @@ namespace PadelAlarm.Core.Application
                 return "o PadelAlarm estava pausado";
             }
 
-            return agora - bip.Momento > ToleranciaDeAtraso
-                ? "passou da hora; o PC estava suspenso ou o relogio foi adiantado"
-                : null;
+            if (agora - bip.Momento <= ToleranciaDeAtraso)
+            {
+                return null;
+            }
+
+            return venceuComAppFechado
+                ? "o PadelAlarm estava fechado"
+                : "passou da hora; o PC estava suspenso ou o relogio foi adiantado";
         }
 
         private async Task TocarAsync(Bip bip, DateTime tocadoEm)

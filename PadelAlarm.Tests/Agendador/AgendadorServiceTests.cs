@@ -331,6 +331,63 @@ namespace PadelAlarm.Tests.Agendador
             Assert.Empty(_cenario.Audio.Tocados);
         }
 
+        [Theory]
+        [InlineData("07:15:20", 1, 0)]
+        [InlineData("07:16:00", 1, 0)]
+        [InlineData("07:16:01", 0, 1)]
+        [InlineData("07:25:00", 0, 1)]
+        public async Task BipVencidoComOAppFechadoTocaAteUmMinutoEDepoisSoAnota(string abriu, int tocou, int anotou)
+        {
+            _cenario.IniciarEm(CenarioDoAgendador.Em("07:14:00"));
+            await _cenario.TickEm(CenarioDoAgendador.Em("07:14:00"));
+            await _cenario.TickEm(CenarioDoAgendador.Em("07:14:50"));
+
+            await _cenario.ReabrirEm(CenarioDoAgendador.Em(abriu));
+            await _cenario.TickEm(CenarioDoAgendador.Em(abriu).AddSeconds(1));
+
+            Assert.Equal(tocou, _cenario.Audio.Tocados.Count);
+            Assert.Equal(anotou, _cenario.Contar("NAO TOCOU"));
+            Assert.Equal(anotou, _cenario.Linhas().Count(linha => linha.EndsWith("o PadelAlarm estava fechado")));
+        }
+
+        [Fact]
+        public async Task ReabrirLogoDepoisDoBipNaoORepete()
+        {
+            _cenario.IniciarEm(CenarioDoAgendador.Em("07:14:59"));
+            await _cenario.TickEm(CenarioDoAgendador.Em("07:14:59"));
+            await _cenario.TickEm(CenarioDoAgendador.Em("07:15:00"));
+
+            await _cenario.ReabrirEm(CenarioDoAgendador.Em("07:15:20"));
+
+            Assert.Single(_cenario.Audio.Tocados);
+            Assert.Equal(1, _cenario.Linhas().Count);
+        }
+
+        [Fact]
+        public async Task PrimeiraAberturaEMarcadorNoFuturoComecamDeAgora()
+        {
+            await _cenario.ReabrirEm(CenarioDoAgendador.Em("07:15:20"));
+            _cenario.Marcador.Gravar(CenarioDoAgendador.Em("12:00:00", 30));
+            await _cenario.ReabrirEm(CenarioDoAgendador.Em("08:30:20"));
+            Assert.Empty(_cenario.Linhas());
+
+            await _cenario.ReabrirEm(CenarioDoAgendador.Em("08:31:00"));
+            Assert.Empty(_cenario.Linhas());
+        }
+
+        [Fact]
+        public async Task FechadoPorDiasListaSoAsUltimas24HorasEDizOMotivo()
+        {
+            _cenario.IniciarEm(CenarioDoAgendador.Em("12:00:00"));
+            await _cenario.TickEm(CenarioDoAgendador.Em("12:00:00"));
+
+            await _cenario.ReabrirEm(CenarioDoAgendador.Em("12:00:00", 5));
+
+            Assert.Empty(_cenario.Audio.Tocados);
+            Assert.Equal(4, _cenario.Contar("NAO TOCOU", 5));
+            Assert.Contains("fechado por mais de 24 horas", _cenario.Linhas(5)[0]);
+        }
+
         [Fact]
         public async Task DesligarInterrompeOSomEmAndamento()
         {

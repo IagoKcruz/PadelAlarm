@@ -30,20 +30,12 @@ Para repetir: `dotnet build -c Release` e `dotnet test -c Release --no-build`.
 
 ## Defeitos em aberto
 
-1. **"Reativar dia" diz que reativou, mas os bips continuam mudos.** Nos 3
-   pontinhos de uma celula, desligar os dois bips com "todos os dias e horarios"
-   em Sim. Depois clicar duas vezes em "Desativar dia" na segunda. A tela mostra
-   "Segunda, dia inteiro: reativado." e nenhum bip da segunda toca. Reativar so
-   limpa a alteracao da celula, e o desligado ficou gravado no horario. Manha e
-   tarde usam o mesmo caminho. Para religar hoje: o dialogo do bip, ou "voltar ao
-   padrao global" no cadastro. Falta decidir: religar de verdade ou trocar a
-   mensagem. Origem: `GradeService.ReativarCelulas` e
-   `TelaDeGrade.DescreverMudanca`.
-2. **Bip que vence com o app fechado some sem aviso** (continua na v2; decisao
-   pendente, pode ser intencional). App fechado as 07:14:50 e reaberto as
-   07:15:20: o final das 07:15 nao toca, embora esteja dentro da tolerancia de
-   60 s, e o log fica sem nenhuma linha. Importa quando o watchdog existir.
-   Origem: `AgendadorService.Iniciar`.
+Nenhum dos dois que estavam aqui: resolvidos em 28/12/2026, por decisao do Iago.
+
+- "Reativar dia" com os bips desligados no horario: nao religa, e a mensagem avisa.
+- Bip que vence com o app fechado: ao abrir, toca se o atraso for de ate 60 s; acima
+  disso so entra no registro. O agendador guarda ate onde conferiu em
+  `logs/ultima-verificacao.txt`.
 
 Resolvido na v2: mudar o periodo de um horario agora ajusta o vencimento da
 alteracao temporaria. Ha teste para a mudanca no molde e para a de um dia so.

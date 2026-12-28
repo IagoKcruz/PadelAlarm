@@ -75,7 +75,12 @@ namespace PadelAlarm.Desktop.Telas
                     null,
                     "Ele continua rodando e tocando os bips, com o ícone perto do relógio do Windows. Clique no ícone "
                         + "para abrir a janela de novo. Para encerrar de verdade, clique no ícone com o botão direito e "
-                        + "escolha \"Desligar programa\": aí nenhum bip toca até ele ser aberto de novo.")));
+                        + "escolha \"Desligar programa\": aí nenhum bip toca até ele ser aberto de novo."),
+                CriarRegra(
+                    "Bip que venceu com o programa fechado",
+                    null,
+                    "Ao abrir, ele ainda toca se o atraso for de até 1 minuto. Passou disso, não toca: só fica anotado "
+                        + "em \"Registro de bips\".")));
             Controls.Add(colunas);
         }
 
