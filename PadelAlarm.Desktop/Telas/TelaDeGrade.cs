@@ -239,10 +239,23 @@ namespace PadelAlarm.Desktop.Telas
                 MostrarDialogo(dialogo);
                 if (dialogo.Gravou)
                 {
-                    MostrarResultado(NomesDeDias.Obter(dia) + ": horário alterado só neste dia, toda semana, até você "
-                        + "clicar em \"Voltar ao molde\".");
+                    MostrarResultado(DescreverHorarioDoDia(
+                        horario, _gradeService.ObterEstadoDaCelula(horario.Id, dia), dia));
                 }
             }
+        }
+
+        internal static string DescreverHorarioDoDia(Horario anterior, EstadoDaCelula atual, DiaDaSemana dia)
+        {
+            string nome = NomesDeDias.Obter(dia);
+            if (anterior.Inicio == atual.Horario.Inicio && anterior.Fim == atual.Horario.Fim)
+            {
+                return nome + ": o horário continua " + atual.Horario + ".";
+            }
+
+            return atual.DifereDoMolde && atual.Excecao.PossuiPeriodo
+                ? nome + ": horário alterado só neste dia, toda semana, até você clicar em \"Voltar ao molde\"."
+                : nome + ": o horário voltou a ser o do molde, " + atual.Horario + ".";
         }
 
         private void AbrirDialogoDoBip(int horarioId, DiaDaSemana dia)

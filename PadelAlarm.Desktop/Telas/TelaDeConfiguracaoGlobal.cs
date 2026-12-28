@@ -38,6 +38,8 @@ namespace PadelAlarm.Desktop.Telas
         private readonly Button _testarFinal =
             Aparencia.CriarBotao("Testar som", EstiloDeBotao.Secundario, "Testar som do final");
         private readonly Button _adicionarSom = Aparencia.CriarBotao(TextoDeAdicionar, EstiloDeBotao.Primario);
+        private readonly Label _forasDoPreFinal = CriarAviso("HorariosForaDoPreFinal");
+        private readonly Label _forasDoFinal = CriarAviso("HorariosForaDoFinal");
         private readonly Label _situacaoDoSom = CriarExplicacao(string.Empty);
         private readonly BarraDeVolume _volume = new BarraDeVolume
         {
@@ -88,7 +90,15 @@ namespace PadelAlarm.Desktop.Telas
             LigarEventos();
 
             modoEdicao.Desligando += (remetente, argumentos) => TentarGravarPendencias();
-            modoEdicao.Alterado += (remetente, argumentos) => AplicarTrava();
+            modoEdicao.Alterado += (remetente, argumentos) =>
+            {
+                AplicarTrava();
+                if (!modoEdicao.Ligado)
+                {
+                    // Uma lista que estava aberta pode estar mostrando uma opcao que nao foi gravada.
+                    Atualizar();
+                }
+            };
             AplicarTrava();
         }
 
@@ -135,6 +145,7 @@ namespace PadelAlarm.Desktop.Telas
 
             _valorDoVolume.Text = _volume.Valor + "%";
             DescreverSaidas(audio);
+            DescreverHorariosProprios(_configuracaoService.Atual.Grade.Horarios);
         }
 
         /// <summary>Lanca excecao se nao conseguir gravar.</summary>
@@ -277,6 +288,15 @@ namespace PadelAlarm.Desktop.Telas
             };
         }
 
+        private static Label CriarAviso(string nome)
+        {
+            Label aviso = CriarExplicacao(string.Empty);
+            aviso.Name = nome;
+            aviso.ForeColor = Aparencia.TextoDeAviso;
+            aviso.Visible = false;
+            return aviso;
+        }
+
         private static FlowLayoutPanel CriarLinha(params Control[] controles)
         {
             FlowLayoutPanel linha = new FlowLayoutPanel
@@ -378,11 +398,13 @@ namespace PadelAlarm.Desktop.Telas
                     "Aviso antecipado, alguns minutos antes de o horário acabar.",
                     _preFinalLigado,
                     CampoDeMinutos.CriarLinha(_minutos),
+                    _forasDoPreFinal,
                     CriarLinha(_somPreFinal, _testarPreFinal)),
                 CriarSecao(
                     "Final de quadra",
                     "Toca na hora exata em que o horário acaba.",
                     _finalLigado,
+                    _forasDoFinal,
                     CriarLinha(_somFinal, _testarFinal)),
                 CriarSecao(
                     "Seus sons",
@@ -600,6 +622,36 @@ namespace PadelAlarm.Desktop.Telas
             };
             opcoes.AddRange(_dispositivos.Select(dispositivo => new OpcaoDeLista(dispositivo.Id, dispositivo.Nome)));
             Selecionar(lista, opcoes, dispositivoId, "Saída desconectada (usando a padrão do Windows)");
+        }
+
+        internal string HorariosForaDoPreFinal
+        {
+            get { return _forasDoPreFinal.Text; }
+        }
+
+        internal string HorariosForaDoFinal
+        {
+            get { return _forasDoFinal.Text; }
+        }
+
+        /// <summary>Sem isto, mudar o padrao pareceria funcionar e o bip continuaria saindo como antes.</summary>
+        private void DescreverHorariosProprios(IReadOnlyList<Horario> horarios)
+        {
+            MostrarForas(
+                _forasDoPreFinal,
+                horarios.Count(horario => horario.PreFinalLigado.HasValue || horario.MinutosPreFinal.HasValue),
+                horarios.Count);
+            MostrarForas(_forasDoFinal, horarios.Count(horario => horario.FinalLigado.HasValue), horarios.Count);
+        }
+
+        private static void MostrarForas(Label aviso, int quantidade, int total)
+        {
+            aviso.Text = quantidade == 0
+                ? string.Empty
+                : quantidade + " de " + total + (total == 1 ? " horário tem" : " horários têm")
+                    + " ajuste próprio deste bip e não seguem tudo o que está aqui. Para seguir, clique em "
+                    + "\"Voltar ao padrão global\" na aba Cadastro de horários.";
+            aviso.Visible = quantidade > 0;
         }
 
         private void DescreverSaidas(ConfiguracaoDeAudio audio)

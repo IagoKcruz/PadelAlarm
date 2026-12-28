@@ -13,6 +13,11 @@ dizer que o caminho foi seguido no codigo ate o fim, sem executar.
 A escolha de aplicar so o que mudou, em `MontadorDeAlteracaoDeBip`, espera
 resposta do Iago e nao foi contada como defeito.
 
+## Situacao depois da revisao
+
+Corrigidos em 28/12/2026: 1, 2, 3, 4, 6 e 7. O 6 foi corrigido sem teste automatico
+proprio. Em aberto: 5 (espera resposta do Iago), 8 e 9.
+
 ## Bloqueantes
 
 Nenhum.

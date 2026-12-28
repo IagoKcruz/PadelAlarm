@@ -52,6 +52,23 @@ namespace PadelAlarm.Tests.Interface
         }
 
         [Fact]
+        public void MensagemDoHorarioDoDiaSoAnunciaOQueMudou()
+        {
+            Horario molde = _cenario.Estado(DiaDaSemana.Terca).Horario;
+            Assert.Contains(
+                "continua", TelaDeGrade.DescreverHorarioDoDia(molde, _cenario.Estado(DiaDaSemana.Terca), DiaDaSemana.Terca));
+
+            _cenario.Base.Grade.AlterarHorarioNoDia(
+                molde.Id, DiaDaSemana.Terca, new System.TimeSpan(6, 15, 0), molde.Fim);
+            EstadoDaCelula proprio = _cenario.Estado(DiaDaSemana.Terca);
+            Assert.Contains("só neste dia", TelaDeGrade.DescreverHorarioDoDia(molde, proprio, DiaDaSemana.Terca));
+
+            _cenario.Base.Grade.AlterarHorarioNoDia(molde.Id, DiaDaSemana.Terca, molde.Inicio, molde.Fim);
+            Assert.Contains("voltou a ser o do molde", TelaDeGrade.DescreverHorarioDoDia(
+                proprio.Horario, _cenario.Estado(DiaDaSemana.Terca), DiaDaSemana.Terca));
+        }
+
+        [Fact]
         public void CadeadoFechaEAbre()
         {
             ThreadDeTela.Executar(() =>

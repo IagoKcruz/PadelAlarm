@@ -31,6 +31,22 @@ namespace PadelAlarm.Tests.Interface
         }
 
         [Fact]
+        public void AvisaQuantosHorariosNaoSeguemOPadrao()
+        {
+            _cenario.Base.Grade.AplicarBip(
+                _cenario.Base.Primeiro, DiaDaSemana.Segunda, new AlteracaoDeBip(minutosPreFinal: 15, aplicarEmTodaAGrade: true));
+            ComTela(tela =>
+            {
+                Assert.StartsWith("2 de 2 horários", tela.HorariosForaDoPreFinal);
+                Assert.Empty(tela.HorariosForaDoFinal);
+
+                _cenario.Base.Grade.RestaurarPadraoDoHorario(_cenario.Base.Primeiro);
+                tela.Atualizar();
+                Assert.StartsWith("1 de 2 horários", tela.HorariosForaDoPreFinal);
+            });
+        }
+
+        [Fact]
         public void FalhaAoGravarDevolveOVolumeAnterior()
         {
             _cenario.Base.Repository.FalhaAoSalvar = new IOException("em uso");

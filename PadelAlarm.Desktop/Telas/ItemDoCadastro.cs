@@ -63,13 +63,25 @@ namespace PadelAlarm.Desktop.Telas
         private static string DescreverDiasProprios(GradeSemanal grade, int horarioId)
         {
             List<string> proprios = grade.Excecoes
-                .Where(excecao => excecao.HorarioId == horarioId && excecao.PossuiPeriodo)
-                .Select(excecao => NomesDeDias.Obter(excecao.Dia).ToLowerInvariant() + " "
-                    + grade.ObterHorarioDoDia(horarioId, excecao.Dia))
+                .Where(excecao => excecao.HorarioId == horarioId)
+                .Select(excecao => DescreverDia(grade, excecao))
                 .ToList();
             return proprios.Count == 0
                 ? "Igual de segunda a domingo."
-                : "Horário próprio: " + string.Join(", ", proprios) + ".";
+                : "Dias diferentes: " + string.Join(", ", proprios) + ".";
+        }
+
+        private static string DescreverDia(GradeSemanal grade, ExcecaoDeHorario excecao)
+        {
+            string texto = NomesDeDias.Obter(excecao.Dia).ToLowerInvariant();
+            if (excecao.PossuiPeriodo)
+            {
+                texto += " " + grade.ObterHorarioDoDia(excecao.HorarioId, excecao.Dia);
+            }
+
+            return excecao.MinutosPreFinal.HasValue
+                ? texto + " (pré-final " + excecao.MinutosPreFinal + " min antes)"
+                : texto;
         }
     }
 }

@@ -16,6 +16,13 @@ namespace PadelAlarm.Desktop.Mensagens
                 return DescreverConflito(sobreposicao.Detalhe);
             }
 
+            MinutosNaoCabemException minutos = falha as MinutosNaoCabemException;
+            if (minutos != null)
+            {
+                return "Os minutos do pré-final devem ser menores que a duração do horário " + minutos.Horario
+                    + DescreverDia(minutos.Dia) + ".";
+            }
+
             FileNotFoundException ausente = falha as FileNotFoundException;
             if (ausente != null)
             {

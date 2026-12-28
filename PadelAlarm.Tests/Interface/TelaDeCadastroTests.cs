@@ -35,6 +35,20 @@ namespace PadelAlarm.Tests.Interface
         }
 
         [Fact]
+        public void MinutosPropriosDeUmDiaAparecemNoCadastro()
+        {
+            _cenario.Base.Grade.AplicarBip(
+                _cenario.Base.Primeiro, DiaDaSemana.Terca, new AlteracaoDeBip(minutosPreFinal: 25));
+            ThreadDeTela.Executar(() =>
+            {
+                using (TelaDeCadastro tela = _cenario.CriarTelaDeCadastro())
+                {
+                    Assert.Contains("terça (pré-final 25 min antes)", tela.Linhas.First().Item.Dias);
+                }
+            });
+        }
+
+        [Fact]
         public void VoltarAoPadraoGlobalERemoverContinuamDisponiveis()
         {
             _cenario.Base.Grade.AplicarBip(
