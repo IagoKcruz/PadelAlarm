@@ -19,7 +19,8 @@ namespace PadelAlarm.UiTests
                 { "travado-grade", RoteiroTravado.ExecutarGrade },
                 { "travado-configuracao", RoteiroTravado.ExecutarConfiguracao },
                 { "grade", RoteiroDaGrade.Executar },
-                { "dialogos", RoteiroDosDialogos.Executar },
+                { "dialogo-do-bip", RoteiroDosDialogos.ExecutarBip },
+                { "horario-do-dia", RoteiroDosDialogos.ExecutarHorarioDoDia },
                 { "cadastro", RoteiroDoCadastro.Executar },
                 { "sons", RoteiroDosSons.Executar },
                 { "sons-recusados", RoteiroDosSons.ExecutarRecusas },
@@ -35,7 +36,7 @@ namespace PadelAlarm.UiTests
             Console.OutputEncoding = new UTF8Encoding(false);
             if (argumentos.Length < 3 || !Roteiros.ContainsKey(argumentos[2]))
             {
-                Console.WriteLine("Uso: PadelAlarm.UiTests <pasta do build Release> <pasta da rodada> <roteiro> [" + NaTelaDoUsuario + "]");
+                Console.WriteLine("Uso: PadelAlarm.UiTests <pasta do build> <pasta da rodada> <roteiro> [" + NaTelaDoUsuario + "]");
                 Console.WriteLine("Roteiros: " + string.Join(", ", Roteiros.Keys));
                 Console.WriteLine("O roteiro \"bandeja\" precisa de " + NaTelaDoUsuario + "; os outros rodam em uma area de trabalho escondida.");
                 return 2;

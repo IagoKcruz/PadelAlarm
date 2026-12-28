@@ -19,14 +19,30 @@ namespace PadelAlarm.UiTests
         private static readonly string[] NomesDosDias =
             { "Segunda", "Terca", "Quarta", "Quinta", "Sexta", "Sabado", "Domingo" };
 
-        public static void Executar(PastaDeTeste pasta, Relatorio relatorio)
+        public static void ExecutarBip(PastaDeTeste pasta, Relatorio relatorio)
         {
-            pasta.Gravar(PastaDeTeste.CriarConfiguracao());
+            Executar(pasta, relatorio, PastaDeTeste.CriarConfiguracao(), TestarEscopos);
+        }
+
+        public static void ExecutarHorarioDoDia(PastaDeTeste pasta, Relatorio relatorio)
+        {
+            JObject configuracao = PastaDeTeste.CriarConfiguracao();
+            JToken horario = configuracao["horarios"].Single(item => (int)item["id"] == 2);
+            horario["dias"]["terca"]["horarioProprio"] = new JObject { ["minutosPreFinal"] = 15 };
+            Executar(pasta, relatorio, configuracao, TestarHorarioDoDia);
+        }
+
+        private static void Executar(
+            PastaDeTeste pasta,
+            Relatorio relatorio,
+            JObject configuracao,
+            Action<AppAberto, PastaDeTeste, Relatorio> testar)
+        {
+            pasta.Gravar(configuracao);
             using (AppAberto app = new AppAberto(pasta))
             {
                 app.LigarEdicao();
-                TestarEscopos(app, pasta, relatorio);
-                TestarHorarioDoDia(app, pasta, relatorio);
+                testar(app, pasta, relatorio);
                 relatorio.Conferir("nenhuma falha no log", !pasta.LerLog().Contains("FALHA"), pasta.LerLog());
                 relatorio.Conferir("encerra pela bandeja", app.Desligar());
             }

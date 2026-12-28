@@ -26,15 +26,38 @@ compilada: `dotnet vstest` em partes paralelas, com `--TestCaseFilter` por
 ### No app aberto
 
 `tools/PadelAlarm.UiTests` abre copias isoladas do app em uma area de trabalho
-escondida e clica nas telas de verdade. Leva alguns minutos, toca os bips de teste e
-fica fora da solution:
+escondida e clica nas telas de verdade. Fica fora da solution. As partes `bip` e
+`sons` tocam som.
+
+Sem parametros, roda so as partes ligadas aos arquivos mudados desde o ultimo commit
+(a tabela arquivo x parte esta no proprio script; tela nova entra nela):
 
 ```
-powershell -ExecutionPolicy Bypass -File tools\PadelAlarm.UiTests\rodar-tudo.ps1 -Rodada <pasta nova>
+powershell -ExecutionPolicy Bypass -File tools\PadelAlarm.UiTests\rodar.ps1
 ```
 
-Com `-Bandeja`, testa tambem o icone, e o app aparece na tela por alguns segundos. As
-imagens das telas ficam na pasta da rodada.
+| Parametro | O que faz |
+|---|---|
+| `-Partes grade,cadastro` | roda so estas |
+| `-Desde main` | conta o que mudou desde outro ponto do git |
+| `-Tudo` | roda todas, uns 4 minutos. Use antes de levar uma versao ao clube |
+| `-Listar` | so mostra o que rodaria |
+| `-Bandeja` | inclui o icone; o app aparece na tela por alguns segundos |
+
+| Parte | O que testa | Tempo |
+|---|---|---|
+| `grade` | checkboxes, cadeado, dia/manha/tarde, menu, pausa | 35 s |
+| `dialogo-do-bip` | os 3 escopos do dialogo | 1 min |
+| `horario-do-dia` | inicio e fim so de um dia, voltar ao molde | 35 s |
+| `cadastro` | adicionar, replicar, alterar, remover | 40 s |
+| `sons`, `sons-recusados` | adicionar, substituir, testar; arquivos invalidos | 1min20 |
+| `travado-grade`, `travado-configuracao` | Modo Edicao desligado: nada muda | 1min15 |
+| `persistencia` | fechar, desligar, reabrir, virada do dia | 40 s |
+| `migracao` | arquivo de versao antiga e arquivo com defeito | 20 s |
+| `bip` | pre-final e final na hora certa | 2 min |
+| `capturas` | imagens de todas as telas | 30 s |
+
+O script diz no fim onde ficaram os resultados e as imagens.
 
 Os testes rodam no Windows 11 do PC de desenvolvimento. Windows 7, som no amplificador
 e uso real so na validacao manual abaixo.

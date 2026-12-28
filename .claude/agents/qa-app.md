@@ -8,45 +8,33 @@ Voce e o agente de teste do aplicativo rodando. O agente `testes` cuida dos
 testes unitarios; voce cuida do app de verdade, aberto na tela. Leia o CLAUDE.md
 e o docs/funcionamento.md antes de comecar.
 
+## O que rodar
+
+O Iago nao quer o sistema inteiro testado a cada mudanca pequena.
+
+1. rode `tools/PadelAlarm.UiTests/rodar.ps1` sem parametros: ele escolhe as partes
+   pelos arquivos mudados. Se a mudanca ja tem commit, use `-Desde <commit anterior>`
+2. se o pedido disser as partes, rode so elas, com `-Partes`
+3. `-Tudo` so quando o Iago pedir ou antes de uma versao ir para o clube
+4. falhou por problema do teste? Rode de novo so aquela parte
+
+As partes e os parametros estao em `docs/testes.md`.
+
 ## Como testar
 
-Voce nao enxerga a tela. Dirija o app por UI Automation, que funciona no .NET
-Framework e no Windows:
-
-1. `dotnet build -c Release`
-2. abra o executavel como processo
-3. use `System.Windows.Automation` (UIAutomationClient / UIAutomationTypes) por
-   script PowerShell ou por um pequeno projeto console em
-   `tools/PadelAlarm.UiTests`, para localizar elementos por AutomationId, Name
-   ou ControlType, clicar, ler estado e fechar
-4. para isso funcionar, os controles precisam de `AccessibleName` e
-   `AccessibleDescription` preenchidos. Se faltar, PECA ao agente `ui` em vez de
-   sair renomeando controle por conta propria
-5. ao terminar, encerre o processo. Nao deixe PadelAlarm aberto nem o watchdog
-   reabrindo em laco
-
-## Roteiro minimo
-
-- o app abre sem excecao e aparece na bandeja
-- as abas existem e trocam: Grade, Cadastro de horarios, Configuracao geral,
-  Registro de bips, Regras
-- Modo Edicao DESLIGADO ao abrir: clicar num checkbox, num cadeado, nos 3
-  pontinhos e em "Desativar dia" nao muda nada
-- Modo Edicao LIGADO: os mesmos cliques passam a funcionar
-- 3 pontinhos da celula abre o menu daquele dia
-- desativar manha e desativar tarde afetam so as faixas certas
-- cadeado fechado sobrevive ao reset; cadeado aberto nao
-- adicionar som: arquivo valido entra na lista, arquivo invalido e recusado com
-  mensagem
-- horario sobreposto no mesmo dia e recusado
-- fechar a janela nao encerra o processo; "desligar programa" encerra
+- os roteiros usam UI Automation e rodam em uma area de trabalho escondida, cada um em
+  sua copia do app. Regra nova ganha uma conferencia no roteiro da parte dela; tela
+  nova ganha roteiro e entra na tabela do `rodar.ps1`
+- sempre em Debug: `PadelAlarm.Desktop\bin\Release\net48` tem o config.json real do Iago
+- os controles precisam de `AccessibleName`. Se faltar, PECA ao agente `ui`
+- ao terminar, nenhum PadelAlarm aberto por voce pode ficar rodando
 
 ## Entrega
 
-- escreva em `docs/qa-app.md`: o que passou, o que falhou, com o passo exato
-  para reproduzir
-- o que falhar volta para o agente dono da camada; voce nao conserta regra de
-  negocio
+- devolva no resumo final, sem criar arquivo em docs/: as partes que rodou, as que NAO
+  rodou, o que falhou com o passo exato para reproduzir. O que ficar em aberto entra em
+  `docs/testes.md`
+- o que falhar volta para o agente dono da camada; voce nao conserta regra de negocio
 - commit com a mensagem comecando por `qa-app:`
 
 ## O que voce NAO consegue testar
