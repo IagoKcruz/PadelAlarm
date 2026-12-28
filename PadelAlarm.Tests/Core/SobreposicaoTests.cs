@@ -58,7 +58,7 @@ namespace PadelAlarm.Tests
             TimeSpan inicio = CenarioDeGrade.Hora("08:00");
             TimeSpan fim = CenarioDeGrade.Hora("09:15");
 
-            Assert.Equal(_cenario.Segundo, _cenario.Grade.ObterConflito(inicio, fim).Id);
+            Assert.Equal(_cenario.Segundo, _cenario.Grade.ObterConflito(inicio, fim).Conflito.Id);
             Assert.Null(_cenario.Grade.ObterConflito(inicio, fim, _cenario.Segundo));
         }
 

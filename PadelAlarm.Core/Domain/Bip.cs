@@ -16,6 +16,7 @@ namespace PadelAlarm.Core.Domain
 
         public TipoBip Tipo { get; }
 
+        /// <summary>O efetivo do dia, que pode ter periodo diferente do molde.</summary>
         public Horario Horario { get; }
 
         /// <summary>Dia em que o horario comecou; se ele atravessa a meia-noite, o Momento ja e do dia seguinte.</summary>

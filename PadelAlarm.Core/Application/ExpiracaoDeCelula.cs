@@ -30,9 +30,28 @@ namespace PadelAlarm.Core.Application
 
             int diasAteOcorrencia = ((int)dia - (int)Calendario.ObterDia(agora) + DiasPorSemana) % DiasPorSemana;
             DateTime viradaDoDia = agora.Date.AddDays(diasAteOcorrencia + 1);
-            return horario.AtravessaMeiaNoite
-                ? viradaDoDia + horario.Fim + FolgaAposFim
-                : viradaDoDia;
+            return viradaDoDia + ObterSobraDepoisDaVirada(horario);
+        }
+
+        /// <summary>
+        /// Mantem a alteracao temporaria presa a mesma ocorrencia quando o periodo do horario muda. Recalcular a partir
+        /// de agora poderia empurrar para a semana seguinte uma alteracao que era so de ontem.
+        /// </summary>
+        public static CelulaGrade AcompanharPeriodo(CelulaGrade celula, Horario anterior, Horario novo, DateTime agora)
+        {
+            TimeSpan diferenca = ObterSobraDepoisDaVirada(novo) - ObterSobraDepoisDaVirada(anterior);
+            if (diferenca == TimeSpan.Zero || !celula.ExpiraEm.HasValue || EstaVencida(celula, agora))
+            {
+                return celula;
+            }
+
+            return new CelulaGrade(
+                celula.HorarioId,
+                celula.Dia,
+                celula.PreFinalLigado,
+                celula.FinalLigado,
+                false,
+                celula.ExpiraEm + diferenca);
         }
 
         public static bool EstaVencida(CelulaGrade celula, DateTime momento)
@@ -46,6 +65,11 @@ namespace PadelAlarm.Core.Application
             return !celula.ExpiraEm.HasValue
                 || momento >= celula.ExpiraEm.Value
                 || celula.ExpiraEm.Value - momento > ValidadeMaxima;
+        }
+
+        private static TimeSpan ObterSobraDepoisDaVirada(Horario horario)
+        {
+            return horario.AtravessaMeiaNoite ? horario.Fim + FolgaAposFim : TimeSpan.Zero;
         }
     }
 }

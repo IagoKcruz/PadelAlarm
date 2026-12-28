@@ -15,13 +15,10 @@ namespace PadelAlarm.Core.Application
             for (DateTime data = depoisDe.Date.AddDays(-1); data <= ate.Date; data = data.AddDays(1))
             {
                 DiaDaSemana dia = Calendario.ObterDia(data);
-                foreach (Horario horario in configuracao.Grade.Horarios)
+                foreach (CelulaGrade celula in configuracao.Grade.Celulas.Where(celula => celula.Dia == dia))
                 {
-                    CelulaGrade celula = configuracao.Grade.ObterCelula(horario.Id, dia);
-                    if (celula != null)
-                    {
-                        AdicionarBips(bips, configuracao.PadraoGlobal, horario, celula, data);
-                    }
+                    Horario horario = configuracao.Grade.ObterHorarioDoDia(celula.HorarioId, dia);
+                    AdicionarBips(bips, configuracao.PadraoGlobal, horario, celula, data);
                 }
             }
 

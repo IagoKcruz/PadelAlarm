@@ -6,13 +6,69 @@ namespace PadelAlarm.Core.Domain
     public sealed class Horario
     {
         private static readonly TimeSpan UmDia = TimeSpan.FromDays(1);
+        private static readonly TimeSpan InicioDaTarde = TimeSpan.FromHours(12);
+        private static readonly TimeSpan InicioDaNoite = TimeSpan.FromHours(18);
 
         public Horario(
             int id,
             TimeSpan inicio,
             TimeSpan fim,
             bool? preFinalLigado = null,
-            int? minutosPreFinal = null)
+            int? minutosPreFinal = null,
+            bool? finalLigado = null)
+        {
+            ValidarPeriodo(inicio, fim);
+            if (minutosPreFinal.HasValue)
+            {
+                ConfiguracaoBip.ValidarMinutosPreFinal(minutosPreFinal.Value);
+            }
+
+            Id = id;
+            Inicio = inicio;
+            Fim = fim;
+            PreFinalLigado = preFinalLigado;
+            MinutosPreFinal = minutosPreFinal;
+            FinalLigado = finalLigado;
+        }
+
+        public int Id { get; }
+
+        public TimeSpan Inicio { get; }
+
+        /// <summary>Menor que o Inicio quando o horario termina no dia seguinte (ex.: 23:30-00:45).</summary>
+        public TimeSpan Fim { get; }
+
+        public bool? PreFinalLigado { get; }
+
+        public int? MinutosPreFinal { get; }
+
+        public bool? FinalLigado { get; }
+
+        /// <summary>Conta so pelo inicio: 11:00-12:15 e manha, 12:00 em ponto e tarde e 18:00 em ponto e noite.</summary>
+        public PeriodoDoDia PeriodoDoDia
+        {
+            get
+            {
+                if (Inicio < InicioDaTarde)
+                {
+                    return PeriodoDoDia.Manha;
+                }
+
+                return Inicio < InicioDaNoite ? PeriodoDoDia.Tarde : PeriodoDoDia.Noite;
+            }
+        }
+
+        public bool AtravessaMeiaNoite
+        {
+            get { return Fim < Inicio; }
+        }
+
+        public TimeSpan Duracao
+        {
+            get { return AtravessaMeiaNoite ? Fim + UmDia - Inicio : Fim - Inicio; }
+        }
+
+        public static void ValidarPeriodo(TimeSpan inicio, TimeSpan fim)
         {
             if (inicio < TimeSpan.Zero || inicio >= UmDia)
             {
@@ -28,55 +84,23 @@ namespace PadelAlarm.Core.Domain
             {
                 throw new ArgumentException("O inicio e o fim do horario nao podem ser iguais.", nameof(fim));
             }
-
-            if (minutosPreFinal.HasValue)
-            {
-                ConfiguracaoBip.ValidarMinutosPreFinal(minutosPreFinal.Value);
-            }
-
-            Id = id;
-            Inicio = inicio;
-            Fim = fim;
-            PreFinalLigado = preFinalLigado;
-            MinutosPreFinal = minutosPreFinal;
-        }
-
-        public int Id { get; }
-
-        public TimeSpan Inicio { get; }
-
-        /// <summary>Menor que o Inicio quando o horario termina no dia seguinte (ex.: 23:30-00:45).</summary>
-        public TimeSpan Fim { get; }
-
-        public bool? PreFinalLigado { get; }
-
-        public int? MinutosPreFinal { get; }
-
-        public bool AtravessaMeiaNoite
-        {
-            get { return Fim < Inicio; }
-        }
-
-        public TimeSpan Duracao
-        {
-            get { return AtravessaMeiaNoite ? Fim + UmDia - Inicio : Fim - Inicio; }
         }
 
         public bool Sobrepoe(Horario outro)
         {
-            // A grade se repete todos os dias, entao a comparacao e circular: 23:30-00:45 conflita com 00:00-01:15.
+            // O molde se repete todos os dias, entao a comparacao e circular: 23:30-00:45 conflita com 00:00-01:15.
             return DistanciaCircular(Inicio, outro.Inicio) < Duracao
                 || DistanciaCircular(outro.Inicio, Inicio) < outro.Duracao;
         }
 
         public Horario ComPeriodo(TimeSpan inicio, TimeSpan fim)
         {
-            return new Horario(Id, inicio, fim, PreFinalLigado, MinutosPreFinal);
+            return new Horario(Id, inicio, fim, PreFinalLigado, MinutosPreFinal, FinalLigado);
         }
 
-        public Horario ComPreFinal(bool? preFinalLigado, int? minutosPreFinal)
+        public Horario ComBips(bool? finalLigado, bool? preFinalLigado, int? minutosPreFinal)
         {
-            return new Horario(Id, Inicio, Fim, preFinalLigado, minutosPreFinal);
+            return new Horario(Id, Inicio, Fim, preFinalLigado, minutosPreFinal, finalLigado);
         }
 
         public override string ToString()

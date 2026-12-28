@@ -4,15 +4,22 @@ namespace PadelAlarm.Core.Domain
 {
     public sealed class HorarioSobrepostoException : Exception
     {
-        public HorarioSobrepostoException(Horario horario, Horario conflito)
-            : base("O horario " + horario + " se sobrepoe ao horario " + conflito + ".")
+        public HorarioSobrepostoException(ConflitoDeHorario detalhe)
+            : base(detalhe.ToString())
         {
-            Horario = horario;
-            Conflito = conflito;
+            Detalhe = detalhe;
         }
 
-        public Horario Horario { get; }
+        public ConflitoDeHorario Detalhe { get; }
 
-        public Horario Conflito { get; }
+        public Horario Horario
+        {
+            get { return Detalhe.Horario; }
+        }
+
+        public Horario Conflito
+        {
+            get { return Detalhe.Conflito; }
+        }
     }
 }

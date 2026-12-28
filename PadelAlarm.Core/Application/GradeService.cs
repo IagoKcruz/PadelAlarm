@@ -16,11 +16,27 @@ namespace PadelAlarm.Core.Application
             _relogio = relogio;
         }
 
-        public Horario ObterConflito(TimeSpan inicio, TimeSpan fim, int? horarioIdIgnorado = null)
+        public ConflitoDeHorario ObterConflito(TimeSpan inicio, TimeSpan fim, int? horarioIdIgnorado = null)
         {
-            Horario candidato = new Horario(0, inicio, fim);
-            return _configuracaoService.Atual.Grade.Horarios
-                .FirstOrDefault(horario => horario.Id != horarioIdIgnorado && horario.Sobrepoe(candidato));
+            GradeSemanal grade = _configuracaoService.Atual.Grade;
+            if (horarioIdIgnorado.HasValue)
+            {
+                Horario alterado = grade.ObterHorario(horarioIdIgnorado.Value).ComPeriodo(inicio, fim);
+                return SobreposicaoDaGrade.Procurar(TrocarHorario(grade, alterado), grade.Excecoes, alterado.Id);
+            }
+
+            Horario novo = new Horario(ObterProximoId(grade), inicio, fim);
+            return SobreposicaoDaGrade.Procurar(IncluirHorario(grade, novo), grade.Excecoes, novo.Id);
+        }
+
+        public ConflitoDeHorario ObterConflitoNoDia(int horarioId, DiaDaSemana dia, TimeSpan inicio, TimeSpan fim)
+        {
+            GradeSemanal grade = _configuracaoService.Atual.Grade;
+            return SobreposicaoDaGrade.Procurar(
+                grade.Horarios,
+                TrocarExcecao(grade, horarioId, dia, CriarExcecaoComPeriodo(grade, horarioId, dia, inicio, fim)),
+                horarioId,
+                dia);
         }
 
         public Horario AdicionarHorario(TimeSpan inicio, TimeSpan fim)
@@ -28,10 +44,10 @@ namespace PadelAlarm.Core.Application
             Horario novo = null;
             AlterarGrade(grade =>
             {
-                int id = grade.Horarios.Select(horario => horario.Id).DefaultIfEmpty(0).Max() + 1;
-                novo = new Horario(id, inicio, fim);
-                ValidarSobreposicao(grade, novo);
-                return new GradeSemanal(grade.Horarios.Concat(new[] { novo }), grade.Celulas);
+                novo = new Horario(ObterProximoId(grade), inicio, fim);
+                List<Horario> horarios = IncluirHorario(grade, novo);
+                RecusarConflito(SobreposicaoDaGrade.Procurar(horarios, grade.Excecoes, novo.Id));
+                return new GradeSemanal(horarios, grade.Celulas, grade.Excecoes);
             });
             return novo;
         }
@@ -41,9 +57,32 @@ namespace PadelAlarm.Core.Application
             AlterarGrade(grade =>
             {
                 Horario atualizado = grade.ObterHorario(horarioId).ComPeriodo(inicio, fim);
-                ValidarSobreposicao(grade, atualizado);
-                ValidarMinutosNaDuracao(atualizado);
-                return SubstituirHorarios(grade, horario => horario.Id == horarioId ? atualizado : horario);
+                List<Horario> horarios = TrocarHorario(grade, atualizado);
+                RecusarConflito(SobreposicaoDaGrade.Procurar(horarios, grade.Excecoes, horarioId));
+                GradeSemanal nova = new GradeSemanal(horarios, grade.Celulas, grade.Excecoes);
+                ValidarMinutosNaDuracao(nova, horarioId);
+                return AcompanharPeriodos(grade, nova);
+            });
+        }
+
+        public void AlterarHorarioNoDia(int horarioId, DiaDaSemana dia, TimeSpan inicio, TimeSpan fim)
+        {
+            AlterarGrade(grade =>
+            {
+                ExigirCelula(grade, horarioId, dia);
+                return SubstituirExcecao(
+                    grade, horarioId, dia, CriarExcecaoComPeriodo(grade, horarioId, dia, inicio, fim));
+            });
+        }
+
+        public void VoltarAoMolde(int horarioId, DiaDaSemana dia)
+        {
+            AlterarGrade(grade =>
+            {
+                ExigirCelula(grade, horarioId, dia);
+                return grade.ObterExcecao(horarioId, dia) == null
+                    ? grade
+                    : SubstituirExcecao(grade, horarioId, dia, null);
             });
         }
 
@@ -54,7 +93,8 @@ namespace PadelAlarm.Core.Application
                 grade.ObterHorario(horarioId);
                 return new GradeSemanal(
                     grade.Horarios.Where(horario => horario.Id != horarioId),
-                    grade.Celulas.Where(celula => celula.HorarioId != horarioId));
+                    grade.Celulas.Where(celula => celula.HorarioId != horarioId),
+                    grade.Excecoes.Where(excecao => excecao.HorarioId != horarioId));
             });
         }
 
@@ -67,7 +107,7 @@ namespace PadelAlarm.Core.Application
                         .Where(dia => grade.ObterCelula(horario.Id, dia) == null)
                         .Select(dia => new CelulaGrade(horario.Id, dia)))
                     .ToList();
-                return novas.Count == 0 ? grade : new GradeSemanal(grade.Horarios, grade.Celulas.Concat(novas));
+                return novas.Count == 0 ? grade : grade.ComCelulas(grade.Celulas.Concat(novas));
             });
         }
 
@@ -75,50 +115,57 @@ namespace PadelAlarm.Core.Application
         {
             AlterarGrade(grade =>
             {
-                grade.ObterHorario(horarioId);
-                GradeSemanal nova = SubstituirHorarios(grade, horario =>
+                Horario horario = grade.ObterHorario(horarioId);
+                if (aplicarEmTodos)
                 {
-                    if (!aplicarEmTodos && horario.Id != horarioId)
-                    {
-                        return horario;
-                    }
-
-                    Horario configurado = horario.ComPreFinal(
-                        preFinalLigado ?? horario.PreFinalLigado,
-                        minutosPreFinal ?? horario.MinutosPreFinal);
-                    ValidarMinutosNaDuracao(configurado);
-                    return configurado;
-                });
-
-                if (!aplicarEmTodos || !preFinalLigado.HasValue)
-                {
-                    return nova;
+                    return AplicarNosHorarios(
+                        grade, new AlteracaoDeBip(null, preFinalLigado, minutosPreFinal), id => true);
                 }
 
-                // Sem a sobrescrita da celula, inclusive a travada, passa a valer o que foi aplicado no horario.
-                return SubstituirCelulas(nova, celula => new CelulaGrade(
-                    celula.HorarioId,
-                    celula.Dia,
-                    null,
-                    celula.FinalLigado,
-                    celula.CadeadoFechado,
-                    celula.ExpiraEm));
+                Horario configurado = horario.ComBips(
+                    horario.FinalLigado,
+                    preFinalLigado ?? horario.PreFinalLigado,
+                    minutosPreFinal ?? horario.MinutosPreFinal);
+                GradeSemanal nova = new GradeSemanal(
+                    TrocarHorario(grade, configurado), grade.Celulas, grade.Excecoes);
+                ValidarMinutosNaDuracao(nova, horarioId);
+                return nova;
+            });
+        }
+
+        public void AplicarBip(int horarioId, DiaDaSemana dia, AlteracaoDeBip alteracao)
+        {
+            _configuracaoService.Alterar(configuracao =>
+            {
+                GradeSemanal grade = configuracao.Grade;
+                ExigirCelula(grade, horarioId, dia);
+                if (alteracao.EstaVazia)
+                {
+                    return configuracao;
+                }
+
+                if (alteracao.AplicarEmTodaAGrade || alteracao.AplicarEmTodosOsDias)
+                {
+                    return configuracao.ComGrade(AplicarNosHorarios(
+                        grade, alteracao, id => alteracao.AplicarEmTodaAGrade || id == horarioId));
+                }
+
+                return AplicarNaCelula(configuracao, horarioId, dia, alteracao);
             });
         }
 
         public void RestaurarPadraoDoHorario(int horarioId)
         {
-            AlterarGrade(grade =>
-            {
-                Horario restaurado = grade.ObterHorario(horarioId).ComPreFinal(null, null);
-                return SubstituirHorarios(grade, horario => horario.Id == horarioId ? restaurado : horario);
-            });
+            AlterarGrade(grade => new GradeSemanal(
+                TrocarHorario(grade, grade.ObterHorario(horarioId).ComBips(null, null, null)),
+                grade.Celulas,
+                grade.Excecoes));
         }
 
         public EstadoDaCelula ObterEstadoDaCelula(int horarioId, DiaDaSemana dia)
         {
             ConfiguracaoDoApp configuracao = _configuracaoService.Atual;
-            Horario horario = configuracao.Grade.ObterHorario(horarioId);
+            Horario horario = configuracao.Grade.ObterHorarioDoDia(horarioId, dia);
             CelulaGrade celula = configuracao.Grade.ObterCelula(horarioId, dia);
             if (celula == null)
             {
@@ -127,9 +174,11 @@ namespace PadelAlarm.Core.Application
 
             DateTime agora = _relogio.Agora;
             return new EstadoDaCelula(
+                horario,
                 CascataDeConfiguracao.Resolver(configuracao.PadraoGlobal, horario, celula, agora),
                 celula.CadeadoFechado,
-                celula.PossuiAlteracao && !ExpiracaoDeCelula.EstaVencida(celula, agora));
+                celula.PossuiAlteracao && !ExpiracaoDeCelula.EstaVencida(celula, agora),
+                configuracao.Grade.ObterExcecao(horarioId, dia));
         }
 
         public void DefinirBipDaCelula(int horarioId, DiaDaSemana dia, TipoBip tipo, bool ligado)
@@ -162,18 +211,24 @@ namespace PadelAlarm.Core.Application
 
         public int DesativarDia(DiaDaSemana dia)
         {
-            return AlterarDia(dia, (horario, agora) => new CelulaGrade(
-                horario.Id,
-                dia,
-                false,
-                false,
-                false,
-                ExpiracaoDeCelula.Calcular(horario, dia, agora)));
+            return DesativarCelulas(dia, horario => true);
         }
 
         public int ReativarDia(DiaDaSemana dia)
         {
-            return AlterarDia(dia, (horario, agora) => new CelulaGrade(horario.Id, dia));
+            return ReativarCelulas(dia, horario => true);
+        }
+
+        public int DesativarPeriodo(DiaDaSemana dia, PeriodoDoDia periodo)
+        {
+            RecusarNoite(periodo);
+            return DesativarCelulas(dia, horario => horario.PeriodoDoDia == periodo);
+        }
+
+        public int ReativarPeriodo(DiaDaSemana dia, PeriodoDoDia periodo)
+        {
+            RecusarNoite(periodo);
+            return ReativarCelulas(dia, horario => horario.PeriodoDoDia == periodo);
         }
 
         public int AplicarReset()
@@ -193,33 +248,186 @@ namespace PadelAlarm.Core.Application
             return AgendaDeBips.Calcular(_configuracaoService.Atual, depoisDe, ate);
         }
 
-        private static void ValidarSobreposicao(GradeSemanal grade, Horario candidato)
+        private static void RecusarNoite(PeriodoDoDia periodo)
         {
-            Horario conflito = grade.Horarios
-                .FirstOrDefault(horario => horario.Id != candidato.Id && horario.Sobrepoe(candidato));
-            if (conflito != null)
+            if (periodo != PeriodoDoDia.Manha && periodo != PeriodoDoDia.Tarde)
             {
-                throw new HorarioSobrepostoException(candidato, conflito);
+                throw new ArgumentOutOfRangeException(nameof(periodo), "So a manha e a tarde podem ser desativadas.");
             }
         }
 
-        private static void ValidarMinutosNaDuracao(Horario horario)
+        private static int ObterProximoId(GradeSemanal grade)
+        {
+            return grade.Horarios.Select(horario => horario.Id).DefaultIfEmpty(0).Max() + 1;
+        }
+
+        private static List<Horario> IncluirHorario(GradeSemanal grade, Horario novo)
+        {
+            return grade.Horarios.Concat(new[] { novo }).ToList();
+        }
+
+        private static List<Horario> TrocarHorario(GradeSemanal grade, Horario alterado)
+        {
+            return grade.Horarios.Select(horario => horario.Id == alterado.Id ? alterado : horario).ToList();
+        }
+
+        /// <param name="nova">Null remove a excecao.</param>
+        private static List<ExcecaoDeHorario> TrocarExcecao(
+            GradeSemanal grade,
+            int horarioId,
+            DiaDaSemana dia,
+            ExcecaoDeHorario nova)
+        {
+            List<ExcecaoDeHorario> excecoes = grade.Excecoes
+                .Where(excecao => excecao.HorarioId != horarioId || excecao.Dia != dia)
+                .ToList();
+            if (nova != null)
+            {
+                excecoes.Add(nova);
+            }
+
+            return excecoes;
+        }
+
+        /// <summary>Devolve null quando o resultado e igual ao molde: nao sobra nada proprio para guardar.</summary>
+        private static ExcecaoDeHorario CriarExcecaoComPeriodo(
+            GradeSemanal grade,
+            int horarioId,
+            DiaDaSemana dia,
+            TimeSpan inicio,
+            TimeSpan fim)
+        {
+            Horario molde = grade.ObterHorario(horarioId);
+            int? minutos = grade.ObterExcecao(horarioId, dia)?.MinutosPreFinal;
+            if (inicio != molde.Inicio || fim != molde.Fim)
+            {
+                return new ExcecaoDeHorario(horarioId, dia, inicio, fim, minutos);
+            }
+
+            return minutos.HasValue ? new ExcecaoDeHorario(horarioId, dia, null, null, minutos) : null;
+        }
+
+        private GradeSemanal SubstituirExcecao(
+            GradeSemanal grade,
+            int horarioId,
+            DiaDaSemana dia,
+            ExcecaoDeHorario nova)
+        {
+            List<ExcecaoDeHorario> excecoes = TrocarExcecao(grade, horarioId, dia, nova);
+            RecusarConflito(SobreposicaoDaGrade.Procurar(grade.Horarios, excecoes, horarioId, dia));
+            GradeSemanal alterada = new GradeSemanal(grade.Horarios, grade.Celulas, excecoes);
+            ValidarMinutosNaDuracao(alterada.ObterHorarioDoDia(horarioId, dia), dia);
+            return AcompanharPeriodos(grade, alterada);
+        }
+
+        private static void RecusarConflito(ConflitoDeHorario conflito)
+        {
+            if (conflito != null)
+            {
+                throw new HorarioSobrepostoException(conflito);
+            }
+        }
+
+        private static void ExigirCelula(GradeSemanal grade, int horarioId, DiaDaSemana dia)
+        {
+            Horario horario = grade.ObterHorario(horarioId);
+            if (grade.ObterCelula(horarioId, dia) == null)
+            {
+                throw new InvalidOperationException("O horario " + horario + " ainda nao foi replicado para a semana.");
+            }
+        }
+
+        /// <summary>Confere o molde e cada dia, porque um dia pode ter periodo mais curto ou minutos proprios.</summary>
+        private static void ValidarMinutosNaDuracao(GradeSemanal grade, int horarioId)
+        {
+            ValidarMinutosNaDuracao(grade.ObterHorario(horarioId), null);
+            foreach (ExcecaoDeHorario excecao in grade.Excecoes.Where(excecao => excecao.HorarioId == horarioId))
+            {
+                ValidarMinutosNaDuracao(grade.ObterHorarioDoDia(horarioId, excecao.Dia), excecao.Dia);
+            }
+        }
+
+        private static void ValidarMinutosNaDuracao(Horario horario, DiaDaSemana? dia)
         {
             if (horario.MinutosPreFinal >= horario.Duracao.TotalMinutes)
             {
                 throw new ArgumentException(
-                    "Os minutos do pre-final devem ser menores que a duracao do horario " + horario + ".");
+                    "Os minutos do pre-final devem ser menores que a duracao do horario " + horario
+                        + (dia.HasValue ? " de " + dia.Value.ToString().ToLowerInvariant() : string.Empty) + ".");
             }
         }
 
-        private static GradeSemanal SubstituirHorarios(GradeSemanal grade, Func<Horario, Horario> substituicao)
+        /// <summary>
+        /// Grava no horario, que e permanente, e tira do caminho o que as celulas dele tinham de proprio nos mesmos
+        /// campos, inclusive nas travadas. O periodo proprio de cada dia nao muda.
+        /// </summary>
+        private static GradeSemanal AplicarNosHorarios(
+            GradeSemanal grade,
+            AlteracaoDeBip alteracao,
+            Func<int, bool> pertenceAoEscopo)
         {
-            return new GradeSemanal(grade.Horarios.Select(substituicao), grade.Celulas);
+            IEnumerable<Horario> horarios = grade.Horarios.Select(horario => pertenceAoEscopo(horario.Id)
+                ? horario.ComBips(
+                    alteracao.FinalLigado ?? horario.FinalLigado,
+                    alteracao.PreFinalLigado ?? horario.PreFinalLigado,
+                    alteracao.MinutosPreFinal ?? horario.MinutosPreFinal)
+                : horario);
+            IEnumerable<CelulaGrade> celulas = grade.Celulas.Select(celula => pertenceAoEscopo(celula.HorarioId)
+                ? new CelulaGrade(
+                    celula.HorarioId,
+                    celula.Dia,
+                    SobreporBip(celula, celula.PreFinalLigado, alteracao.PreFinalLigado),
+                    SobreporBip(celula, celula.FinalLigado, alteracao.FinalLigado),
+                    celula.CadeadoFechado,
+                    celula.ExpiraEm)
+                : celula);
+            IEnumerable<ExcecaoDeHorario> excecoes = grade.Excecoes
+                .Select(excecao => alteracao.MinutosPreFinal.HasValue && pertenceAoEscopo(excecao.HorarioId)
+                    ? RemoverMinutos(excecao)
+                    : excecao)
+                .Where(excecao => excecao != null);
+
+            GradeSemanal nova = new GradeSemanal(horarios, celulas, excecoes);
+            foreach (Horario horario in nova.Horarios.Where(horario => pertenceAoEscopo(horario.Id)))
+            {
+                ValidarMinutosNaDuracao(nova, horario.Id);
+            }
+
+            return nova;
+        }
+
+        private static bool? SobreporBip(CelulaGrade celula, bool? atual, bool? aplicado)
+        {
+            if (!aplicado.HasValue)
+            {
+                return atual;
+            }
+
+            // A travada que tinha valor proprio guarda o novo; so herdando, ela mudaria sozinha com o horario depois.
+            return celula.CadeadoFechado && atual.HasValue ? aplicado : null;
+        }
+
+        private static ExcecaoDeHorario RemoverMinutos(ExcecaoDeHorario excecao)
+        {
+            return excecao.PossuiPeriodo
+                ? new ExcecaoDeHorario(excecao.HorarioId, excecao.Dia, excecao.Inicio, excecao.Fim)
+                : null;
         }
 
         private static GradeSemanal SubstituirCelulas(GradeSemanal grade, Func<CelulaGrade, CelulaGrade> substituicao)
         {
-            return new GradeSemanal(grade.Horarios, grade.Celulas.Select(substituicao));
+            return grade.ComCelulas(grade.Celulas.Select(substituicao));
+        }
+
+        private static ExcecaoDeHorario CriarExcecaoComMinutos(
+            ExcecaoDeHorario atual,
+            int horarioId,
+            DiaDaSemana dia,
+            int? minutos)
+        {
+            return minutos.HasValue || (atual != null && atual.PossuiPeriodo)
+                ? new ExcecaoDeHorario(horarioId, dia, atual?.Inicio, atual?.Fim, minutos)
+                : null;
         }
 
         private static CelulaGrade LimparSeVencida(CelulaGrade celula, DateTime agora)
@@ -227,6 +435,60 @@ namespace PadelAlarm.Core.Application
             return ExpiracaoDeCelula.EstaVencida(celula, agora)
                 ? new CelulaGrade(celula.HorarioId, celula.Dia)
                 : celula;
+        }
+
+        private GradeSemanal AcompanharPeriodos(GradeSemanal anterior, GradeSemanal nova)
+        {
+            DateTime agora = _relogio.Agora;
+            return SubstituirCelulas(nova, celula => ExpiracaoDeCelula.AcompanharPeriodo(
+                celula,
+                anterior.ObterHorarioDoDia(celula.HorarioId, celula.Dia),
+                nova.ObterHorarioDoDia(celula.HorarioId, celula.Dia),
+                agora));
+        }
+
+        private ConfiguracaoDoApp AplicarNaCelula(
+            ConfiguracaoDoApp configuracao,
+            int horarioId,
+            DiaDaSemana dia,
+            AlteracaoDeBip alteracao)
+        {
+            GradeSemanal grade = configuracao.Grade;
+            DateTime agora = _relogio.Agora;
+            Horario horario = grade.ObterHorarioDoDia(horarioId, dia);
+            CelulaGrade atual = grade.ObterCelula(horarioId, dia);
+            CelulaGrade vigente = LimparSeVencida(atual, agora);
+            ConfiguracaoBip efetiva = CascataDeConfiguracao.Resolver(
+                configuracao.PadraoGlobal, horario, vigente, agora);
+
+            // O dialogo pode mandar todos os campos: o que nao mudou nao vira valor proprio da celula.
+            bool mudaPreFinal = (alteracao.PreFinalLigado ?? efetiva.PreFinalLigado) != efetiva.PreFinalLigado;
+            bool mudaFinal = (alteracao.FinalLigado ?? efetiva.FinalLigado) != efetiva.FinalLigado;
+            bool mudaMinutos = (alteracao.MinutosPreFinal ?? efetiva.MinutosPreFinal) != efetiva.MinutosPreFinal;
+
+            if (mudaPreFinal || mudaFinal)
+            {
+                CelulaGrade nova = CriarCelulaAlterada(
+                    configuracao,
+                    horario,
+                    vigente,
+                    mudaPreFinal ? alteracao.PreFinalLigado : vigente.PreFinalLigado,
+                    mudaFinal ? alteracao.FinalLigado : vigente.FinalLigado);
+                grade = SubstituirCelulas(grade, celula => ReferenceEquals(celula, atual) ? nova : celula);
+            }
+
+            if (mudaMinutos)
+            {
+                ConfiguracaoBip doMolde = CascataDeConfiguracao.Resolver(
+                    configuracao.PadraoGlobal, grade.ObterHorario(horarioId), null, agora);
+                grade = SubstituirExcecao(grade, horarioId, dia, CriarExcecaoComMinutos(
+                    grade.ObterExcecao(horarioId, dia),
+                    horarioId,
+                    dia,
+                    alteracao.MinutosPreFinal == doMolde.MinutosPreFinal ? null : alteracao.MinutosPreFinal));
+            }
+
+            return ReferenceEquals(grade, configuracao.Grade) ? configuracao : configuracao.ComGrade(grade);
         }
 
         private CelulaGrade CriarCelulaAlterada(
@@ -260,12 +522,9 @@ namespace PadelAlarm.Core.Application
         {
             _configuracaoService.Alterar(configuracao =>
             {
-                Horario horario = configuracao.Grade.ObterHorario(horarioId);
+                ExigirCelula(configuracao.Grade, horarioId, dia);
+                Horario horario = configuracao.Grade.ObterHorarioDoDia(horarioId, dia);
                 CelulaGrade atual = configuracao.Grade.ObterCelula(horarioId, dia);
-                if (atual == null)
-                {
-                    throw new InvalidOperationException("O horario " + horario + " ainda nao foi replicado para a semana.");
-                }
 
                 CelulaGrade nova = alteracao(configuracao, horario, LimparSeVencida(atual, _relogio.Agora));
                 return ReferenceEquals(atual, nova)
@@ -276,16 +535,48 @@ namespace PadelAlarm.Core.Application
             });
         }
 
-        private int AlterarDia(DiaDaSemana dia, Func<Horario, DateTime, CelulaGrade> criarCelula)
+        private int DesativarCelulas(DiaDaSemana dia, Func<Horario, bool> pertence)
+        {
+            return AlterarDia(dia, pertence, (horario, agora) => new CelulaGrade(
+                horario.Id,
+                dia,
+                false,
+                false,
+                false,
+                ExpiracaoDeCelula.Calcular(horario, dia, agora)));
+        }
+
+        private int ReativarCelulas(DiaDaSemana dia, Func<Horario, bool> pertence)
+        {
+            return AlterarDia(dia, pertence, (horario, agora) => new CelulaGrade(horario.Id, dia));
+        }
+
+        private int AlterarDia(
+            DiaDaSemana dia,
+            Func<Horario, bool> pertence,
+            Func<Horario, DateTime, CelulaGrade> criarCelula)
         {
             int travadas = 0;
             AlterarGrade(grade =>
             {
                 DateTime agora = _relogio.Agora;
-                travadas = grade.Celulas.Count(celula => celula.Dia == dia && celula.CadeadoFechado);
-                return SubstituirCelulas(grade, celula => celula.Dia != dia || celula.CadeadoFechado
-                    ? celula
-                    : criarCelula(grade.ObterHorario(celula.HorarioId), agora));
+                travadas = 0;
+                return SubstituirCelulas(grade, celula =>
+                {
+                    Horario horario = grade.ObterHorarioDoDia(celula.HorarioId, celula.Dia);
+                    if (celula.Dia != dia || !pertence(horario))
+                    {
+                        return celula;
+                    }
+
+                    if (celula.CadeadoFechado)
+                    {
+                        travadas++;
+                        return celula;
+                    }
+
+                    return criarCelula(horario, agora);
+                });
             });
             return travadas;
         }

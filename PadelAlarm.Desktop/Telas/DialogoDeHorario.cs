@@ -162,10 +162,10 @@ namespace PadelAlarm.Desktop.Telas
             {
                 TimeSpan inicio = ObterHora(_inicio);
                 TimeSpan fim = ObterHora(_fim);
-                Horario conflito = _gradeService.ObterConflito(inicio, fim, _horario?.Id);
+                ConflitoDeHorario conflito = _gradeService.ObterConflito(inicio, fim, _horario?.Id);
                 return conflito == null
                     ? null
-                    : DescricaoDeErro.DescreverConflito(new Horario(0, inicio, fim), conflito);
+                    : DescricaoDeErro.DescreverConflito(conflito);
             }
             catch (ArgumentException falha)
             {

@@ -5,12 +5,14 @@ using System.Linq;
 namespace PadelAlarm.Core.Domain
 {
     /// <summary>
-    /// Grade base e suas celulas. Imutavel: cada alteracao devolve uma grade nova.
+    /// Molde da semana, suas celulas e o que cada dia tem de diferente do molde. Imutavel: cada alteracao devolve uma
+    /// grade nova.
     /// Um horario sem celula em um dia ainda nao foi replicado para aquele dia e nao toca.
     /// </summary>
     public sealed class GradeSemanal
     {
         private readonly Dictionary<Tuple<int, DiaDaSemana>, CelulaGrade> _celulas;
+        private readonly Dictionary<Tuple<int, DiaDaSemana>, ExcecaoDeHorario> _excecoes;
 
         public GradeSemanal()
             : this(Enumerable.Empty<Horario>(), Enumerable.Empty<CelulaGrade>())
@@ -18,9 +20,17 @@ namespace PadelAlarm.Core.Domain
         }
 
         public GradeSemanal(IEnumerable<Horario> horarios, IEnumerable<CelulaGrade> celulas)
+            : this(horarios, celulas, Enumerable.Empty<ExcecaoDeHorario>())
+        {
+        }
+
+        public GradeSemanal(
+            IEnumerable<Horario> horarios,
+            IEnumerable<CelulaGrade> celulas,
+            IEnumerable<ExcecaoDeHorario> excecoes)
         {
             List<Horario> ordenados = horarios.OrderBy(horario => horario.Inicio).ToList();
-            ValidarHorarios(ordenados);
+            ValidarIds(ordenados);
             Horarios = ordenados.AsReadOnly();
 
             Dictionary<int, int> ordemPorId = ordenados
@@ -45,14 +55,45 @@ namespace PadelAlarm.Core.Domain
                 .ThenBy(celula => celula.Dia)
                 .ToList()
                 .AsReadOnly();
+
+            _excecoes = new Dictionary<Tuple<int, DiaDaSemana>, ExcecaoDeHorario>();
+            foreach (ExcecaoDeHorario excecao in excecoes)
+            {
+                Tuple<int, DiaDaSemana> chave = Tuple.Create(excecao.HorarioId, excecao.Dia);
+                if (!_celulas.ContainsKey(chave))
+                {
+                    throw new ArgumentException(
+                        "Existe horario proprio de " + excecao.Dia + " para o horario " + excecao.HorarioId
+                            + ", que nao esta nesse dia.",
+                        nameof(excecoes));
+                }
+
+                _excecoes.Add(chave, excecao);
+            }
+
+            Excecoes = _excecoes.Values
+                .OrderBy(excecao => ordemPorId[excecao.HorarioId])
+                .ThenBy(excecao => excecao.Dia)
+                .ToList()
+                .AsReadOnly();
+
+            ConflitoDeHorario conflito = SobreposicaoDaGrade.Procurar(Horarios, Excecoes);
+            if (conflito != null)
+            {
+                throw new HorarioSobrepostoException(conflito);
+            }
         }
 
-        /// <summary>Ordenados pelo inicio.</summary>
+        /// <summary>O molde da semana, ordenado pelo inicio.</summary>
         public IReadOnlyList<Horario> Horarios { get; }
 
         /// <summary>Ordenadas por horario e dia.</summary>
         public IReadOnlyList<CelulaGrade> Celulas { get; }
 
+        /// <summary>So os dias que diferem do molde, ordenados por horario e dia.</summary>
+        public IReadOnlyList<ExcecaoDeHorario> Excecoes { get; }
+
+        /// <summary>O horario como esta no molde. Para o que vale em um dia, use ObterHorarioDoDia.</summary>
         public Horario ObterHorario(int horarioId)
         {
             return Horarios.FirstOrDefault(horario => horario.Id == horarioId)
@@ -67,22 +108,35 @@ namespace PadelAlarm.Core.Domain
             return celula;
         }
 
-        private static void ValidarHorarios(IReadOnlyList<Horario> horarios)
+        /// <summary>Devolve null quando o horario segue o molde naquele dia.</summary>
+        public ExcecaoDeHorario ObterExcecao(int horarioId, DiaDaSemana dia)
         {
-            for (int indice = 0; indice < horarios.Count; indice++)
-            {
-                for (int seguinte = indice + 1; seguinte < horarios.Count; seguinte++)
-                {
-                    if (horarios[indice].Id == horarios[seguinte].Id)
-                    {
-                        throw new ArgumentException("Id de horario repetido: " + horarios[indice].Id + ".", nameof(horarios));
-                    }
+            ExcecaoDeHorario excecao;
+            _excecoes.TryGetValue(Tuple.Create(horarioId, dia), out excecao);
+            return excecao;
+        }
 
-                    if (horarios[indice].Sobrepoe(horarios[seguinte]))
-                    {
-                        throw new HorarioSobrepostoException(horarios[seguinte], horarios[indice]);
-                    }
-                }
+        /// <summary>O horario com o periodo e os minutos que valem naquele dia.</summary>
+        public Horario ObterHorarioDoDia(int horarioId, DiaDaSemana dia)
+        {
+            Horario molde = ObterHorario(horarioId);
+            ExcecaoDeHorario excecao = ObterExcecao(horarioId, dia);
+            return excecao == null ? molde : excecao.AplicarAo(molde);
+        }
+
+        public GradeSemanal ComCelulas(IEnumerable<CelulaGrade> celulas)
+        {
+            return new GradeSemanal(Horarios, celulas, Excecoes);
+        }
+
+        private static void ValidarIds(IReadOnlyList<Horario> horarios)
+        {
+            IGrouping<int, Horario> repetido = horarios
+                .GroupBy(horario => horario.Id)
+                .FirstOrDefault(grupo => grupo.Count() > 1);
+            if (repetido != null)
+            {
+                throw new ArgumentException("Id de horario repetido: " + repetido.Key + ".", nameof(horarios));
             }
         }
     }

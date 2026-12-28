@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using PadelAlarm.Core.Domain;
+using PadelAlarm.Desktop.Grade;
 
 namespace PadelAlarm.Desktop.Mensagens
 {
@@ -12,7 +13,7 @@ namespace PadelAlarm.Desktop.Mensagens
             HorarioSobrepostoException sobreposicao = falha as HorarioSobrepostoException;
             if (sobreposicao != null)
             {
-                return DescreverConflito(sobreposicao.Horario, sobreposicao.Conflito);
+                return DescreverConflito(sobreposicao.Detalhe);
             }
 
             FileNotFoundException ausente = falha as FileNotFoundException;
@@ -31,10 +32,16 @@ namespace PadelAlarm.Desktop.Mensagens
             return falha is ArgumentException ? ObterPrimeiraLinha(falha.Message) : falha.Message;
         }
 
-        public static string DescreverConflito(Horario horario, Horario conflito)
+        public static string DescreverConflito(ConflitoDeHorario conflito)
         {
-            return "O horário " + horario + " bate com o horário " + conflito
+            return "O horário " + conflito.Horario + DescreverDia(conflito.Dia)
+                + " bate com o horário " + conflito.Conflito + DescreverDia(conflito.DiaDoConflito)
                 + ", que já está cadastrado. Os horários não podem se sobrepor.";
+        }
+
+        private static string DescreverDia(DiaDaSemana? dia)
+        {
+            return dia.HasValue ? " de " + NomesDeDias.Obter(dia.Value).ToLowerInvariant() : string.Empty;
         }
 
         private static string ObterPrimeiraLinha(string mensagem)

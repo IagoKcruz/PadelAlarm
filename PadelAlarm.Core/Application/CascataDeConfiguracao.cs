@@ -5,6 +5,7 @@ namespace PadelAlarm.Core.Application
 {
     public static class CascataDeConfiguracao
     {
+        /// <param name="horario">O efetivo do dia (GradeSemanal.ObterHorarioDoDia), que ja traz os minutos proprios.</param>
         /// <param name="momento">Instante para o qual a resposta vale; alteracao temporaria vencida nele e ignorada.</param>
         public static ConfiguracaoBip Resolver(
             ConfiguracaoBip padraoGlobal,
@@ -18,7 +19,7 @@ namespace PadelAlarm.Core.Application
 
             return new ConfiguracaoBip(
                 preFinalDaCelula ?? horario.PreFinalLigado ?? padraoGlobal.PreFinalLigado,
-                finalDaCelula ?? padraoGlobal.FinalLigado,
+                finalDaCelula ?? horario.FinalLigado ?? padraoGlobal.FinalLigado,
                 horario.MinutosPreFinal ?? padraoGlobal.MinutosPreFinal,
                 padraoGlobal.SomPreFinal,
                 padraoGlobal.SomFinal);
