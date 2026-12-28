@@ -27,9 +27,18 @@ namespace PadelAlarm.Tests.Audio
         }
 
         [Fact]
-        public void WavExtensivelPassaPeloMediaFoundation()
+        public void WavPcmExtensivelDispensaOMediaFoundationESoltaOArquivo()
         {
             VerificarDuracao(new WaveFormatExtensible(48000, 16, 2));
+
+            string arquivo = Path.Combine(_pasta.Sons, "som.wav");
+            using (FonteDeSom fonte = new FonteDeSom(arquivo))
+            {
+                Assert.False(fonte.UsaMediaFoundation);
+            }
+
+            File.Delete(arquivo);
+            Assert.False(File.Exists(arquivo));
         }
 
         [Fact]

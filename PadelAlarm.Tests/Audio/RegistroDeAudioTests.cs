@@ -19,6 +19,7 @@ namespace PadelAlarm.Tests.Audio
             {
                 Assert.IsType<AudioService>(provider.GetRequiredService<IAudioService>());
                 Assert.Same(provider.GetRequiredService<IAudioService>(), provider.GetRequiredService<IAudioService>());
+                Assert.IsType<CadastroDeSons>(provider.GetRequiredService<ICadastroDeSons>());
             }
         }
     }

@@ -9,6 +9,7 @@ namespace PadelAlarm.Desktop.Startup
         public static void Registrar(IServiceCollection services)
         {
             services.AddSingleton<IAudioService, AudioService>();
+            services.AddSingleton<ICadastroDeSons, CadastroDeSons>();
         }
     }
 }
