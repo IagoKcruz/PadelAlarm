@@ -23,6 +23,19 @@ compilada: `dotnet vstest` em partes paralelas, com `--TestCaseFilter` por
 | Integracao | as partes reais juntas, fechando e reabrindo o app |
 | Interface | telas, dialogos, Modo Edicao, UI Automation e bandeja, com audio simulado |
 
+### No app aberto
+
+`tools/PadelAlarm.UiTests` abre copias isoladas do app em uma area de trabalho
+escondida e clica nas telas de verdade. Leva alguns minutos, toca os bips de teste e
+fica fora da solution:
+
+```
+powershell -ExecutionPolicy Bypass -File tools\PadelAlarm.UiTests\rodar-tudo.ps1 -Rodada <pasta nova>
+```
+
+Com `-Bandeja`, testa tambem o icone, e o app aparece na tela por alguns segundos. As
+imagens das telas ficam na pasta da rodada.
+
 Os testes rodam no Windows 11 do PC de desenvolvimento. Windows 7, som no amplificador
 e uso real so na validacao manual abaixo.
 

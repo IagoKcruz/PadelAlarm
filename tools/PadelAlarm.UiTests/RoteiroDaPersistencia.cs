@@ -46,6 +46,7 @@ namespace PadelAlarm.UiTests
 
                 relatorio.Titulo("Menu da bandeja");
                 app.AbrirMenuDaBandeja("Pausar os bips");
+                relatorio.Conferir("pausar pela bandeja pede confirmacao", app.FecharMensagem("PausarOsBips") != null);
                 relatorio.Conferir("pausar pela bandeja", Espera.Ate(() => app.Nome("EstadoDosBips").StartsWith("PAUSADO")));
                 app.AbrirMenuDaBandeja("Desligar programa");
                 relatorio.Conferir("desligar pede confirmacao", app.FecharMensagem("Cancelar", "mensagem-desligar") != null);

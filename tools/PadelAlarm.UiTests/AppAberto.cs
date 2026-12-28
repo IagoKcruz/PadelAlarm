@@ -39,6 +39,12 @@ namespace PadelAlarm.UiTests
             GrupoDeProcessos.Incluir(_processo);
             Console.WriteLine("PID     " + _processo.Id + "  " + pasta.Executavel);
             Abriu = Espera.Ate(() => Janela != IntPtr.Zero && Existe("ModoEdicao"), 15000);
+            if (Abriu)
+            {
+                // A grade abre no horario atual; os cliques por coordenada dos roteiros contam com o topo a vista.
+                System.Threading.Thread.Sleep(500);
+                Nativo.RolarParaOTopo(ObterJanelaDe(Esperar("Matriz")));
+            }
         }
 
         public bool Abriu { get; }

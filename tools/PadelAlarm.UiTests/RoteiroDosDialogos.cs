@@ -54,7 +54,7 @@ namespace PadelAlarm.UiTests
             antes = pasta.Ler();
             app.AbrirMenuDaCelula("Terca", 3, AbrirBips);
             app.Acionar(PreFinal);
-            app.Acionar(Grade + "Sim");
+            app.Clicar(Grade + "Sim");
             Salvar(app, "Cancelar");
             Conferir(relatorio, pasta, antes, "cancelar nao muda nada", string.Empty);
 
@@ -66,7 +66,7 @@ namespace PadelAlarm.UiTests
             app.AbrirMenuDaCelula("Segunda", 3, AbrirBips);
             app.Acionar(PreFinal);
             app.DefinirNumero("MinutosDoPreFinal", 20);
-            app.Acionar(Dias + "Sim");
+            app.Clicar(Dias + "Sim");
             app.CapturarDialogo("TituloDoDialogo", "dialogo-bip-todos-os-dias");
             relatorio.Nota(app.Nome("OQueSeraAplicado") + " " + app.Nome("OndeSeraAplicado"));
             Salvar(app, "Salvar");
@@ -78,7 +78,7 @@ namespace PadelAlarm.UiTests
             antes = pasta.Ler();
             app.AbrirMenuDaCelula("Segunda", 3, AbrirBips);
             app.Acionar(PreFinal);
-            app.Acionar(Dias + "Sim");
+            app.Clicar(Dias + "Sim");
             Salvar(app, "Salvar");
             ConferirSoHorario(relatorio, pasta, antes, 3);
             relatorio.Conferir("religar passa por cima do cadeado de quinta",
@@ -88,8 +88,8 @@ namespace PadelAlarm.UiTests
             relatorio.Titulo("Dialogo do bip: todos os dias e horarios");
             app.AbrirMenuDaCelula("Sexta", 5, AbrirBips);
             app.Acionar(Final);
-            app.Acionar(Dias + "Sim");
-            app.Acionar(Grade + "Sim");
+            app.Clicar(Dias + "Sim");
+            app.Clicar(Grade + "Sim");
             relatorio.Conferir("o primeiro escopo fica desabilitado", Espera.Ate(() => !app.Esperar(Dias + "Sim").Current.IsEnabled));
             relatorio.Conferir("a tela explica que a grade inteira manda", app.Existe("EscopoJaIncluido"));
             app.CapturarDialogo("TituloDoDialogo", "dialogo-bip-grade-inteira");

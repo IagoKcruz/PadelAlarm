@@ -127,7 +127,7 @@ Tudo ao lado do executavel (no clube, `C:\PadelAlarm\`):
 |---|---|
 | `config.json` | grade, padrao global, cadeados, sons, volume e saidas. Legivel a mao |
 | `config.json.v1` | copia do arquivo no formato antigo, guardada na conversao |
-| `config.json.bak` | arquivo que nao deu para ler; o app recomeca limpo e registra |
+| `config.json.bak` | arquivo com defeito que o app guardou antes de recomecar com a grade vazia. Um aviso amarelo diz isso ate os horarios voltarem |
 | `sons\` | os sons disponiveis nos seletores |
 | `logs\bips-AAAA-MM-DD.txt` | o registro de cada dia |
 | `logs\ultima-verificacao.txt` | ate quando os bips foram conferidos; pode ser apagado |

@@ -18,6 +18,7 @@ namespace PadelAlarm.UiTests
         public const int WmRButtonUp = 0x0205;
 
         /// <summary>WM_USER + 1024: a mensagem que o NotifyIcon do WinForms recebe da bandeja.</summary>
+        private const int WmMouseWheel = 0x020A;
         private const int MensagemDaBandeja = 0x0800;
 
         private const int EsperaMaxima = 5000;
@@ -80,6 +81,12 @@ namespace PadelAlarm.UiTests
             IntPtr posicao = (IntPtr)((ponto.Y << 16) | (ponto.X & 0xFFFF));
             PostMessage(janela, WmLButtonDown, (IntPtr)1, posicao);
             PostMessage(janela, WmLButtonUp, IntPtr.Zero, posicao);
+        }
+
+        public static void RolarParaOTopo(IntPtr janela)
+        {
+            SendMessageTimeout(
+                janela, WmMouseWheel, (IntPtr)(30000 << 16), IntPtr.Zero, AbortarSeTravado, EsperaMaxima, out _);
         }
 
         public static void ApertarTecla(IntPtr janela, int tecla)
