@@ -119,8 +119,11 @@ desativa o bip e ninguem avisa nem reclama.
   07:15-08:30), uma vez so
 - depois um botao "configurar para os dias da semana" replica a grade para
   segunda a domingo
-- por dia nunca muda horario; por dia so liga ou desliga alarmes
-- os horarios NAO podem se sobrepor: validar
+- a lista de horarios e o MOLDE da grade da semana. Cada dia pode ter o horario
+  alterado individualmente (regra nova em 27/12/2026, substitui a antiga "por
+  dia nunca muda horario")
+- a validacao de sobreposicao vale POR DIA: um horario alterado num dia nao pode
+  ficar em cima de outro horario do mesmo dia
 
 ### Sons
 
@@ -218,5 +221,46 @@ commit.
 - usuario e senha: versao posterior. Quando entrar, sem senha ficam os 3
   checkboxes do dia, a barrinha de volume e pausar/retomar; com senha ficam o
   cadastro da grade, o padrao global e o cadeado
-- horario diferente em um dia especifico (ex.: terca com bloco de 1h45): futuro
+- (saiu do "fora de escopo" em 27/12/2026: horario diferente em um dia
+  especifico agora E suportado, ver secao 5 e secao 10)
 - acesso remoto, celular, nuvem: nao precisa
+
+## 10. Mudancas v2 (27/12/2026)
+
+Pedidas pelo Iago depois de rodar a primeira versao. Onde houver conflito com
+qualquer secao acima, esta secao vence. O detalhamento esta em
+`docs/mudancas-v2.md`.
+
+### Estrutura de telas
+
+1. A lista de horarios (coluna "Horario" com as faixas e o texto "pre-final 10
+   min antes") SAI da tela de grade e vira uma aba propria de cadastro de
+   horarios, nas abas de cima
+2. Os botoes "Adicionar horario" e "Configurar para os dias da semana" saem da
+   tela principal e ficam so nessa aba de cadastro
+3. A barra de rodape da grade (legenda do cadeado e o aviso de que fechar a
+   janela nao desliga o app) sai. Esse conteudo vira uma aba de regras
+4. Nova aba de regras, explicando cadeado aberto x fechado, o que e temporario e
+   o que persiste, e o comportamento da bandeja
+
+### Grade
+
+5. Cada celula (o bloco com os 3 checkboxes e o cadeado) ganha o icone de 3
+   pontinhos na vertical, para alterar aquele horario naquele dia
+6. No cabecalho de cada dia, alem de "Desativar dia", dois botoes novos:
+   desativar manha e desativar tarde
+7. Botao "Modo Edicao" ligando e desligando a edicao da tela inteira. Desligado
+   (padrao), a tela so mostra: nenhum checkbox, cadeado, 3 pontinhos ou botao de
+   desativar responde a clique. E a protecao contra clique sem querer
+
+### Audio
+
+8. O Iago precisa poder colocar o proprio arquivo de som pela tela, nao so
+   escolher entre os que ja estao em /sons. Com criterio de aceite validando o
+   arquivo antes de aceitar
+
+### Regra de negocio alterada
+
+9. Horario por dia: ver a secao 5, "Cadastro da grade". A lista e so o molde;
+   cada dia pode ter horario proprio, e a sobreposicao passa a ser validada
+   dentro de cada dia
