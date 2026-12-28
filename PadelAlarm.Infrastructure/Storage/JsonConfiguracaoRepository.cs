@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using PadelAlarm.Core.Application;
 using PadelAlarm.Core.Domain;
 
@@ -163,14 +164,28 @@ namespace PadelAlarm.Infrastructure.Storage
         {
             try
             {
-                // Permite voltar para o app anterior se a versao nova der problema no clube.
-                ArquivoAtomico.Gravar(_caminho + ".v" + versaoOriginal, original);
+                // Se a copia falhar, a proxima gravacao ainda encontra o original marcado para virar .bak.
+                _arquivoPendenteDePreservacao = true;
+                CopiarVersaoAnterior(original, _caminho + ".v" + versaoOriginal);
+                _arquivoPendenteDePreservacao = false;
                 Salvar(configuracao);
             }
             catch (Exception excecao) when (ArquivoAtomico.EhFalhaDeAcesso(excecao))
             {
                 _registro.RegistrarFalha("Nao foi possivel gravar a configuracao migrada: " + excecao.Message);
             }
+        }
+
+        /// <summary>Permite voltar para o app anterior se a versao nova der problema no clube.</summary>
+        private static void CopiarVersaoAnterior(byte[] original, string destino)
+        {
+            if (File.Exists(destino) && ArquivoAtomico.Ler(destino).SequenceEqual(original))
+            {
+                return;
+            }
+
+            LiberarNome(destino);
+            ArquivoAtomico.Gravar(destino, original);
         }
     }
 }

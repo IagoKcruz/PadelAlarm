@@ -1,0 +1,124 @@
+using System;
+using System.IO;
+using System.Linq;
+using Newtonsoft.Json.Linq;
+using PadelAlarm.Core.Domain;
+using PadelAlarm.Infrastructure.Storage;
+using Xunit;
+
+namespace PadelAlarm.Tests.Persistencia
+{
+    /// <summary>
+    /// Dados/config-v1.json e um recorte do arquivo gravado pelo app da versao 1, com toggles, cadeados, expiraEm e
+    /// dispositivos preenchidos.
+    /// </summary>
+    public sealed class MigracaoDaVersao1Tests : IDisposable
+    {
+        private static readonly byte[] Original = File.ReadAllBytes(
+            Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Persistencia", "Dados", "config-v1.json"));
+
+        private readonly PastaTemporaria _pasta = new PastaTemporaria();
+        private readonly RegistroDeBipsFalso _registro = new RegistroDeBipsFalso();
+
+        public MigracaoDaVersao1Tests()
+        {
+            File.WriteAllBytes(_pasta.Config, Original);
+        }
+
+        private string CopiaDaVersao1
+        {
+            get { return _pasta.Config + ".v1"; }
+        }
+
+        public void Dispose()
+        {
+            _pasta.Dispose();
+        }
+
+        [Fact]
+        public void NadaSePerde()
+        {
+            CriarRepository().Carregar();
+            ConfiguracaoDoApp lida = CriarRepository().Carregar();
+
+            Assert.Equal(12, lida.PadraoGlobal.MinutosPreFinal);
+            Assert.Equal("bip-simples.wav", lida.PadraoGlobal.SomPreFinal);
+            Assert.Equal("gongo.wav", lida.PadraoGlobal.SomFinal);
+            Assert.Equal(65, lida.Audio.VolumeMusica);
+            Assert.Equal("{0.0.0.00000000}.{musica}", lida.Audio.DispositivoMusicaId);
+            Assert.Equal("{0.0.0.00000000}.{bip}", lida.Audio.DispositivoBipId);
+
+            GradeSemanal grade = lida.Grade;
+            Assert.Equal(
+                new[] { "06:00-07:15", "07:15-08:30", "23:30-00:45" },
+                grade.Horarios.Select(horario => horario.ToString()));
+            Assert.Equal(new[] { 1, 2, 15 }, grade.Horarios.Select(horario => horario.Id));
+            Assert.All(grade.Horarios, horario => Assert.Null(horario.FinalLigado));
+            Assert.False(grade.ObterHorario(2).PreFinalLigado);
+            Assert.Equal(5, grade.ObterHorario(2).MinutosPreFinal);
+            Assert.Equal(21, grade.Celulas.Count);
+            Assert.Empty(grade.Excecoes);
+
+            CelulaGrade travada = grade.ObterCelula(1, DiaDaSemana.Terca);
+            Assert.True(travada.CadeadoFechado);
+            Assert.False(travada.PreFinalLigado);
+            Assert.Null(travada.FinalLigado);
+
+            CelulaGrade temporaria = grade.ObterCelula(15, DiaDaSemana.Domingo);
+            Assert.False(temporaria.CadeadoFechado);
+            Assert.Null(temporaria.PreFinalLigado);
+            Assert.False(temporaria.FinalLigado);
+            Assert.Equal(new DateTime(2027, 1, 4, 0, 45, 0), temporaria.ExpiraEm);
+            Assert.Empty(_registro.Falhas);
+        }
+
+        [Fact]
+        public void ArquivoFicaNaVersao2ComOOriginalGuardado()
+        {
+            CriarRepository().Carregar();
+
+            JObject gravado = JObject.Parse(File.ReadAllText(_pasta.Config));
+            Assert.Equal(2, gravado.Value<int>("versao"));
+            Assert.Equal(JTokenType.Null, gravado["horarios"][0]["finalLigado"].Type);
+            Assert.Equal(Original, File.ReadAllBytes(CopiaDaVersao1));
+
+            byte[] migrado = File.ReadAllBytes(_pasta.Config);
+            CriarRepository().Carregar();
+            Assert.Equal(migrado, File.ReadAllBytes(_pasta.Config));
+            Assert.Equal(2, Directory.GetFiles(_pasta.Caminho).Length);
+        }
+
+        [Fact]
+        public void CopiaAnteriorDiferenteNaoEApagada()
+        {
+            File.WriteAllText(CopiaDaVersao1, "outra");
+
+            CriarRepository().Carregar();
+
+            Assert.Equal(Original, File.ReadAllBytes(CopiaDaVersao1));
+            Assert.Equal("outra", File.ReadAllText(CopiaDaVersao1 + ".1"));
+        }
+
+        [Fact]
+        public void SemConseguirCopiarOOriginalEleViraBakNaProximaGravacao()
+        {
+            // Uma pasta com o nome da copia faz a gravacao dela falhar.
+            Directory.CreateDirectory(CopiaDaVersao1);
+            JsonConfiguracaoRepository repository = CriarRepository();
+
+            ConfiguracaoDoApp configuracao = repository.Carregar();
+            Assert.Equal(3, configuracao.Grade.Horarios.Count);
+            Assert.Equal(Original, File.ReadAllBytes(_pasta.Config));
+            Assert.Single(_registro.Falhas);
+
+            repository.Salvar(configuracao);
+            Assert.Equal(Original, File.ReadAllBytes(_pasta.Config + ".bak"));
+            Assert.Equal(3, CriarRepository().Carregar().Grade.Horarios.Count);
+        }
+
+        private JsonConfiguracaoRepository CriarRepository()
+        {
+            return new JsonConfiguracaoRepository(_pasta.Caminhos, _registro);
+        }
+    }
+}

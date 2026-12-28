@@ -18,6 +18,8 @@ namespace PadelAlarm.Infrastructure.Storage.Documentos
 
         public bool? PreFinalLigado { get; set; }
 
+        public bool? FinalLigado { get; set; }
+
         public int? MinutosPreFinal { get; set; }
 
         /// <summary>Dia ausente significa que o horario ainda nao foi replicado para ele.</summary>

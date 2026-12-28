@@ -48,7 +48,7 @@ namespace PadelAlarm.Infrastructure.Storage
                     DispositivoBipId = audio.DispositivoBipId
                 },
                 Horarios = configuracao.Grade.Horarios
-                    .Select(horario => ParaDocumento(horario, celulas[horario.Id]))
+                    .Select(horario => ParaDocumento(horario, celulas[horario.Id], configuracao.Grade))
                     .ToList()
             };
         }
@@ -61,6 +61,11 @@ namespace PadelAlarm.Infrastructure.Storage
             List<CelulaGrade> celulas = documento.Horarios
                 .SelectMany(horario => horario.Dias.Select(dia => ParaDominio(horario.Id, dia.Key, dia.Value)))
                 .ToList();
+            List<ExcecaoDeHorario> excecoes = documento.Horarios
+                .SelectMany(horario => horario.Dias
+                    .Where(dia => dia.Value?.HorarioProprio != null)
+                    .Select(dia => ParaDominio(horario.Id, dia.Key, dia.Value.HorarioProprio)))
+                .ToList();
 
             return new ConfiguracaoDoApp(
                 new ConfiguracaoBip(
@@ -69,11 +74,14 @@ namespace PadelAlarm.Infrastructure.Storage
                     padrao.MinutosPreFinal,
                     padrao.SomPreFinal,
                     padrao.SomFinal),
-                new GradeSemanal(horarios, celulas),
+                new GradeSemanal(horarios, celulas, excecoes),
                 new ConfiguracaoDeAudio(audio.VolumeMusica, audio.DispositivoMusicaId, audio.DispositivoBipId));
         }
 
-        private static HorarioDocumento ParaDocumento(Horario horario, IEnumerable<CelulaGrade> celulas)
+        private static HorarioDocumento ParaDocumento(
+            Horario horario,
+            IEnumerable<CelulaGrade> celulas,
+            GradeSemanal grade)
         {
             return new HorarioDocumento
             {
@@ -81,19 +89,33 @@ namespace PadelAlarm.Infrastructure.Storage
                 Inicio = FormatarHora(horario.Inicio),
                 Fim = FormatarHora(horario.Fim),
                 PreFinalLigado = horario.PreFinalLigado,
+                FinalLigado = horario.FinalLigado,
                 MinutosPreFinal = horario.MinutosPreFinal,
-                Dias = celulas.ToDictionary(celula => celula.Dia, ParaDocumento)
+                Dias = celulas.ToDictionary(
+                    celula => celula.Dia,
+                    celula => ParaDocumento(celula, grade.ObterExcecao(celula.HorarioId, celula.Dia)))
             };
         }
 
-        private static CelulaDocumento ParaDocumento(CelulaGrade celula)
+        private static CelulaDocumento ParaDocumento(CelulaGrade celula, ExcecaoDeHorario excecao)
         {
             return new CelulaDocumento
             {
                 CadeadoFechado = celula.CadeadoFechado,
                 PreFinalLigado = celula.PreFinalLigado,
                 FinalLigado = celula.FinalLigado,
-                ExpiraEm = celula.ExpiraEm?.ToString(FormatoDeData, CultureInfo.InvariantCulture)
+                ExpiraEm = celula.ExpiraEm?.ToString(FormatoDeData, CultureInfo.InvariantCulture),
+                HorarioProprio = excecao == null ? null : ParaDocumento(excecao)
+            };
+        }
+
+        private static HorarioProprioDocumento ParaDocumento(ExcecaoDeHorario excecao)
+        {
+            return new HorarioProprioDocumento
+            {
+                Inicio = excecao.Inicio.HasValue ? FormatarHora(excecao.Inicio.Value) : null,
+                Fim = excecao.Fim.HasValue ? FormatarHora(excecao.Fim.Value) : null,
+                MinutosPreFinal = excecao.MinutosPreFinal
             };
         }
 
@@ -104,7 +126,8 @@ namespace PadelAlarm.Infrastructure.Storage
                 LerHora(horario.Inicio),
                 LerHora(horario.Fim),
                 horario.PreFinalLigado,
-                horario.MinutosPreFinal);
+                horario.MinutosPreFinal,
+                horario.FinalLigado);
         }
 
         private static CelulaGrade ParaDominio(int horarioId, DiaDaSemana dia, CelulaDocumento celula)
@@ -121,6 +144,16 @@ namespace PadelAlarm.Infrastructure.Storage
                 celula.FinalLigado,
                 celula.CadeadoFechado,
                 LerData(celula.ExpiraEm));
+        }
+
+        private static ExcecaoDeHorario ParaDominio(int horarioId, DiaDaSemana dia, HorarioProprioDocumento proprio)
+        {
+            return new ExcecaoDeHorario(
+                horarioId,
+                dia,
+                proprio.Inicio == null ? (TimeSpan?)null : LerHora(proprio.Inicio),
+                proprio.Fim == null ? (TimeSpan?)null : LerHora(proprio.Fim),
+                proprio.MinutosPreFinal);
         }
 
         private static string FormatarHora(TimeSpan hora)

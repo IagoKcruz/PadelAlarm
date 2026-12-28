@@ -20,10 +20,10 @@ namespace PadelAlarm.Infrastructure.Storage
             _migracoes = migracoes;
         }
 
-        /// <summary>A versao 1 e a primeira, entao ainda nao ha passos. Os proximos entram aqui.</summary>
+        /// <summary>Cada versao nova do formato acrescenta aqui o passo que parte da anterior.</summary>
         public static MigradorDeConfiguracao CriarPadrao()
         {
-            return new MigradorDeConfiguracao(ConfiguracaoDocumento.VersaoAtual);
+            return new MigradorDeConfiguracao(ConfiguracaoDocumento.VersaoAtual, new MigracaoDaVersao1());
         }
 
         /// <summary>Leva o documento ate a versao atual e devolve a versao em que ele estava.</summary>

@@ -10,7 +10,7 @@ namespace PadelAlarm.Infrastructure.Storage.Documentos
     internal sealed class ConfiguracaoDocumento
     {
         /// <summary>Ao aumentar, inclua o passo correspondente em MigradorDeConfiguracao.CriarPadrao.</summary>
-        public const int VersaoAtual = 1;
+        public const int VersaoAtual = 2;
 
         [JsonProperty(Required = Required.Always)]
         public int Versao { get; set; }
