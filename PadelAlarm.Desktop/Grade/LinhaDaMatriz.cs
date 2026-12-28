@@ -7,24 +7,14 @@ namespace PadelAlarm.Desktop.Grade
 {
     internal sealed class LinhaDaMatriz
     {
-        public LinhaDaMatriz(
-            Horario horario,
-            string resumo,
-            bool precisaDeAtencao,
-            IReadOnlyDictionary<DiaDaSemana, EstadoDaCelula> estados)
+        public LinhaDaMatriz(Horario horario, IReadOnlyDictionary<DiaDaSemana, EstadoDaCelula> estados)
         {
             Horario = horario;
-            Resumo = resumo;
-            PrecisaDeAtencao = precisaDeAtencao;
             Estados = estados;
         }
 
+        /// <summary>O horario no molde, que da nome a linha. O que vale em cada dia esta no estado da celula.</summary>
         public Horario Horario { get; }
-
-        /// <summary>Situacao do pre-final do horario, abaixo do periodo.</summary>
-        public string Resumo { get; }
-
-        public bool PrecisaDeAtencao { get; }
 
         /// <summary>Valor null quando o horario nao foi configurado para o dia.</summary>
         public IReadOnlyDictionary<DiaDaSemana, EstadoDaCelula> Estados { get; }
@@ -32,6 +22,12 @@ namespace PadelAlarm.Desktop.Grade
         public bool NaoToca
         {
             get { return Estados.Values.All(estado => estado == null); }
+        }
+
+        /// <summary>A linha fica mais alta para caber a faixa com o horario proprio.</summary>
+        public bool PossuiHorarioProprio
+        {
+            get { return Estados.Values.Any(estado => estado != null && estado.DifereDoMolde); }
         }
     }
 }

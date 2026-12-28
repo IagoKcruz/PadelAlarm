@@ -6,6 +6,7 @@ using System.Linq;
 using System.Windows.Forms;
 using PadelAlarm.Core.Application;
 using PadelAlarm.Core.Domain;
+using PadelAlarm.Desktop.Acessibilidade;
 using PadelAlarm.Desktop.Controles;
 using PadelAlarm.Desktop.Desenho;
 
@@ -13,10 +14,18 @@ namespace PadelAlarm.Desktop.Grade
 {
     /// <summary>
     /// Horarios x dias, desenhada em um controle so: com um controle por checkbox seriam centenas de janelas do
-    /// Windows, lentas no PC do clube. Nao decide nada, apenas avisa onde clicaram.
+    /// Windows, lentas no PC do clube. Nao decide nada, apenas avisa onde clicaram. Como o Windows so enxerga um
+    /// controle, cada parte aparece para o leitor de tela e o UI Automation por AcessoDaMatriz.
     /// </summary>
     internal sealed class MatrizDaGrade : Control
     {
+        private static readonly ElementoDaMatriz[] BotoesDoCabecalho =
+        {
+            ElementoDaMatriz.Dia,
+            ElementoDaMatriz.Manha,
+            ElementoDaMatriz.Tarde
+        };
+
         private static readonly ElementoDaMatriz[] CheckBoxes =
         {
             ElementoDaMatriz.TodosOsBips,
@@ -29,11 +38,13 @@ namespace PadelAlarm.Desktop.Grade
         private Font _fonteForte;
         private Font _fontePequena;
         private Font _fonteDoHorario;
+        private int _larguraDoRotulo;
 
         private IReadOnlyList<LinhaDaMatriz> _linhas = new LinhaDaMatriz[0];
-        private ISet<DiaDaSemana> _diasDesativados = new HashSet<DiaDaSemana>();
         private DiaDaSemana _hoje;
         private AlvoDaMatriz _alvoSobMouse;
+        private bool _editavel;
+        private ProvedorDaMatriz _provedor;
 
         public MatrizDaGrade()
         {
@@ -42,6 +53,9 @@ namespace PadelAlarm.Desktop.Grade
                     | ControlStyles.ResizeRedraw | ControlStyles.Selectable,
                 true);
             BackColor = Color.White;
+            Name = "Matriz";
+            AccessibleName = "Grade da semana";
+            _rolagem.AccessibleName = "Rolagem da grade";
             CriarFontes();
             _rolagem.ValorAlterado += (remetente, argumentos) => Invalidate();
             Controls.Add(_rolagem);
@@ -49,24 +63,37 @@ namespace PadelAlarm.Desktop.Grade
 
         public event EventHandler<AlvoAcionadoEventArgs> AlvoAcionado;
 
-        private GeometriaDaMatriz Geometria
+        /// <summary>So muda a aparencia: quem recusa a acao com o Modo Edicao desligado e a TelaDeGrade.</summary>
+        public bool Editavel
         {
             get
             {
-                return new GeometriaDaMatriz(
-                    Font.Height, ClientSize.Width - _rolagem.Width, _rolagem.Valor);
+                return _editavel;
             }
+
+            set
+            {
+                _editavel = value;
+                Invalidate();
+            }
+        }
+
+        /// <summary>Tudo o que existe na matriz, na ordem de leitura.</summary>
+        internal IReadOnlyList<AlvoDaMatriz> Alvos { get; private set; } = new AlvoDaMatriz[0];
+
+        internal GeometriaDaMatriz Geometria
+        {
+            get { return CriarGeometria(_rolagem.Valor); }
         }
 
         public void Mostrar(
             IReadOnlyList<LinhaDaMatriz> linhas,
-            ISet<DiaDaSemana> diasDesativados,
             DiaDaSemana hoje)
         {
             _linhas = linhas;
-            _diasDesativados = diasDesativados;
             _hoje = hoje;
             _alvoSobMouse = null;
+            AtualizarAlvos();
             AjustarRolagem();
             Invalidate();
         }
@@ -74,31 +101,70 @@ namespace PadelAlarm.Desktop.Grade
         internal AlvoDaMatriz LocalizarAlvo(Point ponto)
         {
             GeometriaDaMatriz geometria = Geometria;
-            if (ponto.Y < geometria.AlturaDoCabecalho)
+            bool noCabecalho = ponto.Y < geometria.AlturaDoCabecalho;
+            return Alvos.FirstOrDefault(alvo => alvo.Elemento != ElementoDaMatriz.Horario
+                && alvo.EhDoCabecalho == noCabecalho
+                && geometria.Obter(alvo).Contains(ponto));
+        }
+
+        internal LinhaDaMatriz ObterLinha(AlvoDaMatriz alvo)
+        {
+            return _linhas[alvo.Linha];
+        }
+
+        internal CheckState ObterMarcacao(AlvoDaMatriz alvo)
+        {
+            if (alvo.EhDoCabecalho)
             {
-                return Calendario.DiasDaSemana
-                    .Where(dia => geometria.ObterCabecalho(dia).Contains(ponto))
-                    .Select(dia => new AlvoDaMatriz(ElementoDaMatriz.CabecalhoDoDia, -1, dia))
-                    .FirstOrDefault();
+                return EstaDesativado(alvo.Dia.Value, alvo.Elemento) ? CheckState.Checked : CheckState.Unchecked;
             }
 
-            for (int linha = 0; linha < _linhas.Count; linha++)
+            EstadoDaCelula estado = ObterLinha(alvo).Estados[alvo.Dia.Value];
+            if (alvo.Elemento == ElementoDaMatriz.Cadeado)
             {
-                if (geometria.ObterMenu(linha).Contains(ponto))
-                {
-                    return new AlvoDaMatriz(ElementoDaMatriz.MenuDoHorario, linha, null);
-                }
-
-                foreach (DiaDaSemana dia in Calendario.DiasDaSemana)
-                {
-                    if (_linhas[linha].Estados[dia] != null && geometria.ObterCelula(linha, dia).Contains(ponto))
-                    {
-                        return LocalizarNaCelula(geometria, linha, dia, ponto);
-                    }
-                }
+                return estado.CadeadoFechado ? CheckState.Checked : CheckState.Unchecked;
             }
 
-            return null;
+            return MarcacaoDaCelula.Obter(alvo.Elemento, estado.Configuracao);
+        }
+
+        internal bool EstaVisivel(AlvoDaMatriz alvo)
+        {
+            GeometriaDaMatriz geometria = Geometria;
+            Rectangle area = geometria.Obter(alvo);
+            return Visible && (alvo.EhDoCabecalho
+                || (area.Y >= geometria.AlturaDoCabecalho && area.Bottom <= ClientSize.Height));
+        }
+
+        /// <summary>Mesmo caminho do clique, para quem nao usa o mouse.</summary>
+        internal void Acionar(AlvoDaMatriz alvo)
+        {
+            if (!EstaVisivel(alvo))
+            {
+                GeometriaDaMatriz geometria = Geometria;
+                _rolagem.Valor += geometria.ObterHorario(alvo.Linha).Y - geometria.AlturaDoCabecalho;
+            }
+
+            Rectangle area = Geometria.Obter(alvo);
+            Acionar(alvo, new Point(area.X, area.Bottom));
+        }
+
+        internal void Rolar(int delta)
+        {
+            _rolagem.Valor -= Math.Sign(delta) * Geometria.AlturaDaLinha;
+        }
+
+        protected override AccessibleObject CreateAccessibilityInstance()
+        {
+            return new AcessoDaMatriz(this);
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            if (!RespostaDeAutomacao.Responder(this, ref m, () => _provedor = _provedor ?? new ProvedorDaMatriz(this)))
+            {
+                base.WndProc(ref m);
+            }
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -117,7 +183,7 @@ namespace PadelAlarm.Desktop.Grade
             {
                 TextRenderer.DrawText(
                     e.Graphics,
-                    "Nenhum horário cadastrado. Clique em \"Adicionar horário\" para começar.",
+                    "Nenhum horário cadastrado. Comece pela aba \"Cadastro de horários\".",
                     Font,
                     ClientRectangle,
                     Aparencia.TextoSecundario,
@@ -151,13 +217,13 @@ namespace PadelAlarm.Desktop.Grade
         {
             base.OnMouseMove(e);
             AlvoDaMatriz alvo = LocalizarAlvo(e.Location);
+            Cursor = alvo != null && _editavel ? Cursors.Hand : Cursors.Default;
             if (alvo == null ? _alvoSobMouse == null : alvo.EhIgual(_alvoSobMouse))
             {
                 return;
             }
 
             _alvoSobMouse = alvo;
-            Cursor = alvo == null ? Cursors.Default : Cursors.Hand;
             _dica.SetToolTip(this, ObterDica(alvo));
             Invalidate();
         }
@@ -172,7 +238,14 @@ namespace PadelAlarm.Desktop.Grade
         protected override void OnMouseWheel(MouseEventArgs e)
         {
             base.OnMouseWheel(e);
-            _rolagem.Valor -= Math.Sign(e.Delta) * Geometria.AlturaDaLinha;
+            Rolar(e.Delta);
+
+            // Sem isto o Windows repassa a roda para a janela, que rolaria de novo.
+            HandledMouseEventArgs tratavel = e as HandledMouseEventArgs;
+            if (tratavel != null)
+            {
+                tratavel.Handled = true;
+            }
         }
 
         protected override void OnSizeChanged(EventArgs e)
@@ -200,21 +273,48 @@ namespace PadelAlarm.Desktop.Grade
             base.Dispose(disposing);
         }
 
-        private static AlvoDaMatriz LocalizarNaCelula(
-            GeometriaDaMatriz geometria,
-            int linha,
-            DiaDaSemana dia,
-            Point ponto)
+        private void AtualizarAlvos()
         {
-            if (geometria.ObterCadeado(linha, dia).Contains(ponto))
+            List<AlvoDaMatriz> alvos = Calendario.DiasDaSemana
+                .SelectMany(dia => BotoesDoCabecalho.Select(elemento => new AlvoDaMatriz(elemento, -1, dia)))
+                .ToList();
+            for (int linha = 0; linha < _linhas.Count; linha++)
             {
-                return new AlvoDaMatriz(ElementoDaMatriz.Cadeado, linha, dia);
+                alvos.Add(new AlvoDaMatriz(ElementoDaMatriz.Horario, linha, null));
+                foreach (DiaDaSemana dia in Calendario.DiasDaSemana.Where(dia => _linhas[linha].Estados[dia] != null))
+                {
+                    alvos.AddRange(CheckBoxes.Select(elemento => new AlvoDaMatriz(elemento, linha, dia)));
+                    alvos.Add(new AlvoDaMatriz(ElementoDaMatriz.Cadeado, linha, dia));
+                    alvos.Add(new AlvoDaMatriz(ElementoDaMatriz.Menu, linha, dia));
+                }
             }
 
-            return CheckBoxes
-                .Where(elemento => geometria.ObterCheckBox(linha, dia, elemento).Contains(ponto))
-                .Select(elemento => new AlvoDaMatriz(elemento, linha, dia))
-                .FirstOrDefault();
+            // Trocar a lista a cada gravacao faria o leitor de tela perder o elemento em que ele esta.
+            if (alvos.Count != Alvos.Count || !alvos.Zip(Alvos, (novo, atual) => novo.EhIgual(atual)).All(igual => igual))
+            {
+                Alvos = alvos;
+            }
+        }
+
+        private GeometriaDaMatriz CriarGeometria(int deslocamento)
+        {
+            return new GeometriaDaMatriz(
+                Font.Height,
+                ClientSize.Width - _rolagem.Width,
+                deslocamento,
+                _linhas.Select(linha => linha.PossuiHorarioProprio).ToList(),
+                _larguraDoRotulo);
+        }
+
+        private bool EstaDesativado(DiaDaSemana dia, ElementoDaMatriz elemento)
+        {
+            return MontadorDaMatriz.EstaDesativado(_linhas, dia, BotaoDoCabecalho.ObterPeriodo(elemento));
+        }
+
+        private bool EstaSobMouse(ElementoDaMatriz elemento, int linha, DiaDaSemana dia)
+        {
+            return _editavel && _alvoSobMouse != null
+                && _alvoSobMouse.EhIgual(new AlvoDaMatriz(elemento, linha, dia));
         }
 
         private void CriarFontes()
@@ -222,6 +322,8 @@ namespace PadelAlarm.Desktop.Grade
             _fonteForte = Aparencia.CriarFonteForte(Font.SizeInPoints);
             _fontePequena = new Font(Font.FontFamily, Font.SizeInPoints * 0.85F);
             _fonteDoHorario = Aparencia.CriarFonteForte(Font.SizeInPoints * 1.15F);
+            _larguraDoRotulo = CheckBoxes.Max(elemento => TextRenderer.MeasureText(
+                MarcacaoDaCelula.ObterRotulo(elemento), Font, Size.Empty, TextFormatFlags.NoPadding).Width);
         }
 
         private void DescartarFontes()
@@ -236,7 +338,15 @@ namespace PadelAlarm.Desktop.Grade
             AlvoDaMatriz alvo = e.Button == MouseButtons.Left ? LocalizarAlvo(e.Location) : null;
             if (alvo != null)
             {
-                AlvoAcionado?.Invoke(this, new AlvoAcionadoEventArgs(alvo, e.Location));
+                Acionar(alvo, e.Location);
+            }
+        }
+
+        private void Acionar(AlvoDaMatriz alvo, Point posicao)
+        {
+            if (alvo.Elemento != ElementoDaMatriz.Horario)
+            {
+                AlvoAcionado?.Invoke(this, new AlvoAcionadoEventArgs(alvo, posicao));
             }
         }
 
@@ -247,16 +357,24 @@ namespace PadelAlarm.Desktop.Grade
                 return null;
             }
 
+            string situacao = alvo.EhDoCabecalho
+                ? string.Empty
+                : TextoDaCelula.Descrever(ObterLinha(alvo).Estados[alvo.Dia.Value]) + "\n";
+            return situacao + (_editavel ? ObterDicaDaAcao(alvo) : "Para mudar, ligue o Modo Edição.");
+        }
+
+        private string ObterDicaDaAcao(AlvoDaMatriz alvo)
+        {
             switch (alvo.Elemento)
             {
-                case ElementoDaMatriz.CabecalhoDoDia:
-                    return _diasDesativados.Contains(alvo.Dia.Value)
-                        ? "Clique para reativar o dia inteiro."
-                        : "Clique para desativar o dia inteiro. Horários com cadeado fechado não mudam.";
-                case ElementoDaMatriz.MenuDoHorario:
-                    return "Opções deste horário";
+                case ElementoDaMatriz.Dia:
+                case ElementoDaMatriz.Manha:
+                case ElementoDaMatriz.Tarde:
+                    return ObterDicaDoCabecalho(alvo);
+                case ElementoDaMatriz.Menu:
+                    return "Clique para mudar este horário só neste dia ou configurar os bips.";
                 case ElementoDaMatriz.Cadeado:
-                    return _linhas[alvo.Linha].Estados[alvo.Dia.Value].CadeadoFechado
+                    return ObterMarcacao(alvo) == CheckState.Checked
                         ? "FECHADO: fica assim toda semana.\nClique para abrir: a alteração é desfeita na hora."
                         : "ABERTO: o que você mudar volta ao normal quando o dia acabar.\nClique para fechar e manter.";
                 default:
@@ -264,11 +382,23 @@ namespace PadelAlarm.Desktop.Grade
             }
         }
 
+        private string ObterDicaDoCabecalho(AlvoDaMatriz alvo)
+        {
+            string quais = alvo.Elemento == ElementoDaMatriz.Dia
+                ? "o dia inteiro"
+                : alvo.Elemento == ElementoDaMatriz.Manha
+                    ? "os horários que começam antes das 12:00"
+                    : "os horários que começam das 12:00 até antes das 18:00";
+            return ObterMarcacao(alvo) == CheckState.Checked
+                ? "Clique para reativar " + quais + "."
+                : "Clique para desativar " + quais + ". Horários com cadeado fechado não mudam.";
+        }
+
         private void AjustarRolagem()
         {
-            GeometriaDaMatriz geometria = new GeometriaDaMatriz(Font.Height, ClientSize.Width, 0);
+            GeometriaDaMatriz geometria = CriarGeometria(0);
             _rolagem.Ajustar(
-                _linhas.Count * geometria.AlturaDaLinha, ClientSize.Height - geometria.AlturaDoCabecalho);
+                geometria.ObterAlturaTotal(_linhas.Count), ClientSize.Height - geometria.AlturaDoCabecalho);
         }
 
         private void DesenharCabecalho(Graphics graphics, GeometriaDaMatriz geometria)
@@ -276,7 +406,7 @@ namespace PadelAlarm.Desktop.Grade
             Rectangle faixa = new Rectangle(0, 0, ClientSize.Width, geometria.AlturaDoCabecalho);
             Preencher(graphics, Color.White, faixa);
             Rectangle canto = new Rectangle(
-                geometria.Escalar(10), 0, geometria.LarguraDosHorarios, geometria.AlturaDoCabecalho);
+                geometria.Escalar(6), 0, geometria.LarguraDosHorarios, geometria.AlturaDoCabecalho);
             TextRenderer.DrawText(
                 graphics,
                 "Horário",
@@ -295,39 +425,64 @@ namespace PadelAlarm.Desktop.Grade
 
         private void DesenharCabecalhoDoDia(Graphics graphics, GeometriaDaMatriz geometria, DiaDaSemana dia)
         {
-            bool desativado = _diasDesativados.Contains(dia);
+            bool diaDesativado = EstaDesativado(dia, ElementoDaMatriz.Dia);
             bool hoje = dia == _hoje;
-            bool sobMouse = _alvoSobMouse != null
-                && _alvoSobMouse.Elemento == ElementoDaMatriz.CabecalhoDoDia
-                && _alvoSobMouse.Dia == dia;
+            if (diaDesativado || hoje)
+            {
+                Rectangle area = geometria.ObterCabecalho(dia);
+                Rectangle fundo = Rectangle.FromLTRB(
+                    area.X + geometria.Escalar(1), 0, area.Right - geometria.Escalar(1), area.Bottom - geometria.Escalar(2));
+                Color cor = diaDesativado ? Aparencia.Linha : Aparencia.FundoLigado;
+                Formas.Desenhar(graphics, fundo, geometria.Escalar(7), cor, cor);
+            }
 
-            Rectangle area = geometria.ObterCabecalho(dia);
-            Rectangle fundo = Rectangle.Inflate(area, -geometria.Escalar(3), -geometria.Escalar(3));
-            Color cor = desativado
-                ? Aparencia.Linha
-                : hoje ? Aparencia.FundoLigado : sobMouse ? Aparencia.FundoSuave : Color.White;
-            Formas.Desenhar(graphics, fundo, geometria.Escalar(7), cor, sobMouse ? Aparencia.Contorno : cor);
-
-            int metade = area.Height / 2;
             DesenharCentralizado(
                 graphics,
                 NomesDeDias.Obter(dia) + (hoje ? " · hoje" : string.Empty),
                 _fonteForte,
-                desativado ? Aparencia.TextoSecundario : hoje ? Aparencia.LigadoSobMouse : Aparencia.Texto,
-                Rectangle.FromLTRB(fundo.X, fundo.Y + geometria.Escalar(2), fundo.Right, metade + 1));
+                diaDesativado ? Aparencia.TextoSecundario : hoje ? Aparencia.LigadoSobMouse : Aparencia.Texto,
+                geometria.ObterNomeDoDia(dia));
+
+            foreach (ElementoDaMatriz elemento in BotoesDoCabecalho)
+            {
+                DesenharBotaoDoCabecalho(graphics, geometria, dia, elemento);
+            }
+        }
+
+        private void DesenharBotaoDoCabecalho(
+            Graphics graphics,
+            GeometriaDaMatriz geometria,
+            DiaDaSemana dia,
+            ElementoDaMatriz elemento)
+        {
+            Rectangle area = geometria.ObterBotaoDoCabecalho(dia, elemento);
+            bool desativado = EstaDesativado(dia, elemento);
+            if (_editavel || desativado)
+            {
+                Color fundo = desativado
+                    ? Aparencia.FundoTravado
+                    : EstaSobMouse(elemento, -1, dia) ? Aparencia.FundoSuave : Color.White;
+                Formas.Desenhar(
+                    graphics,
+                    area,
+                    geometria.Escalar(5),
+                    fundo,
+                    desativado ? Aparencia.BordaTravada : Aparencia.Contorno);
+            }
+
             DesenharCentralizado(
                 graphics,
-                desativado ? "Desativado · reativar" : "Desativar dia",
+                BotaoDoCabecalho.ObterTexto(elemento, desativado, _editavel),
                 _fontePequena,
-                desativado ? Aparencia.Travado : Aparencia.TextoSecundario,
-                Rectangle.FromLTRB(fundo.X, metade + 1, fundo.Right, fundo.Bottom - geometria.Escalar(2)));
+                desativado ? Aparencia.Travado : _editavel ? Aparencia.Texto : Aparencia.TextoSecundario,
+                area);
         }
 
         private void DesenharLinha(Graphics graphics, GeometriaDaMatriz geometria, int linha)
         {
             LinhaDaMatriz dados = _linhas[linha];
             Rectangle faixa = new Rectangle(
-                0, geometria.ObterHorario(linha).Y, geometria.ObterSemana(linha).Right, geometria.AlturaDaLinha);
+                0, geometria.ObterHorario(linha).Y, geometria.ObterSemana(linha).Right, geometria.ObterHorario(linha).Height);
             Preencher(graphics, Aparencia.FundoDeHoje, geometria.ObterCelula(linha, _hoje));
             DesenharDivisoria(graphics, faixa);
             DesenharHorario(graphics, geometria, linha, dados);
@@ -340,7 +495,7 @@ namespace PadelAlarm.Desktop.Grade
                     graphics,
                     geometria,
                     semana,
-                    "Ainda não toca: clique em \"Configurar para os dias da semana\"");
+                    "Ainda não toca: falta \"Configurar para os dias da semana\", na aba Cadastro de horários");
                 return;
             }
 
@@ -365,42 +520,31 @@ namespace PadelAlarm.Desktop.Grade
             DesenharCentralizado(graphics, texto, _fonteForte, Aparencia.TextoDeAviso, area);
         }
 
+        /// <summary>So identifica a linha; o cadastro fica na aba propria.</summary>
         private void DesenharHorario(Graphics graphics, GeometriaDaMatriz geometria, int linha, LinhaDaMatriz dados)
         {
             Rectangle area = geometria.ObterHorario(linha);
-            int margem = geometria.Escalar(10);
-            Rectangle texto = new Rectangle(
-                area.X + margem, area.Y + geometria.Escalar(13), area.Width - margem, geometria.Escalar(22));
-            TextRenderer.DrawText(
-                graphics, dados.Horario.ToString(), _fonteDoHorario, texto, Aparencia.Texto, TextFormatFlags.NoPadding);
-
-            Rectangle resumo = new Rectangle(
-                texto.X, texto.Bottom, geometria.ObterMenu(linha).X - texto.X, geometria.Escalar(18));
             TextRenderer.DrawText(
                 graphics,
-                dados.Resumo,
-                _fontePequena,
-                resumo,
-                dados.PrecisaDeAtencao ? Aparencia.Perigo : Aparencia.TextoSecundario,
-                TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
-
-            DesenharMenu(graphics, geometria, linha);
+                dados.Horario.ToString(),
+                _fonteDoHorario,
+                Rectangle.FromLTRB(area.X + geometria.Escalar(6), area.Y, area.Right, area.Bottom),
+                Aparencia.Texto,
+                TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter);
         }
 
-        private void DesenharMenu(Graphics graphics, GeometriaDaMatriz geometria, int linha)
+        private void DesenharMenu(Graphics graphics, GeometriaDaMatriz geometria, int linha, DiaDaSemana dia)
         {
-            Rectangle area = geometria.ObterMenu(linha);
-            if (_alvoSobMouse != null
-                && _alvoSobMouse.Elemento == ElementoDaMatriz.MenuDoHorario
-                && _alvoSobMouse.Linha == linha)
+            Rectangle area = geometria.ObterMenu(linha, dia);
+            if (EstaSobMouse(ElementoDaMatriz.Menu, linha, dia))
             {
-                Formas.Desenhar(graphics, area, geometria.Escalar(6), Aparencia.Linha, Aparencia.Linha);
+                Formas.Desenhar(graphics, area, geometria.Escalar(6), Aparencia.Linha, Aparencia.Contorno);
             }
 
             SmoothingMode anterior = graphics.SmoothingMode;
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
             float ponto = geometria.Escalar(4);
-            using (SolidBrush pincel = new SolidBrush(Aparencia.TextoSecundario))
+            using (SolidBrush pincel = new SolidBrush(_editavel ? Aparencia.Texto : Aparencia.Destravado))
             {
                 for (int indice = -1; indice <= 1; indice++)
                 {
@@ -423,14 +567,21 @@ namespace PadelAlarm.Desktop.Grade
             DiaDaSemana dia,
             EstadoDaCelula estado)
         {
-            if (estado.CadeadoFechado || estado.PossuiAlteracao)
+            if (estado.CadeadoFechado || estado.PossuiAlteracao || estado.DifereDoMolde)
             {
+                Color fundo = estado.CadeadoFechado
+                    ? Aparencia.FundoTravado
+                    : estado.PossuiAlteracao ? Aparencia.FundoTemporario : Color.White;
+                Color borda = estado.DifereDoMolde
+                    ? Aparencia.Proprio
+                    : estado.CadeadoFechado ? Aparencia.BordaTravada : Aparencia.BordaTemporaria;
                 Formas.Desenhar(
-                    graphics,
-                    geometria.ObterFundoDaCelula(linha, dia),
-                    geometria.Escalar(7),
-                    estado.CadeadoFechado ? Aparencia.FundoTravado : Aparencia.FundoTemporario,
-                    estado.CadeadoFechado ? Aparencia.BordaTravada : Aparencia.BordaTemporaria);
+                    graphics, geometria.ObterFundoDaCelula(linha, dia), geometria.Escalar(7), fundo, borda);
+            }
+
+            if (estado.DifereDoMolde)
+            {
+                DesenharFaixa(graphics, geometria, geometria.ObterFaixa(linha, dia), estado);
             }
 
             foreach (ElementoDaMatriz elemento in CheckBoxes)
@@ -439,6 +590,22 @@ namespace PadelAlarm.Desktop.Grade
             }
 
             DesenharCadeado(graphics, geometria, geometria.ObterCadeado(linha, dia), estado);
+            DesenharMenu(graphics, geometria, linha, dia);
+        }
+
+        private void DesenharFaixa(
+            Graphics graphics,
+            GeometriaDaMatriz geometria,
+            Rectangle area,
+            EstadoDaCelula estado)
+        {
+            Formas.Desenhar(graphics, area, geometria.Escalar(7), Aparencia.Proprio, Aparencia.Proprio);
+            IReadOnlyList<string> textos = TextoDaCelula.ObterFaixa(estado);
+            string texto = textos.FirstOrDefault(candidato =>
+                    TextRenderer.MeasureText(candidato, _fonteForte, Size.Empty, TextFormatFlags.NoPadding).Width
+                        <= area.Width - geometria.Escalar(8))
+                ?? textos.Last();
+            DesenharCentralizado(graphics, texto, _fonteForte, Color.White, area);
         }
 
         private void DesenharCheckBox(
@@ -453,6 +620,8 @@ namespace PadelAlarm.Desktop.Grade
             Rectangle caixa = new Rectangle(area.X + 2, area.Y + ((area.Height - lado) / 2), lado, lado);
             DesenhoDeCheckBox.Desenhar(graphics, caixa, marcacao);
 
+            bool naoToca = elemento == ElementoDaMatriz.BipPreFinal
+                && AvisosDaConfiguracao.PreFinalNaoCabe(estado.Horario, estado.Configuracao);
             int margem = geometria.Escalar(4);
             Rectangle texto = Rectangle.FromLTRB(caixa.Right + margem, area.Y, area.Right, area.Bottom);
             TextRenderer.DrawText(
@@ -460,7 +629,9 @@ namespace PadelAlarm.Desktop.Grade
                 MarcacaoDaCelula.ObterRotulo(elemento),
                 Font,
                 texto,
-                marcacao == CheckState.Unchecked ? Aparencia.TextoSecundario : Aparencia.Texto,
+                naoToca
+                    ? Aparencia.Perigo
+                    : marcacao == CheckState.Unchecked ? Aparencia.TextoSecundario : Aparencia.Texto,
                 TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
         }
 
@@ -470,10 +641,13 @@ namespace PadelAlarm.Desktop.Grade
             Rectangle area,
             EstadoDaCelula estado)
         {
-            bool comLegenda = estado.CadeadoFechado || estado.PossuiAlteracao;
+            bool comLegenda = !geometria.Estreita && (estado.CadeadoFechado || estado.PossuiAlteracao);
             int altura = geometria.Escalar(estado.CadeadoFechado ? 28 : 24);
-            int topo = geometria.Escalar(comLegenda ? 10 : 18);
-            Rectangle simbolo = new Rectangle(area.X, area.Y + topo, area.Width - geometria.Escalar(4), altura);
+
+            // Aberto ele e mais largo, por causa da haste que sai para o lado.
+            altura = Math.Min(altura, area.Width * 20 / (estado.CadeadoFechado ? 15 : 23));
+            int topo = comLegenda ? geometria.Escalar(10) : (area.Height - altura) / 2;
+            Rectangle simbolo = new Rectangle(area.X, area.Y + topo, area.Width, altura);
             DesenhoDeCadeado.Desenhar(graphics, simbolo, estado.CadeadoFechado);
 
             if (!comLegenda)
@@ -482,7 +656,7 @@ namespace PadelAlarm.Desktop.Grade
             }
 
             Rectangle texto = Rectangle.FromLTRB(
-                area.X - geometria.Escalar(4), simbolo.Bottom, area.Right - geometria.Escalar(4), area.Bottom - geometria.Escalar(5));
+                area.X, simbolo.Bottom, area.Right, area.Bottom - geometria.Escalar(5));
             DesenharCentralizado(
                 graphics,
                 estado.CadeadoFechado ? "Fechado" : "só 1 dia",

@@ -5,12 +5,14 @@ using System.Windows.Forms;
 using PadelAlarm.Core.Application;
 using PadelAlarm.Core.Domain;
 using PadelAlarm.Desktop.Desenho;
+using PadelAlarm.Desktop.Grade;
 using PadelAlarm.Desktop.Mensagens;
 
 namespace PadelAlarm.Desktop.Telas
 {
     /// <summary>
-    /// Cadastro de um horario por vez. Ao adicionar, fica aberto ja com o proximo periodo preenchido.
+    /// Cadastro de um horario por vez. Ao adicionar, fica aberto ja com o proximo periodo preenchido. Com um dia, muda
+    /// o periodo so naquele dia.
     /// </summary>
     internal sealed class DialogoDeHorario : DialogoBase
     {
@@ -20,24 +22,30 @@ namespace PadelAlarm.Desktop.Telas
         private readonly IGradeService _gradeService;
         private readonly IMensageiro _mensageiro;
         private readonly Horario _horario;
-        private readonly DateTimePicker _inicio = CriarCampoDeHora();
-        private readonly DateTimePicker _fim = CriarCampoDeHora();
+        private readonly DiaDaSemana? _dia;
+        private readonly DateTimePicker _inicio = CriarCampoDeHora("Início");
+        private readonly DateTimePicker _fim = CriarCampoDeHora("Fim");
         private readonly Label _situacao;
         private readonly Button _confirmar;
 
-        /// <param name="horario">Null para cadastrar horarios novos.</param>
+        /// <param name="horario">Null para cadastrar horarios novos. Com dia, o horario que vale naquele dia.</param>
+        /// <param name="dia">Null para mexer no molde.</param>
         public DialogoDeHorario(
             IGradeService gradeService,
             IConfiguracaoService configuracaoService,
             IMensageiro mensageiro,
-            Horario horario)
+            Horario horario,
+            DiaDaSemana? dia = null)
         {
             _gradeService = gradeService;
             _mensageiro = mensageiro;
             _horario = horario;
+            _dia = dia;
 
             SuspendLayout();
-            Text = horario == null ? "Adicionar horário" : "Alterar horário " + horario;
+            Text = horario == null
+                ? "Adicionar horário"
+                : "Alterar horário " + horario + (dia.HasValue ? " só " + NomesDeDias.ObterComPreposicao(dia.Value) : string.Empty);
 
             FlowLayoutPanel periodo = new FlowLayoutPanel
             {
@@ -53,6 +61,7 @@ namespace PadelAlarm.Desktop.Telas
 
             _situacao = new Label
             {
+                Name = "SituacaoDoPeriodo",
                 AutoSize = false,
                 Size = new Size(380, 70),
                 Margin = new Padding(3, 8, 3, 3)
@@ -80,6 +89,8 @@ namespace PadelAlarm.Desktop.Telas
             ResumeLayout(true);
         }
 
+        public bool Gravou { get; private set; }
+
         internal bool PodeConfirmar
         {
             get { return _confirmar.Enabled; }
@@ -102,12 +113,14 @@ namespace PadelAlarm.Desktop.Telas
             {
                 if (_horario != null)
                 {
-                    _gradeService.AtualizarHorario(_horario.Id, ObterHora(_inicio), ObterHora(_fim));
+                    Alterar(ObterHora(_inicio), ObterHora(_fim));
+                    Gravou = true;
                     Close();
                     return;
                 }
 
                 Horario novo = _gradeService.AdicionarHorario(ObterHora(_inicio), ObterHora(_fim));
+                Gravou = true;
                 Preencher(novo.Fim, novo.Duracao);
                 Validar("Horário " + novo + " adicionado. ");
             }
@@ -117,13 +130,14 @@ namespace PadelAlarm.Desktop.Telas
             }
         }
 
-        private static DateTimePicker CriarCampoDeHora()
+        private static DateTimePicker CriarCampoDeHora(string nome)
         {
             return new DateTimePicker
             {
                 Format = DateTimePickerFormat.Custom,
                 CustomFormat = "HH:mm",
                 ShowUpDown = true,
+                AccessibleName = nome,
                 Width = 76
             };
         }
@@ -138,6 +152,25 @@ namespace PadelAlarm.Desktop.Telas
             return new TimeSpan(campo.Value.Hour, campo.Value.Minute, 0);
         }
 
+        private void Alterar(TimeSpan inicio, TimeSpan fim)
+        {
+            if (_dia.HasValue)
+            {
+                _gradeService.AlterarHorarioNoDia(_horario.Id, _dia.Value, inicio, fim);
+            }
+            else
+            {
+                _gradeService.AtualizarHorario(_horario.Id, inicio, fim);
+            }
+        }
+
+        private ConflitoDeHorario ObterConflito(TimeSpan inicio, TimeSpan fim)
+        {
+            return _dia.HasValue
+                ? _gradeService.ObterConflitoNoDia(_horario.Id, _dia.Value, inicio, fim)
+                : _gradeService.ObterConflito(inicio, fim, _horario?.Id);
+        }
+
         private void Preencher(TimeSpan inicio, TimeSpan duracao)
         {
             DateTime comeco = DateTime.Today + inicio;
@@ -150,10 +183,21 @@ namespace PadelAlarm.Desktop.Telas
             string problema = ObterProblema();
             _confirmar.Enabled = problema == null;
             _situacao.ForeColor = problema == null ? Aparencia.TextoSecundario : Aparencia.Perigo;
-            _situacao.Text = anterior + (problema ?? (_horario == null
-                ? "Período livre. Depois do último horário, clique em Concluir e em "
-                    + "\"Configurar para os dias da semana\"."
-                : "Período livre. A mudança vale para todos os dias."));
+            _situacao.Text = anterior + (problema ?? DescreverPeriodoLivre());
+        }
+
+        private string DescreverPeriodoLivre()
+        {
+            if (_horario == null)
+            {
+                return "Período livre. Depois do último horário, clique em Concluir e em "
+                    + "\"Configurar para os dias da semana\".";
+            }
+
+            return _dia.HasValue
+                ? "Período livre. Vale só " + NomesDeDias.ObterComPreposicao(_dia.Value)
+                    + ", toda semana, até você clicar em \"Voltar ao molde\"."
+                : "Período livre. Muda todos os dias, menos os que têm horário próprio.";
         }
 
         private string ObterProblema()
@@ -162,7 +206,7 @@ namespace PadelAlarm.Desktop.Telas
             {
                 TimeSpan inicio = ObterHora(_inicio);
                 TimeSpan fim = ObterHora(_fim);
-                ConflitoDeHorario conflito = _gradeService.ObterConflito(inicio, fim, _horario?.Id);
+                ConflitoDeHorario conflito = ObterConflito(inicio, fim);
                 return conflito == null
                     ? null
                     : DescricaoDeErro.DescreverConflito(conflito);

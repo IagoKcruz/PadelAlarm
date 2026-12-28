@@ -24,19 +24,21 @@ namespace PadelAlarm.Desktop.Telas
 
         private IReadOnlyList<string> _linhas = new string[0];
 
-        public TelaDeLog(IRegistroDeBips registro, IRelogio relogio, IMensageiro mensageiro)
-            : base(mensageiro)
+        public TelaDeLog(IRegistroDeBips registro, IRelogio relogio, IMensageiro mensageiro, ModoEdicao modoEdicao)
+            : base(mensageiro, modoEdicao)
         {
             _registro = registro;
             _relogio = relogio;
             _data.Value = relogio.Agora.Date;
+            _data.AccessibleName = "Data do registro";
+            _lista.AccessibleName = "Registro de bips do dia";
 
             _lista.Columns.Add("Hora", 80);
             _lista.Columns.Add("Situação", 110);
             _lista.Columns.Add("O que aconteceu", 600);
             _lista.ClientSizeChanged += (remetente, argumentos) => AjustarColuna();
 
-            _vazio = new Label { AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(12, 0, 0, 0), ForeColor = Aparencia.TextoSecundario };
+            _vazio = new Label { Name = "SituacaoDoRegistro", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(12, 0, 0, 0), ForeColor = Aparencia.TextoSecundario };
 
             FlowLayoutPanel barra = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(0, 0, 0, 8) };
             barra.Controls.Add(CriarBotao("Dia anterior", () => _data.Value = _data.Value.AddDays(-1)));

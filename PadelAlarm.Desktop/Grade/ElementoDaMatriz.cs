@@ -2,11 +2,14 @@ namespace PadelAlarm.Desktop.Grade
 {
     internal enum ElementoDaMatriz
     {
-        CabecalhoDoDia,
-        MenuDoHorario,
+        Dia,
+        Manha,
+        Tarde,
+        Horario,
         TodosOsBips,
         BipFinal,
         BipPreFinal,
-        Cadeado
+        Cadeado,
+        Menu
     }
 }

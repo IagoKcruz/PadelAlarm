@@ -1,22 +1,24 @@
 using System.Windows.Forms;
+using PadelAlarm.Desktop.Controles;
 
 namespace PadelAlarm.Desktop.Telas
 {
-    /// <summary>Minutagem do pre-final, igual na tela global e na do horario.</summary>
+    /// <summary>Minutagem do pre-final, igual na tela global e no dialogo do bip.</summary>
     internal static class CampoDeMinutos
     {
         // Mesmos limites de ConfiguracaoBip.ValidarMinutosPreFinal, para o campo nem aceitar o que seria recusado.
         private const int Minimo = 1;
         private const int Maximo = 1439;
 
-        public static NumericUpDown Criar(int minutos)
+        public static CampoNumerico Criar(int minutos)
         {
-            return new NumericUpDown
+            return new CampoNumerico
             {
                 Minimum = Minimo,
                 Maximum = Maximo,
                 Value = minutos,
                 Width = 64,
+                AccessibleName = "Minutos do pré-final",
                 BorderStyle = BorderStyle.FixedSingle,
 
                 // O WinForms reescala varias vezes a margem vertical deste controle; zerada, ela nao cresce.
@@ -24,7 +26,7 @@ namespace PadelAlarm.Desktop.Telas
             };
         }
 
-        public static FlowLayoutPanel CriarLinha(NumericUpDown campo)
+        public static FlowLayoutPanel CriarLinha(CampoNumerico campo)
         {
             FlowLayoutPanel linha = new FlowLayoutPanel
             {

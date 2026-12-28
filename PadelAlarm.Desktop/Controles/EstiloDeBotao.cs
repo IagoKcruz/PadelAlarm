@@ -4,6 +4,9 @@ namespace PadelAlarm.Desktop.Controles
     {
         Secundario,
         Primario,
-        Navegacao
+        Navegacao,
+
+        /// <summary>Modo Edicao ligado.</summary>
+        Edicao
     }
 }

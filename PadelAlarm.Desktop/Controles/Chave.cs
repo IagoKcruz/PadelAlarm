@@ -2,13 +2,17 @@ using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+using PadelAlarm.Desktop.Acessibilidade;
 using PadelAlarm.Desktop.Desenho;
 
 namespace PadelAlarm.Desktop.Controles
 {
     /// <summary>CheckBox desenhado como chave de liga e desliga.</summary>
-    internal sealed class Chave : CheckBox
+    internal sealed class Chave : CheckBox, ITravavel
     {
+        private bool _travado;
+        private ProvedorDeAlternancia _provedor;
+
         public Chave()
         {
             SetStyle(
@@ -17,6 +21,20 @@ namespace PadelAlarm.Desktop.Controles
             AutoSize = true;
             Cursor = Cursors.Hand;
             Margin = new Padding(3, 5, 3, 5);
+        }
+
+        public bool Travado
+        {
+            get
+            {
+                return _travado;
+            }
+
+            set
+            {
+                _travado = value;
+                Cursor = value ? Cursors.Default : Cursors.Hand;
+            }
         }
 
         private int AlturaDaTrilha
@@ -33,6 +51,23 @@ namespace PadelAlarm.Desktop.Controles
         {
             Size texto = TextRenderer.MeasureText(Text, Font, Size.Empty, TextFormatFlags.NoPadding);
             return new Size(LarguraDaTrilha + (Font.Height / 2) + texto.Width + 4, AlturaDaTrilha + 4);
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            if (!RespostaDeAutomacao.Responder(this, ref m, () => _provedor = _provedor ?? new ProvedorDeAlternancia(this, () => Checked)))
+            {
+                base.WndProc(ref m);
+            }
+        }
+
+        protected override void OnClick(EventArgs e)
+        {
+            // O CheckBox so troca de estado dentro do base.OnClick.
+            if (!_travado)
+            {
+                base.OnClick(e);
+            }
         }
 
         protected override void OnPaint(PaintEventArgs e)

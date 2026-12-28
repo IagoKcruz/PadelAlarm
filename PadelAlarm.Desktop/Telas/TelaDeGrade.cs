@@ -18,8 +18,7 @@ namespace PadelAlarm.Desktop.Telas
         private readonly IRelogio _relogio;
         private readonly MontadorDaMatriz _montador;
         private readonly MatrizDaGrade _matriz = new MatrizDaGrade { Dock = DockStyle.Fill };
-        private readonly ContextMenuStrip _menuDoHorario = Aparencia.CriarMenu();
-        private readonly Label _resultado;
+        private readonly ContextMenuStrip _menuDaCelula = Aparencia.CriarMenu();
 
         private IReadOnlyList<LinhaDaMatriz> _linhas = new LinhaDaMatriz[0];
 
@@ -27,95 +26,87 @@ namespace PadelAlarm.Desktop.Telas
             IGradeService gradeService,
             IConfiguracaoService configuracaoService,
             IRelogio relogio,
-            IMensageiro mensageiro)
-            : base(mensageiro)
+            IMensageiro mensageiro,
+            ModoEdicao modoEdicao)
+            : base(mensageiro, modoEdicao)
         {
             _gradeService = gradeService;
             _configuracaoService = configuracaoService;
             _relogio = relogio;
-            _montador = new MontadorDaMatriz(configuracaoService, gradeService, relogio);
-
-            Button adicionar = Aparencia.CriarBotao("Adicionar horário", EstiloDeBotao.Primario);
-            adicionar.Click += (remetente, argumentos) => AbrirCadastro(null);
-            Button replicar = Aparencia.CriarBotao("Configurar para os dias da semana");
-            replicar.Click += (remetente, argumentos) => ReplicarParaSemana();
-            _resultado = new Label
-            {
-                AutoSize = true,
-                Anchor = AnchorStyles.Left,
-                Margin = new Padding(12, 3, 3, 3),
-                ForeColor = Aparencia.TextoSecundario
-            };
-
-            FlowLayoutPanel barra = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Top,
-                AutoSize = true,
-                Padding = new Padding(0, 0, 0, 8)
-            };
-            barra.Controls.Add(adicionar);
-            barra.Controls.Add(replicar);
-            barra.Controls.Add(_resultado);
+            _montador = new MontadorDaMatriz(configuracaoService, gradeService);
+            _menuDaCelula.AccessibleName = "Opções da célula";
 
             Cartao cartao = new Cartao { Dock = DockStyle.Fill, Padding = new Padding(8, 6, 4, 8) };
             cartao.Controls.Add(_matriz);
             Controls.Add(cartao);
-            Controls.Add(barra);
-            Controls.Add(new LegendaDaGrade { Dock = DockStyle.Bottom });
 
             _matriz.AlvoAcionado += (remetente, argumentos) => Acionar(argumentos.Alvo, argumentos.Posicao);
+            modoEdicao.Alterado += (remetente, argumentos) => AplicarModo();
         }
 
-        internal string Resultado
+        internal MatrizDaGrade Matriz
         {
-            get { return _resultado.Text; }
+            get { return _matriz; }
+        }
+
+        internal ToolStripItemCollection ItensDoMenu
+        {
+            get { return _menuDaCelula.Items; }
         }
 
         public override void Atualizar()
         {
             _linhas = _montador.Montar();
-            _matriz.Mostrar(
-                _linhas, MontadorDaMatriz.ObterDiasDesativados(_linhas), Calendario.ObterDia(_relogio.Agora));
+            _matriz.Mostrar(_linhas, Calendario.ObterDia(_relogio.Agora));
+        }
+
+        public override void Rolar(int delta)
+        {
+            _matriz.Rolar(delta);
         }
 
         internal void Acionar(AlvoDaMatriz alvo, Point posicao)
         {
-            _resultado.Text = string.Empty;
-            switch (alvo.Elemento)
+            SeEditando(() =>
             {
-                case ElementoDaMatriz.CabecalhoDoDia:
-                    AlternarDia(alvo.Dia.Value);
-                    break;
-                case ElementoDaMatriz.MenuDoHorario:
-                    AbrirMenu(_linhas[alvo.Linha].Horario, posicao);
-                    break;
-                case ElementoDaMatriz.Cadeado:
-                    AlternarCadeado(_linhas[alvo.Linha], alvo.Dia.Value);
-                    break;
-                default:
-                    AlternarBip(_linhas[alvo.Linha], alvo.Dia.Value, alvo.Elemento);
-                    break;
-            }
-        }
-
-        internal void ReplicarParaSemana()
-        {
-            if (Tentar(_gradeService.ReplicarParaSemana))
-            {
-                _resultado.Text = _linhas.Count == 0
-                    ? "Cadastre os horários primeiro."
-                    : "Grade configurada de segunda a domingo.";
-            }
+                MostrarResultado(string.Empty);
+                switch (alvo.Elemento)
+                {
+                    case ElementoDaMatriz.Dia:
+                    case ElementoDaMatriz.Manha:
+                    case ElementoDaMatriz.Tarde:
+                        AlternarBloco(alvo.Dia.Value, alvo.Elemento);
+                        break;
+                    case ElementoDaMatriz.Menu:
+                        AbrirMenu(_linhas[alvo.Linha], alvo.Dia.Value, posicao);
+                        break;
+                    case ElementoDaMatriz.Cadeado:
+                        AlternarCadeado(_linhas[alvo.Linha], alvo.Dia.Value);
+                        break;
+                    default:
+                        AlternarBip(_linhas[alvo.Linha], alvo.Dia.Value, alvo.Elemento);
+                        break;
+                }
+            });
         }
 
         protected override void Dispose(bool disposing)
         {
             if (disposing)
             {
-                _menuDoHorario.Dispose();
+                _menuDaCelula.Dispose();
             }
 
             base.Dispose(disposing);
+        }
+
+        private void AplicarModo()
+        {
+            _matriz.Editavel = ModoEdicao.Ligado;
+            if (!ModoEdicao.Ligado)
+            {
+                _menuDaCelula.Close();
+            }
         }
 
         private void AlternarBip(LinhaDaMatriz linha, DiaDaSemana dia, ElementoDaMatriz elemento)
@@ -143,28 +134,50 @@ namespace PadelAlarm.Desktop.Telas
             bool fechar = !estado.CadeadoFechado;
             if (Tentar(() => _gradeService.DefinirCadeado(linha.Horario.Id, dia, fechar)))
             {
-                string celula = NomesDeDias.Obter(dia) + " " + linha.Horario;
-                _resultado.Text = fechar
+                string celula = NomesDeDias.Obter(dia) + " " + estado.Horario;
+                MostrarResultado(fechar
                     ? "Cadeado fechado: " + celula + " fica assim até você abrir."
                     : "Cadeado aberto: " + celula + (estado.PossuiAlteracao
                         ? " voltou à configuração do horário."
-                        : " segue a configuração do horário.");
+                        : " segue a configuração do horário."));
             }
         }
 
-        private void AlternarDia(DiaDaSemana dia)
+        private void AlternarBloco(DiaDaSemana dia, ElementoDaMatriz elemento)
         {
-            bool reativar = MontadorDaMatriz.ObterDiasDesativados(_linhas).Contains(dia);
-            int travadas = 0;
-            if (Tentar(() => travadas = reativar ? _gradeService.ReativarDia(dia) : _gradeService.DesativarDia(dia)))
+            PeriodoDoDia? periodo = BotaoDoCabecalho.ObterPeriodo(elemento);
+            string bloco = NomesDeDias.Obter(dia) + (periodo.HasValue
+                ? " de " + BotaoDoCabecalho.ObterNome(elemento)
+                : ", dia inteiro");
+            if (!MontadorDaMatriz.PossuiHorario(_linhas, dia, periodo))
             {
-                _resultado.Text = DescreverMudancaDoDia(dia, reativar, travadas);
+                MostrarResultado(bloco + ": não há horário para desativar.");
+                return;
+            }
+
+            bool reativar = MontadorDaMatriz.EstaDesativado(_linhas, dia, periodo);
+            int travadas = 0;
+            if (Tentar(() => travadas = Alternar(dia, periodo, reativar)))
+            {
+                MostrarResultado(DescreverMudanca(bloco, reativar, travadas));
             }
         }
 
-        private static string DescreverMudancaDoDia(DiaDaSemana dia, bool reativado, int travadas)
+        private int Alternar(DiaDaSemana dia, PeriodoDoDia? periodo, bool reativar)
         {
-            string texto = NomesDeDias.Obter(dia) + (reativado ? ": dia reativado." : ": dia desativado até ele acabar.");
+            if (periodo.HasValue)
+            {
+                return reativar
+                    ? _gradeService.ReativarPeriodo(dia, periodo.Value)
+                    : _gradeService.DesativarPeriodo(dia, periodo.Value);
+            }
+
+            return reativar ? _gradeService.ReativarDia(dia) : _gradeService.DesativarDia(dia);
+        }
+
+        private static string DescreverMudanca(string bloco, bool reativado, int travadas)
+        {
+            string texto = bloco + (reativado ? ": reativado." : ": desativado até o dia acabar.");
             if (travadas == 0)
             {
                 return texto;
@@ -175,45 +188,73 @@ namespace PadelAlarm.Desktop.Telas
                 : " ATENÇÃO: " + travadas + " horários com cadeado fechado não mudaram.");
         }
 
-        private void AbrirMenu(Horario horario, Point posicao)
+        private void AbrirMenu(LinhaDaMatriz linha, DiaDaSemana dia, Point posicao)
         {
-            _menuDoHorario.Items.Clear();
-            _menuDoHorario.Items.Add(
-                "Configurar o bip pré-final...", null, (remetente, argumentos) => AbrirPreFinal(horario));
-            _menuDoHorario.Items.Add(
-                "Voltar ao padrão global",
-                null,
-                (remetente, argumentos) => Tentar(() => _gradeService.RestaurarPadraoDoHorario(horario.Id)));
-            _menuDoHorario.Items.Add(new ToolStripSeparator());
-            _menuDoHorario.Items.Add("Alterar horário...", null, (remetente, argumentos) => AbrirCadastro(horario));
-            _menuDoHorario.Items.Add("Remover horário...", null, (remetente, argumentos) => Remover(horario));
-            _menuDoHorario.Show(_matriz, posicao);
+            EstadoDaCelula estado = linha.Estados[dia];
+            _menuDaCelula.Items.Clear();
+            _menuDaCelula.Items.Add(new ToolStripLabel(NomesDeDias.Obter(dia) + ", " + estado.Horario)
+            {
+                Name = "CelulaDoMenu",
+                ForeColor = Aparencia.TextoSecundario,
+                Padding = new Padding(4, 5, 4, 5)
+            });
+            AdicionarItem(
+                "Mudar início e fim só " + NomesDeDias.ObterComPreposicao(dia) + "...",
+                "Mudar início e fim neste dia",
+                () => AbrirHorarioDoDia(estado.Horario, dia));
+            AdicionarItem(
+                "Configurar os bips e os minutos...",
+                "Configurar os bips",
+                () => AbrirDialogoDoBip(linha.Horario.Id, dia));
+            _menuDaCelula.Items.Add(new ToolStripSeparator());
+            AdicionarItem(
+                "Voltar ao molde (" + linha.Horario + ")",
+                "Voltar ao molde",
+                () => VoltarAoMolde(linha.Horario, dia)).Enabled = estado.DifereDoMolde;
+            _menuDaCelula.Show(_matriz, posicao);
         }
 
-        private void AbrirPreFinal(Horario horario)
+        private ToolStripItem AdicionarItem(string texto, string nome, Action acao)
         {
-            using (DialogoDoPreFinal dialogo =
-                new DialogoDoPreFinal(_gradeService, _configuracaoService, _relogio, Mensageiro, horario.Id))
+            ToolStripItem item = _menuDaCelula.Items.Add(
+                texto, null, (remetente, argumentos) => SeEditando(acao));
+            item.AccessibleName = nome;
+            return item;
+        }
+
+        private void VoltarAoMolde(Horario molde, DiaDaSemana dia)
+        {
+            if (Tentar(() => _gradeService.VoltarAoMolde(molde.Id, dia)))
             {
-                dialogo.ShowDialog(this);
+                MostrarResultado(NomesDeDias.Obter(dia) + " voltou ao molde: " + molde
+                    + ". Os bips ligados e desligados não mudaram.");
             }
         }
 
-        private void AbrirCadastro(Horario horario)
+        private void AbrirHorarioDoDia(Horario horario, DiaDaSemana dia)
         {
             using (DialogoDeHorario dialogo =
-                new DialogoDeHorario(_gradeService, _configuracaoService, Mensageiro, horario))
+                new DialogoDeHorario(_gradeService, _configuracaoService, Mensageiro, horario, dia))
             {
-                dialogo.ShowDialog(this);
+                MostrarDialogo(dialogo);
+                if (dialogo.Gravou)
+                {
+                    MostrarResultado(NomesDeDias.Obter(dia) + ": horário alterado só neste dia, toda semana, até você "
+                        + "clicar em \"Voltar ao molde\".");
+                }
             }
         }
 
-        private void Remover(Horario horario)
+        private void AbrirDialogoDoBip(int horarioId, DiaDaSemana dia)
         {
-            if (Mensageiro.Confirmar(
-                "Remover o horário " + horario + " de todos os dias? Os bips dele deixam de tocar.", "Remover"))
+            using (DialogoDoBip dialogo =
+                new DialogoDoBip(_gradeService, _configuracaoService, Mensageiro, horarioId, dia))
             {
-                Tentar(() => _gradeService.RemoverHorario(horario.Id));
+                MostrarDialogo(dialogo);
+                if (dialogo.Gravou)
+                {
+                    MostrarResultado("Bips gravados. " + dialogo.OndeAplicou);
+                }
             }
         }
     }

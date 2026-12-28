@@ -55,48 +55,30 @@ namespace PadelAlarm.Tests.Interface
         }
 
         [Fact]
-        public void MudarSoOsMinutosEmTodosNaoReligaCelulaTravada()
+        public void HorarioDeUmDiaNaoMexeNoMoldeERecusaSobreposicao()
         {
-            _cenario.Base.Grade.DefinirCadeado(_cenario.Base.Segundo, DiaDaSemana.Terca, true);
-            _cenario.Base.Grade.DefinirBipDaCelula(_cenario.Base.Segundo, DiaDaSemana.Terca, TipoBip.PreFinal, false);
+            ThreadDeTela.Executar(() =>
+            {
+                using (DialogoDeHorario dialogo = new DialogoDeHorario(
+                    _cenario.Base.Grade,
+                    _cenario.Base.Configuracao,
+                    _cenario.Mensageiro,
+                    _cenario.Estado(DiaDaSemana.Terca).Horario,
+                    DiaDaSemana.Terca))
+                {
+                    dialogo.DefinirPeriodo(CenarioDeGrade.Hora("06:00"), CenarioDeGrade.Hora("07:30"));
+                    Assert.False(dialogo.PodeConfirmar);
+                    Assert.Contains("de terça", dialogo.Situacao);
 
-            ComDialogoDoPreFinal(true, 15, true);
+                    dialogo.DefinirPeriodo(CenarioDeGrade.Hora("06:15"), CenarioDeGrade.Hora("07:15"));
+                    Assert.Contains("na terça", dialogo.Situacao);
+                    dialogo.Confirmar();
+                    Assert.True(dialogo.Gravou);
+                }
+            });
 
-            Assert.Equal(15, Horario(_cenario.Base.Primeiro).MinutosPreFinal);
-            Assert.Equal(15, Horario(_cenario.Base.Segundo).MinutosPreFinal);
-            Assert.False(_cenario.Base.Efetiva(_cenario.Base.Segundo, DiaDaSemana.Terca).PreFinalLigado);
-        }
-
-        [Fact]
-        public void DesligarEmTodosAlcancaCelulaTravada()
-        {
-            _cenario.Base.Grade.DefinirCadeado(_cenario.Base.Segundo, DiaDaSemana.Terca, true);
-            _cenario.Base.Grade.DefinirBipDaCelula(_cenario.Base.Segundo, DiaDaSemana.Terca, TipoBip.PreFinal, true);
-
-            ComDialogoDoPreFinal(false, 10, true);
-
-            Assert.False(_cenario.Base.Efetiva(_cenario.Base.Segundo, DiaDaSemana.Terca).PreFinalLigado);
-        }
-
-        [Fact]
-        public void SemAplicarEmTodosMudaSoOHorario()
-        {
-            ComDialogoDoPreFinal(true, 15, false);
-
-            Assert.Equal(15, Horario(_cenario.Base.Primeiro).MinutosPreFinal);
-            Assert.Null(Horario(_cenario.Base.Primeiro).PreFinalLigado);
-            Assert.Null(Horario(_cenario.Base.Segundo).MinutosPreFinal);
-        }
-
-        [Fact]
-        public void MinutosMaioresQueAOcupacaoMostramMensagem()
-        {
-            ComDialogoDoPreFinal(true, 75, false);
-
-            string mensagem = Assert.Single(_cenario.Mensageiro.Mensagens);
-            Assert.Contains("06:00-07:15", mensagem);
-            Assert.DoesNotContain("\n", mensagem);
-            Assert.Null(Horario(_cenario.Base.Primeiro).MinutosPreFinal);
+            Assert.Equal("06:15-07:15", _cenario.Estado(DiaDaSemana.Terca).Horario.ToString());
+            Assert.Equal("06:00-07:15", _cenario.Estado(DiaDaSemana.Quarta).Horario.ToString());
         }
 
         private Horario Horario(int id)
@@ -112,23 +94,6 @@ namespace PadelAlarm.Tests.Interface
                     _cenario.Base.Grade, _cenario.Base.Configuracao, _cenario.Mensageiro, horario))
                 {
                     acao(dialogo);
-                }
-            });
-        }
-
-        private void ComDialogoDoPreFinal(bool ligado, int minutos, bool aplicarEmTodos)
-        {
-            ThreadDeTela.Executar(() =>
-            {
-                using (DialogoDoPreFinal dialogo = new DialogoDoPreFinal(
-                    _cenario.Base.Grade,
-                    _cenario.Base.Configuracao,
-                    _cenario.Base.Relogio,
-                    _cenario.Mensageiro,
-                    _cenario.Base.Primeiro))
-                {
-                    dialogo.Preencher(ligado, minutos, aplicarEmTodos);
-                    dialogo.Salvar();
                 }
             });
         }

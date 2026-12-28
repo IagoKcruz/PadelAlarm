@@ -1,5 +1,6 @@
 using System.IO;
 using System.Linq;
+using PadelAlarm.Core.Application;
 using PadelAlarm.Core.Domain;
 using PadelAlarm.Desktop.Telas;
 using Xunit;
@@ -51,6 +52,48 @@ namespace PadelAlarm.Tests.Interface
 
             Assert.Equal(new[] { "testar bip-duplo.wav" }, _cenario.Chamadas);
             Assert.Contains(@"""bip-duplo.wav"" não está na pasta", Assert.Single(_cenario.Mensageiro.Mensagens));
+        }
+
+        [Fact]
+        public void SomNovoEntraNasListasEAvisa()
+        {
+            _cenario.Seletor.Arquivo = @"E:\sino.wav";
+            ComTela(tela =>
+            {
+                tela.AdicionarSomAsync().GetAwaiter().GetResult();
+                Assert.Contains("sino.wav", tela.SituacaoDoSom);
+            });
+
+            Assert.Contains("sino.wav", _cenario.Audio.Sons);
+            Assert.Empty(_cenario.Mensageiro.Mensagens);
+        }
+
+        [Fact]
+        public void SomRecusadoMostraOMotivo()
+        {
+            _cenario.Seletor.Arquivo = @"E:\longo.wav";
+            _cenario.CadastroDeSons.Recusa =
+                ResultadoDoCadastroDeSom.Recusado(MotivoDaRecusaDeSom.DuracaoAcimaDoLimite, "Tem 40 segundos.");
+            ComTela(tela => tela.AdicionarSomAsync().GetAwaiter().GetResult());
+
+            Assert.Equal("Tem 40 segundos.", Assert.Single(_cenario.Mensageiro.Mensagens));
+        }
+
+        [Theory]
+        [InlineData(0, AcaoParaNomeExistente.Renomear)]
+        [InlineData(1, AcaoParaNomeExistente.Substituir)]
+        [InlineData(null, null)]
+        public void NomeRepetidoPerguntaOQueFazer(int? escolha, AcaoParaNomeExistente? esperada)
+        {
+            _cenario.Seletor.Arquivo = @"E:\bip-duplo.wav";
+            _cenario.Mensageiro.Escolha = escolha;
+            ComTela(tela => tela.AdicionarSomAsync().GetAwaiter().GetResult());
+
+            Assert.Equal("Guardar como bip-duplo (2).wav", _cenario.Mensageiro.Opcoes[0]);
+            Assert.Equal(AcaoParaNomeExistente.Perguntar, _cenario.CadastroDeSons.Acoes[0]);
+            Assert.Equal(
+                esperada.HasValue ? new[] { esperada.Value } : new AcaoParaNomeExistente[0],
+                _cenario.CadastroDeSons.Acoes.Skip(1));
         }
 
         private void ComTela(System.Action<TelaDeConfiguracaoGlobal> acao)

@@ -16,5 +16,12 @@ namespace PadelAlarm.Desktop.Grade
                     return dia.ToString();
             }
         }
+
+        /// <summary>Ex.: "na terça" e "no sábado".</summary>
+        public static string ObterComPreposicao(DiaDaSemana dia)
+        {
+            bool masculino = dia == DiaDaSemana.Sabado || dia == DiaDaSemana.Domingo;
+            return (masculino ? "no " : "na ") + Obter(dia).ToLowerInvariant();
+        }
     }
 }

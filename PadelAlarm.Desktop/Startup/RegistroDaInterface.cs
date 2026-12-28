@@ -12,6 +12,7 @@ namespace PadelAlarm.Desktop.Startup
         public static void Registrar(IServiceCollection services)
         {
             services.AddSingleton<IMensageiro, Mensageiro>();
+            services.AddSingleton<ISeletorDeArquivo, SeletorDeArquivo>();
         }
     }
 }

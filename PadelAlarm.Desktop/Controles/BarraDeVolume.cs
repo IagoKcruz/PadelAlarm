@@ -1,17 +1,21 @@
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Windows.Automation;
 using System.Windows.Forms;
+using PadelAlarm.Desktop.Acessibilidade;
 using PadelAlarm.Desktop.Desenho;
 
 namespace PadelAlarm.Desktop.Controles
 {
-    internal sealed class BarraDeVolume : Control
+    internal sealed class BarraDeVolume : Control, ITravavel, IValorAjustavel
     {
         private const int PassoDoTeclado = 5;
 
         private int _valor;
         private bool _arrastando;
+        private bool _travado;
+        private ProvedorDeValor _provedor;
 
         public BarraDeVolume()
         {
@@ -26,6 +30,21 @@ namespace PadelAlarm.Desktop.Controles
 
         /// <summary>So quando o usuario mexe, e nao quando a tela muda o Valor.</summary>
         public event EventHandler Movida;
+
+        public bool Travado
+        {
+            get
+            {
+                return _travado;
+            }
+
+            set
+            {
+                _travado = value;
+                _arrastando = false;
+                Cursor = value ? Cursors.Default : Cursors.Hand;
+            }
+        }
 
         public int Maximo { get; set; } = 100;
 
@@ -43,9 +62,58 @@ namespace PadelAlarm.Desktop.Controles
             }
         }
 
+        int IValorAjustavel.MenorValor
+        {
+            get { return 0; }
+        }
+
+        int IValorAjustavel.MaiorValor
+        {
+            get { return Maximo; }
+        }
+
+        int IValorAjustavel.ValorAtual
+        {
+            get { return _valor; }
+        }
+
         private float Raio
         {
             get { return Font.Height * 0.6F; }
+        }
+
+        void IValorAjustavel.Ajustar(int valor)
+        {
+            Mover(valor);
+        }
+
+        /// <summary>Unico caminho do mouse, do teclado e do leitor de tela.</summary>
+        internal void Mover(int valor)
+        {
+            if (_travado)
+            {
+                return;
+            }
+
+            int anterior = _valor;
+            Valor = valor;
+            if (_valor != anterior)
+            {
+                Movida?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            if (!RespostaDeAutomacao.Responder(this, ref m, () => _provedor = _provedor ?? new ProvedorDeValor(this, this, ControlType.Slider)))
+            {
+                base.WndProc(ref m);
+            }
+        }
+
+        protected override AccessibleObject CreateAccessibilityInstance()
+        {
+            return new AcessoDaBarraDeVolume(this);
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -135,16 +203,6 @@ namespace PadelAlarm.Desktop.Controles
         private void MoverPara(int posicao)
         {
             Mover((int)Math.Round((posicao - Raio - 1) * Maximo / (Width - (2 * Raio) - 2)));
-        }
-
-        private void Mover(int valor)
-        {
-            int anterior = _valor;
-            Valor = valor;
-            if (_valor != anterior)
-            {
-                Movida?.Invoke(this, EventArgs.Empty);
-            }
         }
     }
 }

@@ -37,6 +37,14 @@ namespace PadelAlarm.Desktop.Desenho
         public static readonly Color Perigo = Color.FromArgb(200, 30, 30);
         public static readonly Color FundoDePerigo = Color.FromArgb(254, 238, 238);
 
+        /// <summary>Marca do horario proprio de um dia; nenhuma outra marca da grade usa violeta.</summary>
+        public static readonly Color Proprio = Color.FromArgb(109, 40, 217);
+
+        /// <summary>Exclusivo do Modo Edicao, para ele ser reconhecido de longe.</summary>
+        public static readonly Color Edicao = Color.FromArgb(250, 204, 21);
+        public static readonly Color EdicaoSobMouse = Color.FromArgb(253, 224, 71);
+        public static readonly Color TextoSobreEdicao = Color.FromArgb(66, 32, 6);
+
         public static Font CriarFonte()
         {
             return new Font("Segoe UI", 9F);
@@ -48,11 +56,17 @@ namespace PadelAlarm.Desktop.Desenho
             return new Font("Segoe UI Semibold", tamanho);
         }
 
-        public static Botao CriarBotao(string texto, EstiloDeBotao estilo = EstiloDeBotao.Secundario)
+        /// <param name="nome">Nome para UI Automation; sem ele vale o texto do botao.</param>
+        public static Botao CriarBotao(
+            string texto,
+            EstiloDeBotao estilo = EstiloDeBotao.Secundario,
+            string nome = null)
         {
             return new Botao
             {
                 Text = texto,
+                Name = Identificador.Criar(nome ?? texto),
+                AccessibleName = nome ?? texto,
                 Estilo = estilo,
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,

@@ -18,20 +18,30 @@ namespace PadelAlarm.Desktop.Telas
     {
         private const int EsperaParaGravarMinutos = 1500;
         private const int EsperaParaGravarVolume = 600;
+        private const string TextoDeAdicionar = "Adicionar som";
 
         private readonly IConfiguracaoService _configuracaoService;
         private readonly IAudioService _audioService;
+        private readonly ICadastroDeSons _cadastroDeSons;
+        private readonly ISeletorDeArquivo _seletor;
         private readonly CaminhosDoApp _caminhos;
 
-        private readonly CheckBox _preFinalLigado = new Chave { Text = "Tocar este bip" };
-        private readonly CheckBox _finalLigado = new Chave { Text = "Tocar este bip" };
-        private readonly NumericUpDown _minutos = CampoDeMinutos.Criar(ConfiguracaoBip.MinutosPreFinalPadrao);
-        private readonly ComboBox _somPreFinal = CriarLista();
-        private readonly ComboBox _somFinal = CriarLista();
-        private readonly Button _testarPreFinal = Aparencia.CriarBotao("Testar som");
-        private readonly Button _testarFinal = Aparencia.CriarBotao("Testar som");
+        private readonly CheckBox _preFinalLigado =
+            new Chave { Text = "Tocar este bip", AccessibleName = "Tocar o bip pré-final" };
+        private readonly CheckBox _finalLigado =
+            new Chave { Text = "Tocar este bip", AccessibleName = "Tocar o bip final" };
+        private readonly CampoNumerico _minutos = CampoDeMinutos.Criar(ConfiguracaoBip.MinutosPreFinalPadrao);
+        private readonly ComboBox _somPreFinal = CriarLista("Som do pré-final");
+        private readonly ComboBox _somFinal = CriarLista("Som do final");
+        private readonly Button _testarPreFinal =
+            Aparencia.CriarBotao("Testar som", EstiloDeBotao.Secundario, "Testar som do pré-final");
+        private readonly Button _testarFinal =
+            Aparencia.CriarBotao("Testar som", EstiloDeBotao.Secundario, "Testar som do final");
+        private readonly Button _adicionarSom = Aparencia.CriarBotao(TextoDeAdicionar, EstiloDeBotao.Primario);
+        private readonly Label _situacaoDoSom = CriarExplicacao(string.Empty);
         private readonly BarraDeVolume _volume = new BarraDeVolume
         {
+            AccessibleName = "Volume da música",
             Maximo = ConfiguracaoDeAudio.VolumeMaximo,
             Size = new Size(350, 32),
             Margin = new Padding(0, 6, 10, 3)
@@ -45,8 +55,8 @@ namespace PadelAlarm.Desktop.Telas
         };
 
         private readonly Label _situacaoDoVolume = CriarExplicacao(string.Empty);
-        private readonly ComboBox _saidaDaMusica = CriarLista();
-        private readonly ComboBox _saidaDoBip = CriarLista();
+        private readonly ComboBox _saidaDaMusica = CriarLista("Saída da música");
+        private readonly ComboBox _saidaDoBip = CriarLista("Saída dos bips");
         private readonly Label _efeitoDasSaidas = CriarExplicacao(string.Empty);
         private readonly GravacaoAdiada _gravacaoDosMinutos;
         private readonly GravacaoAdiada _gravacaoDoVolume;
@@ -58,12 +68,17 @@ namespace PadelAlarm.Desktop.Telas
         public TelaDeConfiguracaoGlobal(
             IConfiguracaoService configuracaoService,
             IAudioService audioService,
+            ICadastroDeSons cadastroDeSons,
+            ISeletorDeArquivo seletor,
             CaminhosDoApp caminhos,
-            IMensageiro mensageiro)
-            : base(mensageiro)
+            IMensageiro mensageiro,
+            ModoEdicao modoEdicao)
+            : base(mensageiro, modoEdicao)
         {
             _configuracaoService = configuracaoService;
             _audioService = audioService;
+            _cadastroDeSons = cadastroDeSons;
+            _seletor = seletor;
             _caminhos = caminhos;
             _gravacaoDosMinutos = new GravacaoAdiada(EsperaParaGravarMinutos, GravarMinutos, TentarGravarPendencias);
             _gravacaoDoVolume = new GravacaoAdiada(EsperaParaGravarVolume, GravarVolume, TentarGravarPendencias);
@@ -71,6 +86,10 @@ namespace PadelAlarm.Desktop.Telas
             AutoScroll = true;
             MontarTela();
             LigarEventos();
+
+            modoEdicao.Desligando += (remetente, argumentos) => TentarGravarPendencias();
+            modoEdicao.Alterado += (remetente, argumentos) => AplicarTrava();
+            AplicarTrava();
         }
 
         /// <summary>Dispositivos e sons mudam com o app aberto: adaptador USB plugado, arquivo novo na pasta.</summary>
@@ -121,8 +140,15 @@ namespace PadelAlarm.Desktop.Telas
         /// <summary>Lanca excecao se nao conseguir gravar.</summary>
         public void GravarPendencias()
         {
-            _gravacaoDosMinutos.GravarAgora();
-            _gravacaoDoVolume.GravarAgora();
+            try
+            {
+                _gravacaoDosMinutos.GravarAgora();
+            }
+            finally
+            {
+                // Uma falha nos minutos nao pode levar junto o volume.
+                _gravacaoDoVolume.GravarAgora();
+            }
         }
 
         public void TentarGravarPendencias()
@@ -136,8 +162,62 @@ namespace PadelAlarm.Desktop.Telas
             AplicarVolumeAoVivo();
         }
 
+        internal string SituacaoDoSom
+        {
+            get { return _situacaoDoSom.Text; }
+        }
+
+        internal async Task AdicionarSomAsync()
+        {
+            string origem = ModoEdicao.Ligado ? _seletor.EscolherSom() : null;
+
+            // De novo: a janela pode ter ido para a bandeja com o seletor aberto.
+            if (origem == null || !ModoEdicao.Ligado)
+            {
+                return;
+            }
+
+            _situacaoDoSom.Text = string.Empty;
+            _adicionarSom.Enabled = false;
+            _adicionarSom.Text = "Conferindo o arquivo...";
+            try
+            {
+                ResultadoDoCadastroDeSom resultado =
+                    await _cadastroDeSons.AdicionarAsync(origem, AcaoParaNomeExistente.Perguntar);
+                if (!IsDisposed && resultado.Situacao == SituacaoDoCadastroDeSom.NomeJaExiste)
+                {
+                    resultado = await ResolverNomeExistenteAsync(origem, resultado);
+                }
+
+                if (!IsDisposed && resultado != null)
+                {
+                    MostrarCadastroDeSom(resultado);
+                }
+            }
+            catch (Exception falha)
+            {
+                if (!IsDisposed)
+                {
+                    Mensageiro.Informar("O som não foi adicionado. " + DescricaoDeErro.Descrever(falha));
+                }
+            }
+            finally
+            {
+                if (!IsDisposed)
+                {
+                    _adicionarSom.Text = TextoDeAdicionar;
+                    _adicionarSom.Enabled = true;
+                }
+            }
+        }
+
         internal async Task TestarSomAsync(TipoBip tipo)
         {
+            if (!ModoEdicao.Ligado)
+            {
+                return;
+            }
+
             TentarGravarPendencias();
             ConfiguracaoDoApp configuracao = _configuracaoService.Atual;
             string som = tipo == TipoBip.PreFinal
@@ -180,9 +260,9 @@ namespace PadelAlarm.Desktop.Telas
             base.Dispose(disposing);
         }
 
-        private static ComboBox CriarLista()
+        private static ComboBox CriarLista(string nome)
         {
-            return new ListaSuspensa { Width = 310, Anchor = AnchorStyles.Left };
+            return new ListaSuspensa { Width = 310, Anchor = AnchorStyles.Left, AccessibleName = nome };
         }
 
         private static Label CriarExplicacao(string texto)
@@ -279,7 +359,12 @@ namespace PadelAlarm.Desktop.Telas
         private void MontarTela()
         {
             Button atualizarListas = Aparencia.CriarBotao("Procurar sons e saídas de novo");
-            atualizarListas.Click += (remetente, argumentos) => RecarregarListas();
+            atualizarListas.Click += (remetente, argumentos) => SeEditando(RecarregarListas);
+            _valorDoVolume.Name = "ValorDoVolume";
+            _situacaoDoVolume.Name = "SituacaoDoVolume";
+            _situacaoDoSom.Name = "SituacaoDoSom";
+            _situacaoDoSom.ForeColor = Aparencia.LigadoSobMouse;
+            _efeitoDasSaidas.Name = "EfeitoDasSaidas";
 
             FlowLayoutPanel colunas = new FlowLayoutPanel
             {
@@ -299,11 +384,12 @@ namespace PadelAlarm.Desktop.Telas
                     "Toca na hora exata em que o horário acaba.",
                     _finalLigado,
                     CriarLinha(_somFinal, _testarFinal)),
-                CriarExplicacao(
-                    "Os sons são os arquivos da pasta " + _caminhos.PastaSons + ". O teste abaixa a música e toca "
-                    + "de verdade, igual ao bip."),
-                atualizarListas,
-                CriarExplicacao("As alterações desta tela são salvas sozinhas.")));
+                CriarSecao(
+                    "Seus sons",
+                    "Escolha um arquivo WAV ou MP3 de até 30 segundos e 10 MB. Ele é copiado para "
+                        + _caminhos.PastaSons + ", então o pendrive pode sair depois.",
+                    CriarLinha(_adicionarSom, atualizarListas),
+                    _situacaoDoSom)));
             colunas.Controls.Add(CriarColuna(
                 CriarSecao(
                     "Volume da música",
@@ -320,7 +406,10 @@ namespace PadelAlarm.Desktop.Telas
                         + "O Chrome toca na saída padrão do Windows."),
                     new Label { Text = "Saída dos bips:", AutoSize = true, Margin = new Padding(3, 8, 3, 0) },
                     _saidaDoBip,
-                    _efeitoDasSaidas)));
+                    _efeitoDasSaidas),
+                CriarExplicacao(
+                    "O teste de som abaixa a música e toca de verdade, igual ao bip. As alterações desta tela são "
+                    + "salvas sozinhas.")));
             Controls.Add(colunas);
         }
 
@@ -346,9 +435,18 @@ namespace PadelAlarm.Desktop.Telas
             // TextChanged, e nao ValueChanged: o numero digitado so vira Value quando o campo perde o foco.
             _minutos.TextChanged += (remetente, argumentos) =>
             {
-                if (!_atualizando)
+                if (_atualizando)
+                {
+                    return;
+                }
+
+                if (ModoEdicao.Ligado)
                 {
                     _gravacaoDosMinutos.Agendar();
+                }
+                else
+                {
+                    Atualizar();
                 }
             };
             _minutos.Leave += (remetente, argumentos) => TentarGravarPendencias();
@@ -361,6 +459,7 @@ namespace PadelAlarm.Desktop.Telas
 
             _testarPreFinal.Click += async (remetente, argumentos) => await TestarSomAsync(TipoBip.PreFinal);
             _testarFinal.Click += async (remetente, argumentos) => await TestarSomAsync(TipoBip.Final);
+            _adicionarSom.Click += async (remetente, argumentos) => await AdicionarSomAsync();
         }
 
         private static string ObterSelecionado(ComboBox lista)
@@ -370,14 +469,54 @@ namespace PadelAlarm.Desktop.Telas
 
         private bool AlterarPadrao(Func<ConfiguracaoBip, ConfiguracaoBip> alteracao)
         {
-            return Tentar(() => _configuracaoService.Alterar(
-                configuracao => configuracao.ComPadraoGlobal(alteracao(configuracao.PadraoGlobal))));
+            return AlterarSeEditando(
+                configuracao => configuracao.ComPadraoGlobal(alteracao(configuracao.PadraoGlobal)));
         }
 
         private bool AlterarAudio(Func<ConfiguracaoDeAudio, ConfiguracaoDeAudio> alteracao)
         {
-            return Tentar(() => _configuracaoService.Alterar(
-                configuracao => configuracao.ComAudio(alteracao(configuracao.Audio))));
+            return AlterarSeEditando(configuracao => configuracao.ComAudio(alteracao(configuracao.Audio)));
+        }
+
+        private bool AlterarSeEditando(Func<ConfiguracaoDoApp, ConfiguracaoDoApp> alteracao)
+        {
+            if (ModoEdicao.Ligado)
+            {
+                return Tentar(() => _configuracaoService.Alterar(alteracao));
+            }
+
+            // O controle ja mostra a escolha nova; volta para o que esta valendo.
+            Atualizar();
+            return false;
+        }
+
+        /// <summary>Devolve null se o usuario desistir.</summary>
+        private async Task<ResultadoDoCadastroDeSom> ResolverNomeExistenteAsync(
+            string origem,
+            ResultadoDoCadastroDeSom existente)
+        {
+            int? escolha = Mensageiro.Escolher(
+                existente.Mensagem, "Guardar como " + existente.NomeSugerido, "Substituir");
+            if (!escolha.HasValue || !ModoEdicao.Ligado)
+            {
+                return null;
+            }
+
+            return await _cadastroDeSons.AdicionarAsync(
+                origem, escolha == 0 ? AcaoParaNomeExistente.Renomear : AcaoParaNomeExistente.Substituir);
+        }
+
+        private void MostrarCadastroDeSom(ResultadoDoCadastroDeSom resultado)
+        {
+            if (resultado.Situacao != SituacaoDoCadastroDeSom.Adicionado)
+            {
+                Mensageiro.Informar(resultado.Mensagem);
+                return;
+            }
+
+            RecarregarListas();
+            _situacaoDoSom.Text = "Som " + resultado.Nome
+                + " adicionado. Ele já está nas listas: escolha e clique em \"Testar som\".";
         }
 
         private void MudarSaidaDaMusica()
@@ -392,6 +531,12 @@ namespace PadelAlarm.Desktop.Telas
 
         private void AplicarVolumeAoVivo()
         {
+            if (!ModoEdicao.Ligado)
+            {
+                Atualizar();
+                return;
+            }
+
             _valorDoVolume.Text = _volume.Valor + "%";
             _gravacaoDoVolume.Agendar();
             AplicarNoChrome(_volume.Valor);
@@ -408,7 +553,7 @@ namespace PadelAlarm.Desktop.Telas
 
         private void GravarMinutos()
         {
-            int minutos = (int)_minutos.Value;
+            int minutos = _minutos.ValorDigitado;
             _configuracaoService.Alterar(configuracao =>
             {
                 ConfiguracaoBip padrao = configuracao.PadraoGlobal;

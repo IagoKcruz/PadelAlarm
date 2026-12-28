@@ -37,7 +37,7 @@ namespace PadelAlarm.Desktop.Grade
             if (quantidade > 0)
             {
                 avisos.Add((quantidade == 1 ? "1 horário ainda não toca" : quantidade + " horários ainda não tocam")
-                    + ": clique em \"Configurar para os dias da semana\", na aba Grade.");
+                    + ": clique em \"Configurar para os dias da semana\", na aba Cadastro de horários.");
             }
         }
 
@@ -63,10 +63,10 @@ namespace PadelAlarm.Desktop.Grade
             ConfiguracaoDoApp configuracao,
             DateTime agora)
         {
-            List<Horario> afetados = configuracao.Grade.Horarios
-                .Where(horario => PreFinalNaoCabe(
-                    horario,
-                    CascataDeConfiguracao.Resolver(configuracao.PadraoGlobal, horario, null, agora)))
+            List<string> afetados = configuracao.Grade.Celulas
+                .Where(celula => PreFinalNaoCabeNoDia(configuracao, celula, agora))
+                .Select(celula => DescreverNoDia(configuracao.Grade, celula))
+                .Distinct()
                 .ToList();
             if (afetados.Count > 0)
             {
@@ -76,6 +76,22 @@ namespace PadelAlarm.Desktop.Grade
                         : string.Join(", ", afetados))
                     + ": os minutos de antecedência são iguais ou maiores que a duração do horário.");
             }
+        }
+
+        private static bool PreFinalNaoCabeNoDia(ConfiguracaoDoApp configuracao, CelulaGrade celula, DateTime agora)
+        {
+            Horario horario = configuracao.Grade.ObterHorarioDoDia(celula.HorarioId, celula.Dia);
+            return PreFinalNaoCabe(
+                horario, CascataDeConfiguracao.Resolver(configuracao.PadraoGlobal, horario, celula, agora));
+        }
+
+        /// <summary>So cita o dia quando ele tem horario proprio; o resto da linha aparece uma vez so.</summary>
+        private static string DescreverNoDia(GradeSemanal grade, CelulaGrade celula)
+        {
+            string periodo = grade.ObterHorarioDoDia(celula.HorarioId, celula.Dia).ToString();
+            return grade.ObterExcecao(celula.HorarioId, celula.Dia) == null
+                ? periodo
+                : periodo + " " + NomesDeDias.ObterComPreposicao(celula.Dia);
         }
     }
 }

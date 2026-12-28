@@ -3,6 +3,7 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
+using PadelAlarm.Core.Application;
 using PadelAlarm.Core.Domain;
 using PadelAlarm.Desktop.Grade;
 using PadelAlarm.Desktop.Telas;
@@ -78,14 +79,14 @@ namespace PadelAlarm.Tests.Interface
             {
                 using (TelaDeGrade tela = _cenario.CriarTelaDeGrade())
                 {
-                    Clicar(tela, ElementoDaMatriz.CabecalhoDoDia, DiaDaSemana.Terca);
+                    Clicar(tela, ElementoDaMatriz.Dia, DiaDaSemana.Terca);
                     Assert.Contains("1 horário com cadeado", tela.Resultado);
                     Assert.False(_cenario.Base.Efetiva(_cenario.Base.Segundo, DiaDaSemana.Terca).FinalLigado);
 
-                    Clicar(tela, ElementoDaMatriz.CabecalhoDoDia, DiaDaSemana.Terca);
+                    Clicar(tela, ElementoDaMatriz.Dia, DiaDaSemana.Terca);
                     Assert.True(_cenario.Base.Efetiva(_cenario.Base.Segundo, DiaDaSemana.Terca).FinalLigado);
 
-                    Clicar(tela, ElementoDaMatriz.CabecalhoDoDia, DiaDaSemana.Quarta);
+                    Clicar(tela, ElementoDaMatriz.Dia, DiaDaSemana.Quarta);
                     Assert.DoesNotContain("cadeado", tela.Resultado);
                 }
             });
@@ -107,25 +108,102 @@ namespace PadelAlarm.Tests.Interface
             Assert.True(_cenario.Estado(DiaDaSemana.Terca).Configuracao.FinalLigado);
         }
 
+        [Fact]
+        public void ManhaETardeMexemSoNasFaixasDelas()
+        {
+            int meioDia = Cadastrar("12:00", "13:15");
+            int noite = Cadastrar("18:00", "19:15");
+            ThreadDeTela.Executar(() =>
+            {
+                using (TelaDeGrade tela = _cenario.CriarTelaDeGrade())
+                {
+                    Clicar(tela, ElementoDaMatriz.Manha, DiaDaSemana.Terca);
+                    Assert.Equal(new[] { false, true, true }, FinaisDaTerca(_cenario.Base.Primeiro, meioDia, noite));
+
+                    Clicar(tela, ElementoDaMatriz.Tarde, DiaDaSemana.Terca);
+                    Assert.Equal(new[] { false, false, true }, FinaisDaTerca(_cenario.Base.Primeiro, meioDia, noite));
+
+                    Clicar(tela, ElementoDaMatriz.Manha, DiaDaSemana.Terca);
+                    Assert.Contains("reativado", tela.Resultado);
+                    Assert.Equal(new[] { true, false, true }, FinaisDaTerca(_cenario.Base.Primeiro, meioDia, noite));
+                }
+            });
+        }
+
+        [Fact]
+        public void ManhaAvisaDosCadeadosETardeSemHorarioExplica()
+        {
+            _cenario.Base.Grade.DefinirCadeado(_cenario.Base.Primeiro, DiaDaSemana.Terca, true);
+            ThreadDeTela.Executar(() =>
+            {
+                using (TelaDeGrade tela = _cenario.CriarTelaDeGrade())
+                {
+                    Clicar(tela, ElementoDaMatriz.Manha, DiaDaSemana.Terca);
+                    Assert.Contains("1 horário com cadeado", tela.Resultado);
+
+                    Clicar(tela, ElementoDaMatriz.Tarde, DiaDaSemana.Terca);
+                    Assert.Contains("não há horário", tela.Resultado);
+                }
+            });
+        }
+
+        [Fact]
+        public void MenuDaCelulaVoltaAoMoldeSoNaqueleDia()
+        {
+            Mudar(DiaDaSemana.Terca, "06:00", "07:00");
+            Mudar(DiaDaSemana.Quarta, "06:00", "07:00");
+            ThreadDeTela.Executar(() =>
+            {
+                using (TelaDeGrade tela = _cenario.CriarTelaDeGrade())
+                {
+                    Clicar(tela, ElementoDaMatriz.Menu, DiaDaSemana.Segunda);
+                    Assert.False(ItemVoltar(tela).Enabled);
+
+                    Clicar(tela, ElementoDaMatriz.Menu, DiaDaSemana.Terca);
+                    Assert.Equal("Terça, 06:00-07:00", tela.ItensDoMenu[0].Text);
+                    ItemVoltar(tela).PerformClick();
+                }
+            });
+
+            Assert.False(_cenario.Estado(DiaDaSemana.Terca).DifereDoMolde);
+            Assert.True(_cenario.Estado(DiaDaSemana.Quarta).DifereDoMolde);
+        }
+
+        [Fact]
+        public void FaixaDaCelulaMostraOHorarioDoDia()
+        {
+            Mudar(DiaDaSemana.Terca, "06:00", "07:00");
+            _cenario.Base.Grade.AplicarBip(
+                _cenario.Base.Primeiro, DiaDaSemana.Quarta, new AlteracaoDeBip(minutosPreFinal: 15));
+
+            Assert.Equal("06:00-07:00", TextoDaCelula.ObterFaixa(_cenario.Estado(DiaDaSemana.Terca))[0]);
+            Assert.Equal("pré-final 15 min", TextoDaCelula.ObterFaixa(_cenario.Estado(DiaDaSemana.Quarta))[0]);
+            Assert.Empty(TextoDaCelula.ObterFaixa(_cenario.Estado(DiaDaSemana.Quinta)));
+        }
+
         [Theory]
         [InlineData(1366, 15)]
         [InlineData(1100, 15)]
+        [InlineData(815, 15)]
         [InlineData(1366, 20)]
         public void CliqueNoCentroDeCadaAreaEncontraOAlvo(int largura, int alturaDaFonte)
         {
-            GeometriaDaMatriz geometria = new GeometriaDaMatriz(alturaDaFonte, largura, 0);
+            GeometriaDaMatriz geometria = new GeometriaDaMatriz(alturaDaFonte, largura, 0, new[] { false, true });
             foreach (DiaDaSemana dia in Calendario.DiasDaSemana)
             {
                 Rectangle celula = geometria.ObterCelula(1, dia);
                 Rectangle cadeado = geometria.ObterCadeado(1, dia);
-                Assert.True(celula.Contains(cadeado));
+                Rectangle menu = geometria.ObterMenu(1, dia);
+                Assert.True(celula.Contains(cadeado) && celula.Contains(menu) && !cadeado.IntersectsWith(menu));
+                Assert.True(cadeado.Y >= geometria.ObterFaixa(1, dia).Bottom && menu.Y >= geometria.ObterFaixa(1, dia).Bottom);
                 Rectangle[] caixas = new[]
                     {
                         ElementoDaMatriz.TodosOsBips, ElementoDaMatriz.BipFinal, ElementoDaMatriz.BipPreFinal
                     }
                     .Select(elemento => geometria.ObterCheckBox(1, dia, elemento))
                     .ToArray();
-                Assert.All(caixas, caixa => Assert.True(celula.Contains(caixa) && !caixa.IntersectsWith(cadeado)));
+                Assert.All(caixas, caixa => Assert.True(celula.Contains(caixa)
+                    && !caixa.IntersectsWith(cadeado) && !caixa.IntersectsWith(menu)));
                 Assert.False(caixas[0].IntersectsWith(caixas[1]) || caixas[1].IntersectsWith(caixas[2]));
             }
         }
@@ -138,19 +216,19 @@ namespace PadelAlarm.Tests.Interface
                 using (MatrizDaGrade matriz = new MatrizDaGrade())
                 {
                     matriz.Size = new Size(1300, 600);
-                    MontadorDaMatriz montador = new MontadorDaMatriz(
-                        _cenario.Base.Configuracao, _cenario.Base.Grade, _cenario.Base.Relogio);
-                    matriz.Mostrar(montador.Montar(), new System.Collections.Generic.HashSet<DiaDaSemana>(), DiaDaSemana.Segunda);
+                    MontadorDaMatriz montador =
+                        new MontadorDaMatriz(_cenario.Base.Configuracao, _cenario.Base.Grade);
+                    matriz.Mostrar(montador.Montar(), DiaDaSemana.Segunda);
                     GeometriaDaMatriz geometria = new GeometriaDaMatriz(
                         matriz.Font.Height, 1300 - SystemInformation.VerticalScrollBarWidth, 0);
 
                     AlvoDaMatriz cadeado = matriz.LocalizarAlvo(Centro(geometria.ObterCadeado(1, DiaDaSemana.Domingo)));
-                    AlvoDaMatriz dia = matriz.LocalizarAlvo(Centro(geometria.ObterCabecalho(DiaDaSemana.Sexta)));
-                    AlvoDaMatriz menu = matriz.LocalizarAlvo(Centro(geometria.ObterMenu(0)));
+                    AlvoDaMatriz dia = matriz.LocalizarAlvo(Centro(geometria.ObterBotaoDoCabecalho(DiaDaSemana.Sexta, ElementoDaMatriz.Tarde)));
+                    AlvoDaMatriz menu = matriz.LocalizarAlvo(Centro(geometria.ObterMenu(0, DiaDaSemana.Quarta)));
 
                     Assert.True(cadeado.EhIgual(new AlvoDaMatriz(ElementoDaMatriz.Cadeado, 1, DiaDaSemana.Domingo)));
-                    Assert.True(dia.EhIgual(new AlvoDaMatriz(ElementoDaMatriz.CabecalhoDoDia, -1, DiaDaSemana.Sexta)));
-                    Assert.True(menu.EhIgual(new AlvoDaMatriz(ElementoDaMatriz.MenuDoHorario, 0, null)));
+                    Assert.True(dia.EhIgual(new AlvoDaMatriz(ElementoDaMatriz.Tarde, -1, DiaDaSemana.Sexta)));
+                    Assert.True(menu.EhIgual(new AlvoDaMatriz(ElementoDaMatriz.Menu, 0, DiaDaSemana.Quarta)));
                 }
             });
         }
@@ -163,6 +241,29 @@ namespace PadelAlarm.Tests.Interface
         private static void Clicar(TelaDeGrade tela, ElementoDaMatriz elemento, DiaDaSemana dia)
         {
             tela.Acionar(new AlvoDaMatriz(elemento, 0, dia), Point.Empty);
+        }
+
+        private static ToolStripItem ItemVoltar(TelaDeGrade tela)
+        {
+            return tela.ItensDoMenu.Cast<ToolStripItem>().Single(item => item.AccessibleName == "Voltar ao molde");
+        }
+
+        private int Cadastrar(string inicio, string fim)
+        {
+            int id = _cenario.Base.Grade.AdicionarHorario(CenarioDeGrade.Hora(inicio), CenarioDeGrade.Hora(fim)).Id;
+            _cenario.Base.Grade.ReplicarParaSemana();
+            return id;
+        }
+
+        private void Mudar(DiaDaSemana dia, string inicio, string fim)
+        {
+            _cenario.Base.Grade.AlterarHorarioNoDia(
+                _cenario.Base.Primeiro, dia, CenarioDeGrade.Hora(inicio), CenarioDeGrade.Hora(fim));
+        }
+
+        private bool[] FinaisDaTerca(params int[] horarios)
+        {
+            return horarios.Select(id => _cenario.Base.Efetiva(id, DiaDaSemana.Terca).FinalLigado).ToArray();
         }
 
         private CheckState Marcacao(ElementoDaMatriz elemento, DiaDaSemana dia)

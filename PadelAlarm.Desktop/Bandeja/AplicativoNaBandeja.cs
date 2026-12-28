@@ -32,10 +32,12 @@ namespace PadelAlarm.Desktop.Bandeja
             IGradeService gradeService,
             IAgendador agendador,
             IAudioService audioService,
+            ICadastroDeSons cadastroDeSons,
             IRegistroDeBips registro,
             IRelogio relogio,
             CaminhosDoApp caminhos,
             IMensageiro mensageiro,
+            ISeletorDeArquivo seletor,
             Action descartarServicos)
         {
             _configuracaoService = configuracaoService;
@@ -46,7 +48,16 @@ namespace PadelAlarm.Desktop.Bandeja
             _descartarServicos = descartarServicos;
 
             _janela = new JanelaPrincipal(
-                configuracaoService, gradeService, agendador, audioService, registro, relogio, caminhos, mensageiro);
+                configuracaoService,
+                gradeService,
+                agendador,
+                audioService,
+                cadastroDeSons,
+                registro,
+                relogio,
+                caminhos,
+                mensageiro,
+                seletor);
             _janela.PausaSolicitada += (remetente, argumentos) => AlternarPausa();
             _janela.SessaoEncerrada += (remetente, argumentos) => Encerrar();
 

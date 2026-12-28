@@ -7,7 +7,11 @@ namespace PadelAlarm.Tests.Interface
     {
         public List<string> Mensagens { get; } = new List<string>();
 
+        public List<string> Opcoes { get; } = new List<string>();
+
         public bool Resposta { get; set; } = true;
+
+        public int? Escolha { get; set; }
 
         public void Informar(string texto)
         {
@@ -17,6 +21,13 @@ namespace PadelAlarm.Tests.Interface
         public bool Confirmar(string pergunta, string textoDoBotao)
         {
             return Resposta;
+        }
+
+        public int? Escolher(string pergunta, params string[] opcoes)
+        {
+            Mensagens.Add(pergunta);
+            Opcoes.AddRange(opcoes);
+            return Escolha;
         }
     }
 }

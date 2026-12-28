@@ -17,6 +17,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Do proprio .NET Framework: expoem a grade desenhada a mao para o UI Automation -->
+    <Reference Include="UIAutomationProvider" />
+    <Reference Include="UIAutomationTypes" />
+    <Reference Include="WindowsBase" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\PadelAlarm.Core\PadelAlarm.Core.csproj" />
     <ProjectReference Include="..\PadelAlarm.Infrastructure\PadelAlarm.Infrastructure.csproj" />
   </ItemGroup>

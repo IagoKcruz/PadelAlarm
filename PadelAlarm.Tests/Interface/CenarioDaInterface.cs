@@ -17,6 +17,7 @@ namespace PadelAlarm.Tests.Interface
         {
             Audio = new AudioDaTelaFalso(Chamadas);
             Agendador = new AgendadorFalso(Chamadas);
+            CadastroDeSons = new CadastroDeSonsFalso(Audio);
         }
 
         /// <summary>Ordem das chamadas ao audio, ao agendador e ao descarte dos services.</summary>
@@ -27,6 +28,13 @@ namespace PadelAlarm.Tests.Interface
         public AudioDaTelaFalso Audio { get; }
 
         public AgendadorFalso Agendador { get; }
+
+        public CadastroDeSonsFalso CadastroDeSons { get; }
+
+        public SeletorDeArquivoFalso Seletor { get; } = new SeletorDeArquivoFalso();
+
+        /// <summary>Das telas criadas soltas. No aplicativo inteiro, use Janela.ModoEdicao.</summary>
+        public ModoEdicao ModoEdicao { get; } = new ModoEdicao();
 
         public MensageiroFalso Mensageiro { get; } = new MensageiroFalso();
 
@@ -41,10 +49,12 @@ namespace PadelAlarm.Tests.Interface
                 Base.Grade,
                 Agendador,
                 Audio,
+                CadastroDeSons,
                 Registro,
                 Base.Relogio,
                 Caminhos,
                 Mensageiro,
+                Seletor,
                 () => Chamadas.Add("descartar"));
 
             EsconderDaTela(aplicativo);
@@ -59,18 +69,32 @@ namespace PadelAlarm.Tests.Interface
             aplicativo.Janela.ShowInTaskbar = false;
         }
 
-        public TelaDeGrade CriarTelaDeGrade()
+        /// <param name="editando">Como o app abre, o modo estaria desligado; quase todo teste quer agir na tela.</param>
+        public TelaDeGrade CriarTelaDeGrade(bool editando = true)
         {
-            TelaDeGrade tela = new TelaDeGrade(Base.Grade, Base.Configuracao, Base.Relogio, Mensageiro);
+            TelaDeGrade tela =
+                new TelaDeGrade(Base.Grade, Base.Configuracao, Base.Relogio, Mensageiro, ModoEdicao);
+            DefinirModo(editando);
             Base.Configuracao.ConfiguracaoAlterada += (remetente, argumentos) => tela.Atualizar();
             tela.Atualizar();
             return tela;
         }
 
-        public TelaDeConfiguracaoGlobal CriarTelaDeConfiguracao()
+        public TelaDeCadastro CriarTelaDeCadastro(bool editando = true)
         {
-            TelaDeConfiguracaoGlobal tela =
-                new TelaDeConfiguracaoGlobal(Base.Configuracao, Audio, Caminhos, Mensageiro);
+            TelaDeCadastro tela =
+                new TelaDeCadastro(Base.Grade, Base.Configuracao, Base.Relogio, Mensageiro, ModoEdicao);
+            DefinirModo(editando);
+            Base.Configuracao.ConfiguracaoAlterada += (remetente, argumentos) => tela.Atualizar();
+            tela.Atualizar();
+            return tela;
+        }
+
+        public TelaDeConfiguracaoGlobal CriarTelaDeConfiguracao(bool editando = true)
+        {
+            TelaDeConfiguracaoGlobal tela = new TelaDeConfiguracaoGlobal(
+                Base.Configuracao, Audio, CadastroDeSons, Seletor, Caminhos, Mensageiro, ModoEdicao);
+            DefinirModo(editando);
             tela.RecarregarListas();
             return tela;
         }
@@ -78,6 +102,18 @@ namespace PadelAlarm.Tests.Interface
         public EstadoDaCelula Estado(DiaDaSemana dia)
         {
             return Base.Grade.ObterEstadoDaCelula(Base.Primeiro, dia);
+        }
+
+        private void DefinirModo(bool editando)
+        {
+            if (editando)
+            {
+                ModoEdicao.Ligar();
+            }
+            else
+            {
+                ModoEdicao.Desligar();
+            }
         }
     }
 }

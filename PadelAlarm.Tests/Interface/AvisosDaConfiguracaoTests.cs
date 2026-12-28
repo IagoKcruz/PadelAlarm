@@ -39,6 +39,19 @@ namespace PadelAlarm.Tests.Interface
             Assert.Contains("06:00-07:15, 07:15-08:30", Assert.Single(Obter("bip-simples.wav", "bip-duplo.wav")));
         }
 
+        [Fact]
+        public void AvisaPeloHorarioProprioDoDia()
+        {
+            _cenario.Grade.AlterarHorarioNoDia(
+                _cenario.Primeiro, DiaDaSemana.Terca, CenarioDeGrade.Hora("06:00"), CenarioDeGrade.Hora("06:30"));
+            _cenario.Configuracao.Alterar(configuracao =>
+                configuracao.ComPadraoGlobal(new ConfiguracaoBip(minutosPreFinal: 40)));
+
+            string aviso = Assert.Single(Obter("bip-simples.wav", "bip-duplo.wav"));
+            Assert.Contains("06:00-06:30 na terça", aviso);
+            Assert.DoesNotContain("07:15", aviso);
+        }
+
         private IReadOnlyList<string> Obter(params string[] sons)
         {
             return AvisosDaConfiguracao.Obter(

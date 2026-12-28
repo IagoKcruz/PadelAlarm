@@ -10,37 +10,30 @@ namespace PadelAlarm.Desktop.Grade
     {
         private readonly IConfiguracaoService _configuracaoService;
         private readonly IGradeService _gradeService;
-        private readonly IRelogio _relogio;
 
-        public MontadorDaMatriz(
-            IConfiguracaoService configuracaoService,
-            IGradeService gradeService,
-            IRelogio relogio)
+        public MontadorDaMatriz(IConfiguracaoService configuracaoService, IGradeService gradeService)
         {
             _configuracaoService = configuracaoService;
             _gradeService = gradeService;
-            _relogio = relogio;
         }
 
         public IReadOnlyList<LinhaDaMatriz> Montar()
         {
-            ConfiguracaoDoApp configuracao = _configuracaoService.Atual;
-            return configuracao.Grade.Horarios
-                .Select(horario => MontarLinha(configuracao.PadraoGlobal, horario))
+            return _configuracaoService.Atual.Grade.Horarios
+                .Select(horario => new LinhaDaMatriz(
+                    horario,
+                    Calendario.DiasDaSemana.ToDictionary(
+                        dia => dia,
+                        dia => _gradeService.ObterEstadoDaCelula(horario.Id, dia))))
                 .ToList();
         }
 
-        /// <summary>Dias em que o proximo clique no cabecalho reativa, em vez de desativar.</summary>
-        public static ISet<DiaDaSemana> ObterDiasDesativados(IReadOnlyList<LinhaDaMatriz> linhas)
+        /// <summary>Se o proximo clique no botao do cabecalho reativa, em vez de desativar.</summary>
+        /// <param name="periodo">Null para o dia inteiro.</param>
+        public static bool EstaDesativado(IReadOnlyList<LinhaDaMatriz> linhas, DiaDaSemana dia, PeriodoDoDia? periodo)
         {
-            return new HashSet<DiaDaSemana>(Calendario.DiasDaSemana.Where(dia => EstaDesativado(linhas, dia)));
-        }
-
-        private static bool EstaDesativado(IReadOnlyList<LinhaDaMatriz> linhas, DiaDaSemana dia)
-        {
-            List<EstadoDaCelula> livres = linhas
-                .Select(linha => linha.Estados[dia])
-                .Where(estado => estado != null && !estado.CadeadoFechado)
+            List<EstadoDaCelula> livres = ObterEstados(linhas, dia, periodo)
+                .Where(estado => !estado.CadeadoFechado)
                 .ToList();
 
             // Bips desligados so pelo padrao global nao contam: reativar o dia nao os traria de volta.
@@ -48,29 +41,19 @@ namespace PadelAlarm.Desktop.Grade
                 && livres.All(estado => !estado.Configuracao.PreFinalLigado && !estado.Configuracao.FinalLigado);
         }
 
-        private LinhaDaMatriz MontarLinha(ConfiguracaoBip padraoGlobal, Horario horario)
+        public static bool PossuiHorario(IReadOnlyList<LinhaDaMatriz> linhas, DiaDaSemana dia, PeriodoDoDia? periodo)
         {
-            ConfiguracaoBip efetiva = CascataDeConfiguracao.Resolver(padraoGlobal, horario, null, _relogio.Agora);
-            bool naoCabe = AvisosDaConfiguracao.PreFinalNaoCabe(horario, efetiva);
-            return new LinhaDaMatriz(
-                horario,
-                DescreverPreFinal(efetiva, naoCabe),
-                naoCabe,
-                Calendario.DiasDaSemana.ToDictionary(
-                    dia => dia,
-                    dia => _gradeService.ObterEstadoDaCelula(horario.Id, dia)));
+            return ObterEstados(linhas, dia, periodo).Any();
         }
 
-        private static string DescreverPreFinal(ConfiguracaoBip efetiva, bool naoCabe)
+        private static IEnumerable<EstadoDaCelula> ObterEstados(
+            IReadOnlyList<LinhaDaMatriz> linhas,
+            DiaDaSemana dia,
+            PeriodoDoDia? periodo)
         {
-            if (!efetiva.PreFinalLigado)
-            {
-                return "pré-final desligado";
-            }
-
-            return naoCabe
-                ? "pré-final não toca"
-                : "pré-final " + efetiva.MinutosPreFinal + " min antes";
+            return linhas
+                .Select(linha => linha.Estados[dia])
+                .Where(estado => estado != null && (periodo == null || estado.Horario.PeriodoDoDia == periodo));
         }
     }
 }

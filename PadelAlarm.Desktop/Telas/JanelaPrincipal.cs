@@ -26,24 +26,26 @@ namespace PadelAlarm.Desktop.Telas
         private readonly IMensageiro _mensageiro;
         private readonly CaminhosDoApp _caminhos;
 
+        private readonly ModoEdicao _modoEdicao = new ModoEdicao();
         private readonly TelaDeGrade _grade;
+        private readonly TelaDeCadastro _cadastro;
         private readonly TelaDeConfiguracaoGlobal _configuracaoGlobal;
         private readonly TelaDeLog _log;
         private readonly List<TelaBase> _telas = new List<TelaBase>();
         private readonly List<Botao> _navegacao = new List<Botao>();
-        private readonly Panel _conteudo = new Panel { Dock = DockStyle.Fill, Padding = new Padding(20, 14, 20, 8) };
+        private readonly Panel _conteudo = new Panel { Dock = DockStyle.Fill, Padding = new Padding(16, 12, 16, 12) };
         private readonly PainelDeAvisos _avisos = new PainelDeAvisos { Dock = DockStyle.Top };
         private readonly TableLayoutPanel _cabecalho;
         private readonly Etiqueta _estado = new Etiqueta { Anchor = AnchorStyles.Right };
-        private readonly Label _rodape = new Label
-        {
-            Dock = DockStyle.Bottom,
-            AutoSize = true,
-            Padding = new Padding(20, 0, 20, 8),
-            ForeColor = Aparencia.TextoSecundario
-        };
+        private readonly FaixaDeEdicao _faixaDeEdicao = new FaixaDeEdicao { Dock = DockStyle.Top, Visible = false };
+        private readonly List<Panel> _moldura = new List<Panel>();
+        private readonly FlowLayoutPanel _abas;
+        private readonly Botao _pausa =
+            Aparencia.CriarBotao("Pausar os bips", EstiloDeBotao.Secundario, "Pausar ou retomar os bips");
 
-        private readonly Botao _pausa = Aparencia.CriarBotao("Pausar os bips");
+        private readonly Botao _edicao = Aparencia.CriarBotao(
+            "Modo Edição: desligado", EstiloDeBotao.Secundario, "Modo Edição");
+
         private readonly Timer _timer = new Timer { Interval = IntervaloDeAtualizacaoEmMilissegundos };
         private readonly Icon _icone = IconeDoApp.Criar(32, false);
         private readonly Bitmap _logotipo;
@@ -56,10 +58,12 @@ namespace PadelAlarm.Desktop.Telas
             IGradeService gradeService,
             IAgendador agendador,
             IAudioService audioService,
+            ICadastroDeSons cadastroDeSons,
             IRegistroDeBips registro,
             IRelogio relogio,
             CaminhosDoApp caminhos,
-            IMensageiro mensageiro)
+            IMensageiro mensageiro,
+            ISeletorDeArquivo seletor)
         {
             _configuracaoService = configuracaoService;
             _agendador = agendador;
@@ -68,10 +72,11 @@ namespace PadelAlarm.Desktop.Telas
             _mensageiro = mensageiro;
             _caminhos = caminhos;
 
-            _grade = new TelaDeGrade(gradeService, configuracaoService, relogio, mensageiro);
-            _configuracaoGlobal =
-                new TelaDeConfiguracaoGlobal(configuracaoService, audioService, caminhos, mensageiro);
-            _log = new TelaDeLog(registro, relogio, mensageiro);
+            _grade = new TelaDeGrade(gradeService, configuracaoService, relogio, mensageiro, _modoEdicao);
+            _cadastro = new TelaDeCadastro(gradeService, configuracaoService, relogio, mensageiro, _modoEdicao);
+            _configuracaoGlobal = new TelaDeConfiguracaoGlobal(
+                configuracaoService, audioService, cadastroDeSons, seletor, caminhos, mensageiro, _modoEdicao);
+            _log = new TelaDeLog(registro, relogio, mensageiro, _modoEdicao);
 
             SuspendLayout();
             Font = Aparencia.CriarFonte();
@@ -83,28 +88,41 @@ namespace PadelAlarm.Desktop.Telas
             ForeColor = Aparencia.Texto;
             StartPosition = FormStartPosition.CenterScreen;
             ClientSize = new Size(1280, 690);
-            MinimumSize = new Size(900, 480);
+            MinimumSize = new Size(960, 480);
 
-            FlowLayoutPanel navegacao = new FlowLayoutPanel
+            _abas = new FlowLayoutPanel
             {
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 WrapContents = false,
                 Anchor = AnchorStyles.Left,
-                Margin = new Padding(20, 0, 0, 0)
+                Margin = new Padding(14, 0, 0, 0),
+                AccessibleName = "Abas"
             };
-            AdicionarTela(navegacao, "Grade", _grade);
-            AdicionarTela(navegacao, "Configuração geral", _configuracaoGlobal);
-            AdicionarTela(navegacao, "Registro de bips", _log);
+            AdicionarTela("Grade", _grade);
+            AdicionarTela("Cadastro de horários", _cadastro);
+            AdicionarTela("Configuração geral", _configuracaoGlobal);
+            AdicionarTela("Registro de bips", _log);
+            AdicionarTela("Regras", new TelaDeRegras(mensageiro, _modoEdicao));
             _logotipo = _icone.ToBitmap();
-            _cabecalho = MontarCabecalho(navegacao);
+            _cabecalho = MontarCabecalho();
             Controls.Add(_conteudo);
             Controls.Add(_avisos);
-            Controls.Add(_rodape);
+            AdicionarMoldura(DockStyle.Left);
+            AdicionarMoldura(DockStyle.Right);
+            AdicionarMoldura(DockStyle.Bottom);
+            Controls.Add(_faixaDeEdicao);
             Controls.Add(_cabecalho);
             ResumeLayout(true);
 
-            _pausa.Click += (remetente, argumentos) => PausaSolicitada?.Invoke(this, EventArgs.Empty);
+            _estado.Name = "EstadoDosBips";
+            _avisos.AccessibleName = "Avisos";
+            _edicao.AccessibleRole = AccessibleRole.CheckButton;
+            _pausa.Click += (remetente, argumentos) => SolicitarPausa();
+            _edicao.Click += (remetente, argumentos) => _modoEdicao.Alternar();
+            _modoEdicao.Alterado += (remetente, argumentos) => MostrarModo();
+            MostrarModo();
+            Identificador.Preencher(this);
             _timer.Tick += (remetente, argumentos) => Atualizar();
             _configuracaoService.ConfiguracaoAlterada += AoAlterarConfiguracao;
             _agendador.BipTocado += AoTocarBip;
@@ -117,6 +135,11 @@ namespace PadelAlarm.Desktop.Telas
 
         /// <summary>So esconde no fechamento enquanto for falso.</summary>
         public bool Encerrando { get; set; }
+
+        internal ModoEdicao ModoEdicao
+        {
+            get { return _modoEdicao; }
+        }
 
         /// <summary>
         /// Cria a janela ainda escondida: sem ela nao ha como receber os avisos de outras threads nem o
@@ -147,6 +170,7 @@ namespace PadelAlarm.Desktop.Telas
         public void Atualizar()
         {
             _grade.Atualizar();
+            _cadastro.Atualizar();
             _configuracaoGlobal.Atualizar();
             _avisos.Mostrar(ObterAvisos());
             AtualizarEstado();
@@ -164,16 +188,16 @@ namespace PadelAlarm.Desktop.Telas
             }
             else
             {
-                _estado.Mostrar("Rodando", Aparencia.LigadoSobMouse, Aparencia.FundoLigado);
+                _estado.Mostrar("Rodando" + _ultimoBip, Aparencia.LigadoSobMouse, Aparencia.FundoLigado);
             }
 
-            _rodape.Text = "Fechar esta janela não desliga o PadelAlarm: ele continua no ícone perto do relógio."
-                + _ultimoBip;
+            ArrumarCabecalho();
         }
 
         internal void MostrarTela(int indice)
         {
             _telaAtual = indice;
+            _faixaDeEdicao.Mostrar(_telas[indice].Resultado);
             for (int posicao = 0; posicao < _telas.Count; posicao++)
             {
                 _telas[posicao].Visible = posicao == indice;
@@ -206,6 +230,17 @@ namespace PadelAlarm.Desktop.Telas
             base.OnLoad(e);
         }
 
+        protected override void OnLayout(LayoutEventArgs levent)
+        {
+            // Antes do base, que ja precisa da altura certa do cabecalho para posicionar o resto.
+            if (_cabecalho != null)
+            {
+                ArrumarCabecalho();
+            }
+
+            base.OnLayout(levent);
+        }
+
         protected override void OnVisibleChanged(EventArgs e)
         {
             base.OnVisibleChanged(e);
@@ -233,9 +268,15 @@ namespace PadelAlarm.Desktop.Telas
             if (!deveFechar)
             {
                 e.Cancel = true;
-                _configuracaoGlobal.TentarGravarPendencias();
+                _modoEdicao.Desligar();
                 Hide();
             }
+        }
+
+        protected override void OnMouseWheel(MouseEventArgs e)
+        {
+            base.OnMouseWheel(e);
+            _telas[_telaAtual].Rolar(e.Delta);
         }
 
         protected override void WndProc(ref Message m)
@@ -263,19 +304,20 @@ namespace PadelAlarm.Desktop.Telas
             base.Dispose(disposing);
         }
 
-        private TableLayoutPanel MontarCabecalho(Control navegacao)
+        private TableLayoutPanel MontarCabecalho()
         {
             TableLayoutPanel cabecalho = new TableLayoutPanel
             {
                 Dock = DockStyle.Top,
                 AutoSize = true,
-                ColumnCount = 5,
-                Padding = new Padding(20, 9, 20, 10),
+                ColumnCount = 6,
+                Padding = new Padding(16, 7, 16, 8),
                 BackColor = Color.White
             };
             cabecalho.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             cabecalho.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             cabecalho.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            cabecalho.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             cabecalho.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             cabecalho.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             cabecalho.Paint += (remetente, argumentos) =>
@@ -308,14 +350,16 @@ namespace PadelAlarm.Desktop.Telas
                 },
                 1,
                 0);
-            cabecalho.Controls.Add(navegacao, 2, 0);
+            cabecalho.Controls.Add(_abas, 2, 0);
             cabecalho.Controls.Add(_estado, 3, 0);
             cabecalho.Controls.Add(_pausa, 4, 0);
-            _pausa.Margin = new Padding(12, 3, 0, 3);
+            cabecalho.Controls.Add(_edicao, 5, 0);
+            _pausa.Margin = new Padding(10, 3, 0, 3);
+            _edicao.Margin = new Padding(8, 3, 0, 3);
             return cabecalho;
         }
 
-        private void AdicionarTela(Control navegacao, string titulo, TelaBase tela)
+        private void AdicionarTela(string titulo, TelaBase tela)
         {
             int indice = _telas.Count;
             Botao botao = Aparencia.CriarBotao(titulo, EstiloDeBotao.Navegacao);
@@ -324,18 +368,79 @@ namespace PadelAlarm.Desktop.Telas
             tela.Visible = indice == 0;
             _navegacao.Add(botao);
             _telas.Add(tela);
-            navegacao.Controls.Add(botao);
+            botao.AccessibleRole = AccessibleRole.PageTab;
+            tela.AccessibleName = titulo + ", conteúdo";
+            tela.ResultadoAlterado += (remetente, argumentos) =>
+            {
+                if (_telaAtual == indice)
+                {
+                    _faixaDeEdicao.Mostrar(tela.Resultado);
+                }
+            };
+            _abas.Controls.Add(botao);
             _conteudo.Controls.Add(tela);
+        }
+
+        /// <summary>Barra amarela em volta de tudo enquanto o Modo Edicao estiver ligado.</summary>
+        private void AdicionarMoldura(DockStyle lado)
+        {
+            Panel barra = new Panel { Dock = lado, Size = new Size(5, 5), BackColor = Aparencia.Edicao, Visible = false };
+            _moldura.Add(barra);
+            Controls.Add(barra);
+        }
+
+        private void MostrarModo()
+        {
+            bool ligado = _modoEdicao.Ligado;
+            SuspendLayout();
+            _edicao.Text = ligado ? "Desligar Modo Edição" : "Modo Edição: desligado";
+            _edicao.Estilo = ligado ? EstiloDeBotao.Edicao : EstiloDeBotao.Secundario;
+            _edicao.Selecionado = ligado;
+            _pausa.Travado = !ligado;
+            _faixaDeEdicao.Mostrar(string.Empty);
+            _faixaDeEdicao.Visible = ligado;
+            _moldura.ForEach(barra => barra.Visible = ligado);
+            ResumeLayout(true);
+        }
+
+        private void SolicitarPausa()
+        {
+            if (_modoEdicao.Ligado)
+            {
+                PausaSolicitada?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
+        /// <summary>As abas descem para uma segunda linha quando nao cabem ao lado dos botoes.</summary>
+        private void ArrumarCabecalho()
+        {
+            int ocupado = _cabecalho.Padding.Horizontal;
+            foreach (Control controle in _cabecalho.Controls)
+            {
+                ocupado += controle.PreferredSize.Width + controle.Margin.Horizontal;
+            }
+
+            bool cabe = ocupado <= ClientSize.Width;
+            if (cabe == (_cabecalho.GetRow(_abas) == 0))
+            {
+                return;
+            }
+
+            _cabecalho.SuspendLayout();
+            _cabecalho.SetCellPosition(_abas, new TableLayoutPanelCellPosition(cabe ? 2 : 0, cabe ? 0 : 1));
+            _cabecalho.SetColumnSpan(_abas, cabe ? 1 : _cabecalho.ColumnCount);
+            _abas.Margin = cabe ? new Padding(14, 0, 0, 0) : new Padding(0, 4, 0, 0);
+            _cabecalho.ResumeLayout(true);
         }
 
         private void PrepararTelaAtual()
         {
             _configuracaoGlobal.TentarGravarPendencias();
-            if (_telaAtual == 1)
+            if (_telas[_telaAtual] == _configuracaoGlobal)
             {
                 _configuracaoGlobal.RecarregarListas();
             }
-            else if (_telaAtual == 2)
+            else if (_telas[_telaAtual] == _log)
             {
                 _log.Atualizar();
             }
@@ -366,9 +471,7 @@ namespace PadelAlarm.Desktop.Telas
         {
             NaThreadDaTela(() =>
             {
-                _ultimoBip = " Último bip: " + argumentos.TocadoEm.ToString("HH:mm") + ", "
-                    + (argumentos.Bip.Tipo == TipoBip.PreFinal ? "pré-final" : "final")
-                    + " de " + argumentos.Bip.Horario + ".";
+                _ultimoBip = "  ·  último bip " + argumentos.TocadoEm.ToString("HH:mm");
                 AtualizarEstado();
                 _log.Atualizar();
             });

@@ -1,16 +1,19 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using PadelAlarm.Desktop.Acessibilidade;
 using PadelAlarm.Desktop.Desenho;
 
 namespace PadelAlarm.Desktop.Controles
 {
-    internal sealed class Botao : Button
+    internal sealed class Botao : Button, ITravavel
     {
         private EstiloDeBotao _estilo;
         private bool _selecionado;
         private bool _sobMouse;
         private bool _pressionado;
+        private bool _travado;
+        private ProvedorDeControle _provedor;
 
         public Botao()
         {
@@ -35,7 +38,7 @@ namespace PadelAlarm.Desktop.Controles
             }
         }
 
-        /// <summary>Item de navegacao da tela aberta.</summary>
+        /// <summary>Aba da tela aberta, ou Modo Edicao ligado.</summary>
         public bool Selecionado
         {
             get
@@ -50,10 +53,49 @@ namespace PadelAlarm.Desktop.Controles
             }
         }
 
+        public bool Travado
+        {
+            get
+            {
+                return _travado;
+            }
+
+            set
+            {
+                _travado = value;
+                Cursor = value ? Cursors.Default : Cursors.Hand;
+                Invalidate();
+            }
+        }
+
         public override Size GetPreferredSize(Size proposedSize)
         {
             Size texto = TextRenderer.MeasureText(Text, Font, Size.Empty, TextFormatFlags.NoPadding);
-            return new Size(texto.Width + Padding.Horizontal, texto.Height + Padding.Vertical);
+            return new Size(
+                Math.Max(MinimumSize.Width, texto.Width + Padding.Horizontal),
+                Math.Max(MinimumSize.Height, texto.Height + Padding.Vertical));
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            if (!RespostaDeAutomacao.Responder(this, ref m, ObterProvedor))
+            {
+                base.WndProc(ref m);
+            }
+        }
+
+        protected override AccessibleObject CreateAccessibilityInstance()
+        {
+            return new AcessoDoBotao(this);
+        }
+
+        protected override void OnClick(EventArgs e)
+        {
+            // Mouse, espaco, Enter, tecla de atalho e leitor de tela passam todos por aqui.
+            if (!_travado)
+            {
+                base.OnClick(e);
+            }
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -108,9 +150,23 @@ namespace PadelAlarm.Desktop.Controles
             Invalidate();
         }
 
+        private ProvedorDeControle ObterProvedor()
+        {
+            if (_provedor == null)
+            {
+                _provedor = _estilo == EstiloDeBotao.Navegacao
+                    ? new ProvedorDeAba(this)
+                    : AccessibleRole == AccessibleRole.CheckButton
+                        ? new ProvedorDeAlternancia(this, () => _selecionado)
+                        : (ProvedorDeControle)new ProvedorDeBotao(this);
+            }
+
+            return _provedor;
+        }
+
         private void ObterCores(out Color fundo, out Color borda, out Color texto)
         {
-            bool realce = _sobMouse || _pressionado;
+            bool realce = !_travado && (_sobMouse || _pressionado);
             if (_estilo == EstiloDeBotao.Navegacao)
             {
                 Color neutro = Parent?.BackColor ?? Color.White;
@@ -123,6 +179,18 @@ namespace PadelAlarm.Desktop.Controles
                 fundo = Aparencia.FundoSuave;
                 borda = Aparencia.Linha;
                 texto = Aparencia.Destravado;
+            }
+            else if (_travado)
+            {
+                fundo = Aparencia.FundoSuave;
+                borda = Aparencia.Linha;
+                texto = Aparencia.TextoSecundario;
+            }
+            else if (_estilo == EstiloDeBotao.Edicao)
+            {
+                fundo = realce ? Aparencia.EdicaoSobMouse : Aparencia.Edicao;
+                borda = Aparencia.TextoSobreEdicao;
+                texto = Aparencia.TextoSobreEdicao;
             }
             else if (_estilo == EstiloDeBotao.Primario)
             {

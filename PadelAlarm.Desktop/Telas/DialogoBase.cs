@@ -56,6 +56,12 @@ namespace PadelAlarm.Desktop.Telas
 
         protected FlowLayoutPanel Conteudo { get; }
 
+        protected override void OnLoad(EventArgs e)
+        {
+            Identificador.Preencher(this);
+            base.OnLoad(e);
+        }
+
         /// <summary>O primeiro botao e a acao principal.</summary>
         protected Button AdicionarBotao(string texto, Action acao = null)
         {

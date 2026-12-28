@@ -9,7 +9,7 @@ namespace PadelAlarm.Desktop.Mensagens
     {
         public void Informar(string texto)
         {
-            using (DialogoDeMensagem dialogo = new DialogoDeMensagem(texto, "OK", false))
+            using (DialogoDeMensagem dialogo = new DialogoDeMensagem(texto, false, "OK"))
             {
                 Mostrar(dialogo);
             }
@@ -17,24 +17,31 @@ namespace PadelAlarm.Desktop.Mensagens
 
         public bool Confirmar(string pergunta, string textoDoBotao)
         {
-            using (DialogoDeMensagem dialogo = new DialogoDeMensagem(pergunta, textoDoBotao, true))
+            return Escolher(pergunta, textoDoBotao).HasValue;
+        }
+
+        public int? Escolher(string pergunta, params string[] opcoes)
+        {
+            using (DialogoDeMensagem dialogo = new DialogoDeMensagem(pergunta, true, opcoes))
             {
-                return Mostrar(dialogo) == DialogResult.OK;
+                Mostrar(dialogo);
+                return dialogo.Escolha;
             }
         }
 
-        private static DialogResult Mostrar(DialogoDeMensagem dialogo)
+        private static void Mostrar(DialogoDeMensagem dialogo)
         {
             Form dono = Form.ActiveForm;
             if (dono != null)
             {
-                return dialogo.ShowDialog(dono);
+                dialogo.ShowDialog(dono);
+                return;
             }
 
             // Chamado pela bandeja: sem janela dona, a mensagem poderia abrir atras do Chrome.
             dialogo.StartPosition = FormStartPosition.CenterScreen;
             dialogo.TopMost = true;
-            return dialogo.ShowDialog();
+            dialogo.ShowDialog();
         }
     }
 }
