@@ -25,6 +25,10 @@ namespace PadelAlarm.Tests.Audio
         private const int BytesPorQuadro = 384;
         private const int QuadrosEmTrintaSegundos = 1250;
 
+        // Meio segundo de tolerancia: 1270 quadros sao 30,48 s e 1272 sao 30,53 s. O 1271 fica de fora porque o
+        // decodificador descarta alguns milissegundos no comeco, e ele cai em cima do limite.
+        private const int QuadrosNoLimiteDaTolerancia = 1270;
+
         private readonly CenarioDeCadastro _cenario = new CenarioDeCadastro();
 
         public void Dispose()
@@ -47,12 +51,12 @@ namespace PadelAlarm.Tests.Audio
         }
 
         [Fact]
-        public async Task TrintaSegundosExatosPassamEUmQuadroAMaisNao()
+        public async Task TrintaSegundosEMeioPassamEDoisQuadrosAMaisNao()
         {
-            await _cenario.VerificarAceito(CriarMp3("exato.mp3", QuadrosEmTrintaSegundos));
+            await _cenario.VerificarAceito(CriarMp3("exato.mp3", QuadrosNoLimiteDaTolerancia));
 
             ResultadoDoCadastroDeSom resultado = await _cenario.VerificarRecusa(
-                CriarMp3("passou.mp3", QuadrosEmTrintaSegundos + 1), MotivoDaRecusaDeSom.DuracaoAcimaDoLimite);
+                CriarMp3("passou.mp3", QuadrosNoLimiteDaTolerancia + 2), MotivoDaRecusaDeSom.DuracaoAcimaDoLimite);
             Assert.Contains("mais de 30 segundos", resultado.Mensagem);
         }
 
@@ -161,6 +165,23 @@ namespace PadelAlarm.Tests.Audio
                 }
             });
             Assert.InRange(pico, 0.2f, 0.4f);
+        }
+
+        /// <summary>Tambem usa o codificador do Windows 8 em diante.</summary>
+        [Fact]
+        public async Task SomDeTrintaSegundosExatosExportadoParaMp3EAceito()
+        {
+            string arquivo = Path.Combine(_cenario.Origem, "trinta.mp3");
+            await Task.Run(() =>
+            {
+                MediaFoundationApi.Startup();
+                IWaveProvider tom = new SignalGenerator(44100, 2) { Frequency = 880, Gain = 0.3 }
+                    .Take(TimeSpan.FromSeconds(30))
+                    .ToWaveProvider16();
+                MediaFoundationEncoder.EncodeToMp3(tom, arquivo);
+            });
+
+            await _cenario.VerificarAceito(arquivo);
         }
 
         [Fact]

@@ -15,6 +15,9 @@ namespace PadelAlarm.Infrastructure.Audio
 
         private static readonly TimeSpan DuracaoMaxima = TimeSpan.FromSeconds(SegundosMaximos);
 
+        // Exportar para MP3 acrescenta um pouco de silencio: um som de 30 s exatos sai com alguns centesimos a mais.
+        private static readonly TimeSpan DuracaoMaximaDeMp3 = DuracaoMaxima + TimeSpan.FromMilliseconds(500);
+
         // O decodificador pode descartar o silencio que todo codificador de MP3 poe no comeco e no fim.
         private static readonly TimeSpan FolgaDoDecodificador = TimeSpan.FromMilliseconds(200);
 
@@ -58,7 +61,7 @@ namespace PadelAlarm.Infrastructure.Audio
                 else
                 {
                     InspecaoDeWav.Validar(arquivo, nome);
-                    Decodificar(arquivo, nome);
+                    Decodificar(arquivo, nome, DuracaoMaxima);
                 }
             }
             catch (Exception excecao) when (!(excecao is SomRecusadoException))
@@ -102,7 +105,7 @@ namespace PadelAlarm.Infrastructure.Audio
             TimeSpan decodificado;
             try
             {
-                decodificado = Decodificar(arquivo, nome);
+                decodificado = Decodificar(arquivo, nome, DuracaoMaximaDeMp3);
             }
             catch (Exception excecao) when (SuporteAMp3.Falta(excecao))
             {
@@ -111,7 +114,7 @@ namespace PadelAlarm.Infrastructure.Audio
                     "Este Windows não tem suporte a MP3. Use um arquivo WAV.");
             }
 
-            if (decodificado > DuracaoMaxima)
+            if (decodificado > DuracaoMaximaDeMp3)
             {
                 // Sem dizer quanto tem: a leitura para no limite, e a duracao escrita no MP3 pode ser so estimada.
                 throw new SomRecusadoException(
@@ -125,11 +128,11 @@ namespace PadelAlarm.Infrastructure.Audio
             }
         }
 
-        private static TimeSpan Decodificar(string arquivo, string nome)
+        private static TimeSpan Decodificar(string arquivo, string nome, TimeSpan limite)
         {
             using (FonteDeSom fonte = new FonteDeSom(arquivo))
             {
-                TimeSpan decodificado = fonte.DecodificarAte(DuracaoMaxima);
+                TimeSpan decodificado = fonte.DecodificarAte(limite);
                 if (decodificado == TimeSpan.Zero)
                 {
                     throw CriarRecusaDeCorrompido(nome);

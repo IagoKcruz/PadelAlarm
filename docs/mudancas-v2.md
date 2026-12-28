@@ -144,7 +144,9 @@ Criterio de aceite do arquivo (WAV e MP3 confirmados pelo Iago em 27/12/2026):
 - extensao .wav ou .mp3. MP3 so entra se o agente `pesquisa` confirmar que o NAudio no net48
   decodifica sem dependencia extra
 - WAV: PCM 8 ou 16 bits, mono ou estereo, taxa de 8 kHz a 48 kHz
-- duracao de no maximo 30 segundos: o bip nao pode atropelar o horario seguinte
+- duracao de no maximo 30 segundos: o bip nao pode atropelar o horario seguinte.
+  No MP3 ha meio segundo de tolerancia (Iago, 28/12/2026), porque a exportacao
+  acrescenta um pouco de silencio
 - tamanho de no maximo 10 MB
 - o arquivo tem que abrir e tocar de verdade na validacao; arquivo corrompido ou
   renomeado para .wav e recusado
