@@ -17,6 +17,7 @@ namespace PadelAlarm.Desktop.Telas
                 Maximum = Maximo,
                 Value = minutos,
                 Width = 64,
+                BorderStyle = BorderStyle.FixedSingle,
 
                 // O WinForms reescala varias vezes a margem vertical deste controle; zerada, ela nao cresce.
                 Margin = new Padding(3, 0, 3, 0)

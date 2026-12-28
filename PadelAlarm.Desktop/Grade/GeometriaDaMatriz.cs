@@ -22,17 +22,17 @@ namespace PadelAlarm.Desktop.Grade
 
         public int AlturaDoCabecalho
         {
-            get { return Escalar(40); }
+            get { return Escalar(50); }
         }
 
         public int AlturaDaLinha
         {
-            get { return Escalar(55); }
+            get { return Escalar(66); }
         }
 
         public int LarguraDosHorarios
         {
-            get { return Escalar(150); }
+            get { return Escalar(138); }
         }
 
         public int Escalar(float medida)
@@ -57,6 +57,12 @@ namespace PadelAlarm.Desktop.Grade
             return new Rectangle(cabecalho.X, ObterTopo(linha), cabecalho.Width, AlturaDaLinha);
         }
 
+        /// <summary>Parte pintada da celula, com respiro em volta.</summary>
+        public Rectangle ObterFundoDaCelula(int linha, DiaDaSemana dia)
+        {
+            return Rectangle.Inflate(ObterCelula(linha, dia), -Escalar(3), -Escalar(3));
+        }
+
         /// <summary>Faixa com todos os dias da linha.</summary>
         public Rectangle ObterSemana(int linha)
         {
@@ -68,13 +74,13 @@ namespace PadelAlarm.Desktop.Grade
         {
             Rectangle horario = ObterHorario(linha);
             int largura = Escalar(28);
-            return new Rectangle(horario.Right - largura - Escalar(2), horario.Y + Escalar(9), largura, Escalar(38));
+            return new Rectangle(horario.Right - largura - Escalar(2), horario.Y + Escalar(16), largura, Escalar(34));
         }
 
         public Rectangle ObterCadeado(int linha, DiaDaSemana dia)
         {
             Rectangle celula = ObterCelula(linha, dia);
-            int largura = Escalar(52);
+            int largura = Escalar(43);
             return new Rectangle(celula.Right - largura, celula.Y, largura, celula.Height);
         }
 
@@ -83,11 +89,11 @@ namespace PadelAlarm.Desktop.Grade
         {
             Rectangle celula = ObterCelula(linha, dia);
             int posicao = elemento - ElementoDaMatriz.TodosOsBips;
-            int altura = Escalar(17);
+            int altura = Escalar(18);
             return new Rectangle(
-                celula.X + Escalar(4),
-                celula.Y + Escalar(2) + (posicao * altura),
-                celula.Width - Escalar(56),
+                celula.X + Escalar(6),
+                celula.Y + Escalar(6) + (posicao * altura),
+                celula.Width - Escalar(49),
                 altura);
         }
 

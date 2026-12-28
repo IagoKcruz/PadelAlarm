@@ -19,9 +19,9 @@ namespace PadelAlarm.Desktop.Desenho
                 10.5F * unidade);
             Color cor = fechado ? Aparencia.Travado : Aparencia.Destravado;
 
-            using (GraphicsPath contorno = CriarRetanguloArredondado(corpo, 2 * unidade))
+            using (GraphicsPath contorno = Formas.CriarRetanguloArredondado(corpo, 2 * unidade))
             using (Pen haste = new Pen(cor, (fechado ? 2.8F : 1.8F) * unidade))
-            using (SolidBrush preenchimento = new SolidBrush(fechado ? cor : Color.White))
+            using (SolidBrush preenchimento = new SolidBrush(fechado ? cor : Color.Transparent))
             {
                 DesenharHaste(graphics, haste, corpo, unidade, fechado);
                 graphics.FillPath(preenchimento, contorno);
@@ -63,18 +63,6 @@ namespace PadelAlarm.Desktop.Desenho
                 Brushes.White, centro - (1.7F * unidade), corpo.Y + (2.5F * unidade), 3.4F * unidade, 3.4F * unidade);
             graphics.FillRectangle(
                 Brushes.White, centro - (0.8F * unidade), corpo.Y + (5F * unidade), 1.6F * unidade, 3.2F * unidade);
-        }
-
-        private static GraphicsPath CriarRetanguloArredondado(RectangleF area, float raio)
-        {
-            float diametro = raio * 2;
-            GraphicsPath caminho = new GraphicsPath();
-            caminho.AddArc(area.X, area.Y, diametro, diametro, 180, 90);
-            caminho.AddArc(area.Right - diametro, area.Y, diametro, diametro, 270, 90);
-            caminho.AddArc(area.Right - diametro, area.Bottom - diametro, diametro, diametro, 0, 90);
-            caminho.AddArc(area.X, area.Bottom - diametro, diametro, diametro, 90, 90);
-            caminho.CloseFigure();
-            return caminho;
         }
     }
 }

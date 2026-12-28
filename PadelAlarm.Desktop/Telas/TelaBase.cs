@@ -1,6 +1,6 @@
 using System;
-using System.Drawing;
 using System.Windows.Forms;
+using PadelAlarm.Desktop.Desenho;
 using PadelAlarm.Desktop.Mensagens;
 
 namespace PadelAlarm.Desktop.Telas
@@ -12,7 +12,7 @@ namespace PadelAlarm.Desktop.Telas
         {
             Mensageiro = mensageiro;
             Dock = DockStyle.Fill;
-            BackColor = Color.White;
+            BackColor = Aparencia.Fundo;
         }
 
         protected IMensageiro Mensageiro { get; }

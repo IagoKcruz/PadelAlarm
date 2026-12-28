@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using PadelAlarm.Core.Application;
 using PadelAlarm.Core.Domain;
+using PadelAlarm.Desktop.Controles;
 using PadelAlarm.Desktop.Desenho;
 using PadelAlarm.Desktop.Mensagens;
 
@@ -22,25 +23,24 @@ namespace PadelAlarm.Desktop.Telas
         private readonly IAudioService _audioService;
         private readonly CaminhosDoApp _caminhos;
 
-        private readonly CheckBox _preFinalLigado = new CheckBox { Text = "Tocar o bip pré-final", AutoSize = true };
-        private readonly CheckBox _finalLigado = new CheckBox { Text = "Tocar o bip final", AutoSize = true };
+        private readonly CheckBox _preFinalLigado = new Chave { Text = "Tocar este bip" };
+        private readonly CheckBox _finalLigado = new Chave { Text = "Tocar este bip" };
         private readonly NumericUpDown _minutos = CampoDeMinutos.Criar(ConfiguracaoBip.MinutosPreFinalPadrao);
         private readonly ComboBox _somPreFinal = CriarLista();
         private readonly ComboBox _somFinal = CriarLista();
         private readonly Button _testarPreFinal = Aparencia.CriarBotao("Testar som");
         private readonly Button _testarFinal = Aparencia.CriarBotao("Testar som");
-        private readonly TrackBar _volume = new TrackBar
+        private readonly BarraDeVolume _volume = new BarraDeVolume
         {
-            Maximum = ConfiguracaoDeAudio.VolumeMaximo,
-            TickFrequency = 10,
-            LargeChange = 10,
-            Width = 340
+            Maximo = ConfiguracaoDeAudio.VolumeMaximo,
+            Size = new Size(350, 32),
+            Margin = new Padding(0, 6, 10, 3)
         };
 
         private readonly Label _valorDoVolume = new Label
         {
             AutoSize = true,
-            Font = new Font("Segoe UI", 14F, FontStyle.Bold),
+            Font = Aparencia.CriarFonteForte(15F),
             Margin = new Padding(3, 6, 3, 0)
         };
 
@@ -106,7 +106,7 @@ namespace PadelAlarm.Desktop.Telas
 
                 if (!_gravacaoDoVolume.Pendente)
                 {
-                    _volume.Value = audio.VolumeMusica;
+                    _volume.Valor = audio.VolumeMusica;
                 }
             }
             finally
@@ -114,7 +114,7 @@ namespace PadelAlarm.Desktop.Telas
                 _atualizando = false;
             }
 
-            _valorDoVolume.Text = _volume.Value + "%";
+            _valorDoVolume.Text = _volume.Valor + "%";
             DescreverSaidas(audio);
         }
 
@@ -132,7 +132,7 @@ namespace PadelAlarm.Desktop.Telas
 
         internal void MoverVolume(int volume)
         {
-            _volume.Value = volume;
+            _volume.Valor = volume;
             AplicarVolumeAoVivo();
         }
 
@@ -182,7 +182,7 @@ namespace PadelAlarm.Desktop.Telas
 
         private static ComboBox CriarLista()
         {
-            return new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 300, Anchor = AnchorStyles.Left };
+            return new ListaSuspensa { Width = 310, Anchor = AnchorStyles.Left };
         }
 
         private static Label CriarExplicacao(string texto)
@@ -210,7 +210,7 @@ namespace PadelAlarm.Desktop.Telas
             return linha;
         }
 
-        private static GroupBox CriarSecao(string titulo, params Control[] controles)
+        private static Cartao CriarSecao(string titulo, string descricao, params Control[] controles)
         {
             FlowLayoutPanel conteudo = new FlowLayoutPanel
             {
@@ -218,16 +218,24 @@ namespace PadelAlarm.Desktop.Telas
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 FlowDirection = FlowDirection.TopDown,
                 WrapContents = false,
-                MinimumSize = new Size(440, 0),
-                Location = new Point(10, 22)
+                MinimumSize = new Size(450, 0),
+                Location = new Point(18, 16)
             };
-            conteudo.Controls.AddRange(controles);
-            GroupBox secao = new GroupBox
+            conteudo.Controls.Add(new Label
             {
                 Text = titulo,
                 AutoSize = true,
+                Font = Aparencia.CriarFonteForte(11F),
+                Margin = new Padding(3, 0, 3, 0)
+            });
+            conteudo.Controls.Add(CriarExplicacao(descricao));
+            conteudo.Controls.AddRange(controles);
+            Cartao secao = new Cartao
+            {
+                AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                Margin = new Padding(6)
+                Padding = new Padding(0, 0, 18, 14),
+                Margin = new Padding(0, 0, 14, 14)
             };
             secao.Controls.Add(conteudo);
             return secao;
@@ -281,12 +289,14 @@ namespace PadelAlarm.Desktop.Telas
             };
             colunas.Controls.Add(CriarColuna(
                 CriarSecao(
-                    "Bip pré-final de quadra (antecipado)",
+                    "Pré-final de quadra",
+                    "Aviso antecipado, alguns minutos antes de o horário acabar.",
                     _preFinalLigado,
                     CampoDeMinutos.CriarLinha(_minutos),
                     CriarLinha(_somPreFinal, _testarPreFinal)),
                 CriarSecao(
-                    "Bip final de quadra",
+                    "Final de quadra",
+                    "Toca na hora exata em que o horário acaba.",
                     _finalLigado,
                     CriarLinha(_somFinal, _testarFinal)),
                 CriarExplicacao(
@@ -296,11 +306,13 @@ namespace PadelAlarm.Desktop.Telas
                 CriarExplicacao("As alterações desta tela são salvas sozinhas.")));
             colunas.Controls.Add(CriarColuna(
                 CriarSecao(
-                    "Volume da música (Chrome)",
+                    "Volume da música",
+                    "Controla só o Chrome; o volume geral do Windows não muda.",
                     CriarLinha(_volume, _valorDoVolume),
                     _situacaoDoVolume),
                 CriarSecao(
                     "Saídas de som",
+                    "Por onde sai a música e por onde saem os bips.",
                     new Label { Text = "Saída em que a música do Chrome está tocando:", AutoSize = true },
                     _saidaDaMusica,
                     CriarExplicacao(
@@ -341,7 +353,7 @@ namespace PadelAlarm.Desktop.Telas
             };
             _minutos.Leave += (remetente, argumentos) => TentarGravarPendencias();
 
-            _volume.Scroll += (remetente, argumentos) => AplicarVolumeAoVivo();
+            _volume.Movida += (remetente, argumentos) => AplicarVolumeAoVivo();
             _volume.MouseUp += (remetente, argumentos) => TentarGravarPendencias();
             _saidaDaMusica.SelectionChangeCommitted += (remetente, argumentos) => MudarSaidaDaMusica();
             _saidaDoBip.SelectionChangeCommitted += (remetente, argumentos) => AlterarAudio(audio =>
@@ -374,15 +386,15 @@ namespace PadelAlarm.Desktop.Telas
             if (AlterarAudio(audio =>
                 new ConfiguracaoDeAudio(audio.VolumeMusica, dispositivo, audio.DispositivoBipId)))
             {
-                AplicarNoChrome(_volume.Value);
+                AplicarNoChrome(_volume.Valor);
             }
         }
 
         private void AplicarVolumeAoVivo()
         {
-            _valorDoVolume.Text = _volume.Value + "%";
+            _valorDoVolume.Text = _volume.Valor + "%";
             _gravacaoDoVolume.Agendar();
-            AplicarNoChrome(_volume.Value);
+            AplicarNoChrome(_volume.Valor);
         }
 
         private void AplicarNoChrome(int volume)
@@ -409,7 +421,7 @@ namespace PadelAlarm.Desktop.Telas
 
         private void GravarVolume()
         {
-            int volume = _volume.Value;
+            int volume = _volume.Valor;
             try
             {
                 _configuracaoService.Alterar(configuracao => configuracao.Audio.VolumeMusica == volume

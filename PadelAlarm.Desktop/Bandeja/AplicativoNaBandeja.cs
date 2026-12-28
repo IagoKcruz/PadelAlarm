@@ -19,7 +19,7 @@ namespace PadelAlarm.Desktop.Bandeja
         private readonly IMensageiro _mensageiro;
         private readonly Action _descartarServicos;
         private readonly JanelaPrincipal _janela;
-        private readonly ContextMenuStrip _menu = new ContextMenuStrip();
+        private readonly ContextMenuStrip _menu = Aparencia.CriarMenu();
         private readonly ToolStripMenuItem _itemDePausa;
         private readonly Icon _iconeRodando = IconeDoApp.Criar(SystemInformation.SmallIconSize.Width, false);
         private readonly Icon _iconePausado = IconeDoApp.Criar(SystemInformation.SmallIconSize.Width, true);

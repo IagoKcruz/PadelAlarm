@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using PadelAlarm.Core.Application;
 using PadelAlarm.Core.Domain;
+using PadelAlarm.Desktop.Controles;
 using PadelAlarm.Desktop.Desenho;
 using PadelAlarm.Desktop.Mensagens;
 
@@ -67,7 +68,7 @@ namespace PadelAlarm.Desktop.Telas
                 FlowDirection = FlowDirection.TopDown,
                 WrapContents = false,
                 BackColor = Aparencia.FundoDeAviso,
-                Padding = new Padding(8),
+                Padding = new Padding(12, 10, 12, 8),
                 Visible = false
             };
             _opcoesDeTodos.Controls.Add(new Label
@@ -141,7 +142,7 @@ namespace PadelAlarm.Desktop.Telas
 
         private static CheckBox CriarCheckBox(string texto, bool marcado)
         {
-            return new CheckBox { Text = texto, AutoSize = true, Checked = marcado };
+            return new Chave { Text = texto, Checked = marcado };
         }
     }
 }

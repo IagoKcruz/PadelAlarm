@@ -149,7 +149,7 @@ namespace PadelAlarm.Desktop.Telas
         {
             string problema = ObterProblema();
             _confirmar.Enabled = problema == null;
-            _situacao.ForeColor = problema == null ? Aparencia.TextoSecundario : Aparencia.Travado;
+            _situacao.ForeColor = problema == null ? Aparencia.TextoSecundario : Aparencia.Perigo;
             _situacao.Text = anterior + (problema ?? (_horario == null
                 ? "Período livre. Depois do último horário, clique em Concluir e em "
                     + "\"Configurar para os dias da semana\"."

@@ -12,27 +12,25 @@ namespace PadelAlarm.Desktop.Desenho
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
             float unidade = area.Height / 14F;
-            Color cor = estado == CheckState.Unchecked ? Aparencia.TextoSecundario : Aparencia.Ligado;
-            using (SolidBrush fundo = new SolidBrush(estado == CheckState.Checked ? cor : Color.White))
+            Color cor = estado == CheckState.Unchecked ? Aparencia.Destravado : Aparencia.Ligado;
             using (SolidBrush marca = new SolidBrush(cor))
-            using (Pen borda = new Pen(cor, 1.4F * unidade))
-            using (Pen traco = new Pen(Color.White, 2.2F * unidade))
+            using (Pen traco = new Pen(Color.White, 2F * unidade))
             {
-                graphics.FillRectangle(fundo, area);
-                graphics.DrawRectangle(borda, area);
+                Formas.Desenhar(graphics, area, 3.5F * unidade, estado == CheckState.Checked ? cor : Color.White, cor);
+                graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 if (estado == CheckState.Checked)
                 {
                     graphics.DrawLines(traco, new[]
                     {
                         new PointF(area.X + (3F * unidade), area.Y + (7F * unidade)),
-                        new PointF(area.X + (6F * unidade), area.Y + (10F * unidade)),
-                        new PointF(area.X + (11.5F * unidade), area.Y + (4F * unidade))
+                        new PointF(area.X + (5.8F * unidade), area.Y + (9.8F * unidade)),
+                        new PointF(area.X + (10.8F * unidade), area.Y + (4F * unidade))
                     });
                 }
                 else if (estado == CheckState.Indeterminate)
                 {
                     graphics.FillRectangle(
-                        marca, area.X + (4 * unidade), area.Y + (4 * unidade), 6 * unidade, 6 * unidade);
+                        marca, area.X + (3.5F * unidade), area.Y + (6 * unidade), 7 * unidade, 2 * unidade);
                 }
             }
 

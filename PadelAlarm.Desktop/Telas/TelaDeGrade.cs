@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using PadelAlarm.Core.Application;
 using PadelAlarm.Core.Domain;
+using PadelAlarm.Desktop.Controles;
 using PadelAlarm.Desktop.Desenho;
 using PadelAlarm.Desktop.Grade;
 using PadelAlarm.Desktop.Mensagens;
@@ -17,7 +18,7 @@ namespace PadelAlarm.Desktop.Telas
         private readonly IRelogio _relogio;
         private readonly MontadorDaMatriz _montador;
         private readonly MatrizDaGrade _matriz = new MatrizDaGrade { Dock = DockStyle.Fill };
-        private readonly ContextMenuStrip _menuDoHorario = new ContextMenuStrip();
+        private readonly ContextMenuStrip _menuDoHorario = Aparencia.CriarMenu();
         private readonly Label _resultado;
 
         private IReadOnlyList<LinhaDaMatriz> _linhas = new LinhaDaMatriz[0];
@@ -34,7 +35,7 @@ namespace PadelAlarm.Desktop.Telas
             _relogio = relogio;
             _montador = new MontadorDaMatriz(configuracaoService, gradeService, relogio);
 
-            Button adicionar = Aparencia.CriarBotao("Adicionar horário...");
+            Button adicionar = Aparencia.CriarBotao("Adicionar horário", EstiloDeBotao.Primario);
             adicionar.Click += (remetente, argumentos) => AbrirCadastro(null);
             Button replicar = Aparencia.CriarBotao("Configurar para os dias da semana");
             replicar.Click += (remetente, argumentos) => ReplicarParaSemana();
@@ -43,20 +44,22 @@ namespace PadelAlarm.Desktop.Telas
                 AutoSize = true,
                 Anchor = AnchorStyles.Left,
                 Margin = new Padding(12, 3, 3, 3),
-                ForeColor = Aparencia.TextoDeAviso
+                ForeColor = Aparencia.TextoSecundario
             };
 
             FlowLayoutPanel barra = new FlowLayoutPanel
             {
                 Dock = DockStyle.Top,
                 AutoSize = true,
-                Padding = new Padding(4, 4, 4, 0)
+                Padding = new Padding(0, 0, 0, 8)
             };
             barra.Controls.Add(adicionar);
             barra.Controls.Add(replicar);
             barra.Controls.Add(_resultado);
 
-            Controls.Add(_matriz);
+            Cartao cartao = new Cartao { Dock = DockStyle.Fill, Padding = new Padding(8, 6, 4, 8) };
+            cartao.Controls.Add(_matriz);
+            Controls.Add(cartao);
             Controls.Add(barra);
             Controls.Add(new LegendaDaGrade { Dock = DockStyle.Bottom });
 

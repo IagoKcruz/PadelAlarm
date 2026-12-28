@@ -9,14 +9,15 @@ namespace PadelAlarm.Desktop.Telas
         public LegendaDaGrade()
         {
             AutoSize = true;
-            Padding = new Padding(4, 4, 4, 2);
-            Adicionar(true, "Cadeado FECHADO: não volta sozinho, só quando você clicar nele de novo.");
-            Adicionar(false, "Cadeado ABERTO: quando o dia acaba, a alteração some e os bips voltam.");
+            Padding = new Padding(0, 8, 0, 0);
+            ForeColor = Aparencia.TextoSecundario;
+            Adicionar(true, "Fechado: fica assim até você clicar no cadeado de novo.");
+            Adicionar(false, "Aberto: a alteração some quando o dia acaba.");
         }
 
         private void Adicionar(bool fechado, string texto)
         {
-            Label simbolo = new Label { Size = new Size(22, 22), Margin = new Padding(6, 0, 0, 0) };
+            Label simbolo = new Label { Size = new Size(22, 22), Margin = new Padding(3, 0, 0, 0) };
             simbolo.Paint += (remetente, argumentos) =>
                 DesenhoDeCadeado.Desenhar(argumentos.Graphics, simbolo.ClientRectangle, fechado);
 
@@ -34,7 +35,7 @@ namespace PadelAlarm.Desktop.Telas
                 Text = texto,
                 AutoSize = true,
                 Anchor = AnchorStyles.Left,
-                Margin = new Padding(2, 0, 12, 0)
+                Margin = new Padding(4, 0, 20, 0)
             });
             Controls.Add(item);
         }

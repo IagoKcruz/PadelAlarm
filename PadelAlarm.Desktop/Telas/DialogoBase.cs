@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using PadelAlarm.Desktop.Controles;
 using PadelAlarm.Desktop.Desenho;
 
 namespace PadelAlarm.Desktop.Telas
@@ -24,14 +25,15 @@ namespace PadelAlarm.Desktop.Telas
             BackColor = Color.White;
             AutoSize = true;
             AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            Padding = new Padding(16);
+            ForeColor = Aparencia.Texto;
+            Padding = new Padding(20);
 
             TableLayoutPanel estrutura = new TableLayoutPanel
             {
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 ColumnCount = 1,
-                Location = new Point(16, 16)
+                Location = new Point(20, 20)
             };
             Conteudo = new FlowLayoutPanel
             {
@@ -45,7 +47,7 @@ namespace PadelAlarm.Desktop.Telas
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 Anchor = AnchorStyles.Right,
-                Margin = new Padding(3, 12, 3, 3)
+                Margin = new Padding(3, 18, 0, 0)
             };
             estrutura.Controls.Add(Conteudo, 0, 0);
             estrutura.Controls.Add(_botoes, 0, 1);
@@ -54,9 +56,11 @@ namespace PadelAlarm.Desktop.Telas
 
         protected FlowLayoutPanel Conteudo { get; }
 
+        /// <summary>O primeiro botao e a acao principal.</summary>
         protected Button AdicionarBotao(string texto, Action acao = null)
         {
-            Button botao = Aparencia.CriarBotao(texto);
+            Button botao = Aparencia.CriarBotao(
+                texto, _botoes.Controls.Count == 0 ? EstiloDeBotao.Primario : EstiloDeBotao.Secundario);
             if (acao != null)
             {
                 botao.Click += (remetente, argumentos) => acao();

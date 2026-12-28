@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using PadelAlarm.Core.Application;
+using PadelAlarm.Desktop.Controles;
 using PadelAlarm.Desktop.Desenho;
 using PadelAlarm.Desktop.Mensagens;
 
@@ -17,7 +18,7 @@ namespace PadelAlarm.Desktop.Telas
         private readonly IRegistroDeBips _registro;
         private readonly IRelogio _relogio;
         private readonly DateTimePicker _data = new DateTimePicker { Format = DateTimePickerFormat.Long, Width = 270 };
-        private readonly ListView _lista;
+        private readonly ListaDeRegistros _lista = new ListaDeRegistros { Dock = DockStyle.Fill };
         private readonly Label _vazio;
         private readonly Timer _timer = new Timer { Interval = IntervaloDeLeituraEmMilissegundos };
 
@@ -30,23 +31,14 @@ namespace PadelAlarm.Desktop.Telas
             _relogio = relogio;
             _data.Value = relogio.Agora.Date;
 
-            _lista = new ListView
-            {
-                Dock = DockStyle.Fill,
-                View = View.Details,
-                FullRowSelect = true,
-                GridLines = true,
-                HeaderStyle = ColumnHeaderStyle.Nonclickable,
-                ShowItemToolTips = true
-            };
             _lista.Columns.Add("Hora", 80);
-            _lista.Columns.Add("Situação", 100);
+            _lista.Columns.Add("Situação", 110);
             _lista.Columns.Add("O que aconteceu", 600);
             _lista.ClientSizeChanged += (remetente, argumentos) => AjustarColuna();
 
-            _vazio = new Label { AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(12, 0, 0, 0) };
+            _vazio = new Label { AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(12, 0, 0, 0), ForeColor = Aparencia.TextoSecundario };
 
-            FlowLayoutPanel barra = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(4) };
+            FlowLayoutPanel barra = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(0, 0, 0, 8) };
             barra.Controls.Add(CriarBotao("Dia anterior", () => _data.Value = _data.Value.AddDays(-1)));
             _data.Anchor = AnchorStyles.Left;
             barra.Controls.Add(_data);
@@ -54,7 +46,9 @@ namespace PadelAlarm.Desktop.Telas
             barra.Controls.Add(CriarBotao("Hoje", () => _data.Value = _relogio.Agora.Date));
             barra.Controls.Add(_vazio);
 
-            Controls.Add(_lista);
+            Cartao cartao = new Cartao { Dock = DockStyle.Fill, Padding = new Padding(12, 10, 8, 10) };
+            cartao.Controls.Add(_lista);
+            Controls.Add(cartao);
             Controls.Add(barra);
 
             _data.ValueChanged += (remetente, argumentos) => Atualizar();
@@ -106,7 +100,10 @@ namespace PadelAlarm.Desktop.Telas
             return new ListViewItem(new[] { linha.Hora, linha.Situacao, linha.Descricao })
             {
                 ToolTipText = linha.Descricao,
-                ForeColor = linha.Tocou ? Aparencia.Ligado : linha.Falhou ? Aparencia.Travado : Aparencia.TextoDeAviso
+                ForeColor = linha.Tocou ? Aparencia.LigadoSobMouse : linha.Falhou ? Aparencia.Perigo : Aparencia.TextoDeAviso,
+                BackColor = linha.Tocou
+                    ? Aparencia.FundoLigado
+                    : linha.Falhou ? Aparencia.FundoDePerigo : Aparencia.FundoDeAviso
             };
         }
 

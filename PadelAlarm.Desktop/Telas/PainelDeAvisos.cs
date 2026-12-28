@@ -7,14 +7,15 @@ using PadelAlarm.Desktop.Desenho;
 
 namespace PadelAlarm.Desktop.Telas
 {
-    /// <summary>Faixa amarela no topo, visivel em todas as abas enquanto houver bip que nao vai tocar.</summary>
+    /// <summary>Cartao amarelo no topo, visivel em todas as abas enquanto houver bip que nao vai tocar.</summary>
     internal sealed class PainelDeAvisos : Panel
     {
-        private readonly Label _texto = new Label { AutoSize = true, Location = new Point(10, 6) };
+        private readonly Label _texto = new Label { AutoSize = true, Location = new Point(36, 20), BackColor = Aparencia.FundoDeAviso };
 
         public PainelDeAvisos()
         {
-            BackColor = Aparencia.FundoDeAviso;
+            SetStyle(ControlStyles.ResizeRedraw | ControlStyles.OptimizedDoubleBuffer, true);
+            BackColor = Aparencia.Fundo;
             ForeColor = Aparencia.TextoDeAviso;
             Visible = false;
             Controls.Add(_texto);
@@ -33,10 +34,20 @@ namespace PadelAlarm.Desktop.Telas
             AjustarAltura();
         }
 
+        protected override void OnPaintBackground(PaintEventArgs e)
+        {
+            e.Graphics.Clear(BackColor);
+            int lateral = _texto.Left * 5 / 9;
+            int margem = _texto.Top / 2;
+            Rectangle area = Rectangle.FromLTRB(lateral, margem, Width - lateral, Height);
+            Formas.Desenhar(
+                e.Graphics, area, Font.Height * 0.65F, Aparencia.FundoDeAviso, Aparencia.BordaDeAviso);
+        }
+
         private void AjustarAltura()
         {
             _texto.MaximumSize = new Size(Math.Max(1, ClientSize.Width - (_texto.Left * 2)), 0);
-            Height = _texto.Height + (_texto.Top * 2);
+            Height = _texto.Height + (_texto.Top * 3 / 2);
         }
     }
 }
