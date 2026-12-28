@@ -1,0 +1,16 @@
+PADELALARM
+
+Abrir: dois cliques em PadelAlarm.Desktop.exe. Fechar a janela nao desliga: ele
+continua perto do relogio do Windows. Para desligar, botao direito no icone e
+"Desligar programa".
+
+Abrir sozinho com o Windows: dois cliques em "Iniciar com o Windows.cmd". Se mudar a
+pasta de lugar, rode de novo. Para desfazer, "Nao iniciar com o Windows.cmd".
+
+Levar para outro PC: desligue o programa e copie a pasta inteira. O PC precisa do
+.NET Framework 4.8 (Windows 7: so com Service Pack 1).
+
+O que e seu nesta pasta, para guardar copia:
+  config.json   a grade e todas as configuracoes
+  sons          os sons
+  logs          o registro do que tocou

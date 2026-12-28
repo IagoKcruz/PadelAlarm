@@ -40,7 +40,7 @@ $ligacoes = @(
     @('Telas/(TelaDeLog|LinhaDoLog)|Controles/ListaDeRegistros', @('bip', 'capturas')),
     @('Telas/TelaDeRegras', @('capturas')),
     @('Telas/(JanelaPrincipal|ModoEdicao|FaixaDeEdicao|TelaBase)', @('travado-grade', 'travado-configuracao', 'grade', 'cadastro', 'persistencia', 'capturas')),
-    @('Desktop/Bandeja/', @('persistencia')),
+    @('Desktop/(Bandeja/|Program|Startup/InstanciaUnica)', @('persistencia')),
     @('Desktop/Mensagens/', @('cadastro', 'sons-recusados', 'persistencia')),
     @('Desktop/(Controles|Desenho|Acessibilidade)/', @('capturas', 'grade', 'travado-configuracao', 'dialogo-do-bip')),
     @('UiTests/RoteiroDaGrade', @('grade')),

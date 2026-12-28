@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Linq;
 using System.Windows.Automation;
 using Newtonsoft.Json.Linq;
@@ -27,6 +28,18 @@ namespace PadelAlarm.UiTests
                 Nativo.ClicarNaBandeja(app.Id, Nativo.WmLButtonUp);
                 relatorio.Conferir("clique no icone reabre", Espera.Ate(() => app.Janela != IntPtr.Zero));
                 relatorio.Conferir("reabre com o Modo Edicao desligado", app.Estado("ModoEdicao") == ToggleState.Off);
+
+                relatorio.Titulo("Abrir o programa de novo");
+                Nativo.FecharJanela(app.Janela);
+                Espera.Ate(() => app.Janelas.Count == 0);
+                using (Process segunda = Process.Start(
+                    new ProcessStartInfo(pasta.Executavel) { UseShellExecute = false, WorkingDirectory = pasta.Caminho }))
+                {
+                    GrupoDeProcessos.Incluir(segunda);
+                    relatorio.Conferir("a segunda copia encerra sozinha", segunda.WaitForExit(6000));
+                }
+
+                relatorio.Conferir("e a primeira mostra a janela", Espera.Ate(() => app.Janela != IntPtr.Zero) && !app.Encerrou);
 
                 relatorio.Titulo("Fechar com um dialogo aberto");
                 app.LigarEdicao();
