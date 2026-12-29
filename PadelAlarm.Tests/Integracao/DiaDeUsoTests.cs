@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -167,7 +168,7 @@ namespace PadelAlarm.Tests.Integracao
 
         private static DateTime Em(string hora)
         {
-            return Segunda + TimeSpan.Parse(hora);
+            return Segunda + TimeSpan.Parse(hora, CultureInfo.InvariantCulture);
         }
 
         private Task RodarAsync(DateTime inicio, DateTime fim)

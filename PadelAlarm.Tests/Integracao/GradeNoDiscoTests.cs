@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using PadelAlarm.Core.Application;
@@ -199,7 +200,7 @@ namespace PadelAlarm.Tests.Integracao
         private string[] HorasDosBips(DateTime dia)
         {
             return _app.Grade.ObterBips(dia, dia.AddDays(1))
-                .Select(bip => bip.Momento.ToString("HH:mm"))
+                .Select(bip => bip.Momento.ToString("HH:mm", CultureInfo.InvariantCulture))
                 .ToArray();
         }
     }

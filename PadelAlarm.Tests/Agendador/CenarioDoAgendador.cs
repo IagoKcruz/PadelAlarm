@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -42,7 +43,7 @@ namespace PadelAlarm.Tests.Agendador
         /// <summary>Hora no formato "HH:mm:ss", contada a partir da segunda-feira do cenario.</summary>
         public static DateTime Em(string hora, int dias = 0)
         {
-            return CenarioDeGrade.Segunda.AddDays(dias) + TimeSpan.Parse(hora);
+            return CenarioDeGrade.Segunda.AddDays(dias) + TimeSpan.Parse(hora, CultureInfo.InvariantCulture);
         }
 
         public void IniciarEm(DateTime momento)

@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 
 namespace PadelAlarm.Core.Domain
 {
@@ -105,7 +106,8 @@ namespace PadelAlarm.Core.Domain
 
         public override string ToString()
         {
-            return Inicio.ToString(@"hh\:mm") + "-" + Fim.ToString(@"hh\:mm");
+            return Inicio.ToString(@"hh\:mm", CultureInfo.InvariantCulture)
+                + "-" + Fim.ToString(@"hh\:mm", CultureInfo.InvariantCulture);
         }
 
         private static TimeSpan DistanciaCircular(TimeSpan origem, TimeSpan destino)

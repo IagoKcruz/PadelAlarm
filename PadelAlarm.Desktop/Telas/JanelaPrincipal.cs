@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
 using System.Windows.Forms;
 using PadelAlarm.Core.Application;
 using PadelAlarm.Core.Domain;
@@ -537,7 +538,7 @@ namespace PadelAlarm.Desktop.Telas
         {
             NaThreadDaTela(() =>
             {
-                _ultimoBip = "  ·  último bip " + argumentos.TocadoEm.ToString("HH:mm");
+                _ultimoBip = "  ·  último bip " + argumentos.TocadoEm.ToString("HH:mm", CultureInfo.InvariantCulture);
                 AtualizarEstado();
                 _grade.Atualizar();
                 _log.Atualizar();

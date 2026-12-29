@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using PadelAlarm.Core.Application;
 using PadelAlarm.Core.Domain;
 using PadelAlarm.Tests.Apoio;
@@ -20,9 +21,9 @@ namespace PadelAlarm.Tests
         {
             DateTime agora = CenarioDeGrade.Segunda + CenarioDeGrade.Hora(hora);
 
-            Assert.Equal(atual, Atual(agora)?.Inicio.ToString("HH:mm"));
+            Assert.Equal(atual, Atual(agora)?.Inicio.ToString("HH:mm", CultureInfo.InvariantCulture));
             HorarioNaData seguinte = HorarioDoMomento.ObterProximo(_cenario.Configuracao.Atual.Grade, agora);
-            Assert.Equal(proximo, seguinte.Inicio.ToString("HH:mm"));
+            Assert.Equal(proximo, seguinte.Inicio.ToString("HH:mm", CultureInfo.InvariantCulture));
             Assert.True(seguinte.Inicio > agora);
         }
 

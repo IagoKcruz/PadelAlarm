@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using PadelAlarm.Core.Application;
 using PadelAlarm.Core.Domain;
@@ -63,7 +64,7 @@ namespace PadelAlarm.Tests
             IEnumerable<string> preFinais = _cenario.Grade
                 .ObterBips(CenarioDeGrade.Segunda, CenarioDeGrade.Segunda.Add(CenarioDeGrade.Hora("07:15")))
                 .Where(bip => bip.Tipo == TipoBip.PreFinal)
-                .Select(bip => bip.Momento.ToString("HH:mm"));
+                .Select(bip => bip.Momento.ToString("HH:mm", CultureInfo.InvariantCulture));
 
             Assert.Equal(esperado == null ? new string[0] : new[] { esperado }, preFinais);
         }

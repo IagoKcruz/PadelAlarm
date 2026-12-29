@@ -347,7 +347,10 @@ namespace PadelAlarm.Tests.Agendador
 
             Assert.Equal(tocou, _cenario.Audio.Tocados.Count);
             Assert.Equal(anotou, _cenario.Contar("NAO TOCOU"));
-            Assert.Equal(anotou, _cenario.Linhas().Count(linha => linha.EndsWith("o PadelAlarm estava fechado")));
+            Assert.Equal(
+                anotou,
+                _cenario.Linhas().Count(
+                    linha => linha.EndsWith("o PadelAlarm estava fechado", StringComparison.Ordinal)));
         }
 
         [Fact]

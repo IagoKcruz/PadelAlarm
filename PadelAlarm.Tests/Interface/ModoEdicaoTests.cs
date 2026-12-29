@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
@@ -191,7 +192,7 @@ namespace PadelAlarm.Tests.Interface
                 .Where(controle => controle is ITravavel && !(controle is Botao))
                 .Select(controle => controle is CheckBox
                     ? ((CheckBox)controle).Checked.ToString()
-                    : controle is BarraDeVolume ? ((BarraDeVolume)controle).Valor.ToString() : controle.Text)
+                    : controle is BarraDeVolume ? ((BarraDeVolume)controle).Valor.ToString(CultureInfo.InvariantCulture) : controle.Text)
                 .ToList();
         }
 

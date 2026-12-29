@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using PadelAlarm.Core.Domain;
 using PadelAlarm.Tests.Apoio;
@@ -18,7 +19,7 @@ namespace PadelAlarm.Tests
 
             Assert.Equal(
                 new[] { "07:05 PreFinal", "07:15 Final", "08:20 PreFinal", "08:30 Final" },
-                bips.Select(bip => bip.Momento.ToString("HH:mm") + " " + bip.Tipo));
+                bips.Select(bip => bip.Momento.ToString("HH:mm", CultureInfo.InvariantCulture) + " " + bip.Tipo));
             Assert.Equal(ConfiguracaoBip.SomPreFinalPadrao, bips[0].Som);
             Assert.Equal(ConfiguracaoBip.SomFinalPadrao, bips[1].Som);
         }

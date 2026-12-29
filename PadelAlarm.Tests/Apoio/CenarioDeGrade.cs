@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using PadelAlarm.Core.Application;
 using PadelAlarm.Core.Domain;
 
@@ -34,7 +35,7 @@ namespace PadelAlarm.Tests.Apoio
 
         public static TimeSpan Hora(string texto)
         {
-            return TimeSpan.Parse(texto);
+            return TimeSpan.Parse(texto, CultureInfo.InvariantCulture);
         }
 
         public ConfiguracaoBip Efetiva(int horarioId, DiaDaSemana dia)
