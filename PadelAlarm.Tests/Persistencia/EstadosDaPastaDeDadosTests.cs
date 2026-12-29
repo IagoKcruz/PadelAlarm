@@ -28,13 +28,21 @@ namespace PadelAlarm.Tests.Persistencia
             new Regra(Origem.Ausente, Nao, Nao, Nao, Sim, Pasta.Alternativa, "gravação nessa pasta"),
             new Regra(
                 Origem.Ausente, Nao, Nao, Sim, Sim, Pasta.Alternativa, "já tinha outra grade", "gravação nessa pasta"),
-            new Regra(Origem.Lista, Tanto, Sim, Tanto, Tanto, Pasta.Alternativa),
+            new Regra(Origem.Lista, Tanto, Sim, Tanto, Sim, Pasta.Alternativa),
+            new Regra(Origem.Lista, Tanto, Sim, Sim, Nao, Pasta.Alternativa, "levou para lá"),
+            new Regra(Origem.Lista, Tanto, Sim, Nao, Nao, Pasta.Alternativa),
             new Regra(Origem.Lista, Tanto, Nao, Tanto, Sim, Pasta.Alternativa, "gravação nessa pasta"),
-            new Regra(Origem.Lista, Tanto, Nao, Tanto, Nao, Pasta.Programa, "pode ser antiga"),
-            new Regra(Origem.Ilegivel, Tanto, Sim, Tanto, Tanto, Pasta.Alternativa, "não conseguiu conferir"),
+            new Regra(Origem.Lista, Tanto, Nao, Sim, Nao, Pasta.Programa, "nem conseguiu levar"),
+            new Regra(Origem.Lista, Sim, Nao, Nao, Nao, Pasta.Programa),
+            new Regra(Origem.Lista, Nao, Nao, Nao, Nao, Pasta.Programa, "nem levar os dados"),
+            new Regra(Origem.Ilegivel, Tanto, Sim, Tanto, Sim, Pasta.Alternativa, "não conseguiu conferir"),
+            new Regra(Origem.Ilegivel, Tanto, Sim, Sim, Nao, Pasta.Alternativa, "levou para lá"),
+            new Regra(Origem.Ilegivel, Tanto, Sim, Nao, Nao, Pasta.Alternativa),
             new Regra(
                 Origem.Ilegivel, Tanto, Nao, Tanto, Sim, Pasta.Alternativa, "não conseguiu conferir", "gravação nessa pasta"),
-            new Regra(Origem.Ilegivel, Tanto, Nao, Tanto, Nao, Pasta.Programa, "pode ser antiga")
+            new Regra(Origem.Ilegivel, Tanto, Nao, Sim, Nao, Pasta.Programa, "nem conseguiu levar"),
+            new Regra(Origem.Ilegivel, Sim, Nao, Nao, Nao, Pasta.Programa),
+            new Regra(Origem.Ilegivel, Nao, Nao, Nao, Nao, Pasta.Programa, "nem levar os dados")
         };
 
         private readonly PastaTemporaria _raiz = new PastaTemporaria();
@@ -114,8 +122,8 @@ namespace PadelAlarm.Tests.Persistencia
             Assert.All(regra.Avisos.Zip(caminhos.Avisos, Tuple.Create), par => Assert.Contains(par.Item1, par.Item2));
             Assert.Equal(caminhos.Avisos, registro.Take(caminhos.Avisos.Count));
 
-            // Nenhuma grade que existia muda, e so a primeira ida para a alternativa copia a do programa.
-            bool copia = origem == Origem.Ausente && !programaGrava && alternativaGrava && gradeNoPrograma;
+            // Nenhuma grade que existia muda; a do programa so preenche a falta da outra.
+            bool copia = (origem != Origem.Ausente || !programaGrava) && alternativaGrava && gradeNoPrograma;
             Assert.Equal(gradeNoPrograma ? "do programa" : null, LerGrade(_programa));
             string semGradePropria = copia ? "do programa" : null;
             Assert.Equal(gradeNaAlternativa ? "da alternativa" : semGradePropria, LerGrade(_alternativa));

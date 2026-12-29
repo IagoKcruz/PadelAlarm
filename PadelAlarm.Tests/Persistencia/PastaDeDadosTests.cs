@@ -77,15 +77,37 @@ namespace PadelAlarm.Tests.Persistencia
         }
 
         [Fact]
-        public void DaSegundaVezNaoRessuscitaAGradeVelha()
+        public void GradeQueSumiuDaAlternativaVoltaDoProgramaComAvisoUmaVez()
         {
             AbrirSemPermissao();
             File.Delete(_alternativa.ArquivoDeConfiguracao);
 
-            Assert.Equal(_alternativa.PastaBase, AbrirSemPermissao().PastaBase);
+            Assert.Contains("levou para lá", Assert.Single(AbrirSemPermissao().Avisos));
 
-            Assert.False(File.Exists(_alternativa.ArquivoDeConfiguracao));
+            Assert.Equal("grade", File.ReadAllText(_alternativa.ArquivoDeConfiguracao));
             Assert.Single(File.ReadAllLines(_alternativa.ArquivoDeOrigem));
+            Assert.Empty(AbrirSemPermissao().Avisos);
+        }
+
+        [Fact]
+        public void GradeEditadaNoProgramaSegueParaAAlternativaQuandoElaELiberada()
+        {
+            AbrirSemPermissao();
+            File.Delete(_alternativa.ArquivoDeConfiguracao);
+            NegarGravacao(_alternativa);
+            PermitirGravacao(_programa);
+
+            CaminhosDoApp primeira = Preparar(Localizar());
+            Assert.Equal(_programa.PastaBase, primeira.PastaBase);
+            Assert.Single(primeira.Avisos);
+            File.WriteAllText(primeira.ArquivoDeConfiguracao, "grade editada");
+
+            PermitirGravacao(_alternativa);
+            CaminhosDoApp segunda = Preparar(Localizar());
+
+            Assert.Equal(_alternativa.PastaBase, segunda.PastaBase);
+            Assert.Contains("levou para lá", Assert.Single(segunda.Avisos));
+            Assert.Equal("grade editada", File.ReadAllText(segunda.ArquivoDeConfiguracao));
         }
 
         [Fact]
