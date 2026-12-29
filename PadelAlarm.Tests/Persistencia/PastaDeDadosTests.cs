@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Security.AccessControl;
@@ -19,7 +18,6 @@ namespace PadelAlarm.Tests.Persistencia
         private readonly PastaTemporaria _raiz = new PastaTemporaria();
         private readonly CaminhosDoApp _programa;
         private readonly CaminhosDoApp _alternativa;
-        private IReadOnlyList<string> _registro;
 
         public PastaDeDadosTests()
         {
@@ -47,21 +45,21 @@ namespace PadelAlarm.Tests.Persistencia
         public void PastaComPermissaoEUsadaSemDeixarRastro()
         {
             PastaDeDados dados = Localizar();
-
-            Assert.False(dados.UsaAlternativa);
             Assert.False(dados.PrecisaDaTravaDosDados);
-            Assert.Equal(_programa.PastaBase, Preparar(dados).PastaBase);
-            Assert.Empty(_registro);
+
+            CaminhosDoApp caminhos = Preparar(dados);
+
+            Assert.Equal(_programa.PastaBase, caminhos.PastaBase);
+            Assert.Empty(caminhos.Avisos);
             Assert.False(Directory.Exists(_alternativa.PastaBase));
             Assert.Equal(new[] { _programa.ArquivoDeConfiguracao }, Directory.GetFiles(_programa.PastaBase));
         }
 
         [Fact]
-        public void SemPermissaoLevaTudoEAvisaSoNoLog()
+        public void PrimeiraVezSemPermissaoLevaTudo()
         {
             NegarGravacao(_programa);
             PastaDeDados dados = Localizar();
-            Assert.True(dados.UsaAlternativa);
             Assert.True(dados.PrecisaDaTravaDosDados);
             Assert.False(Directory.Exists(_alternativa.PastaBase));
 
@@ -69,49 +67,13 @@ namespace PadelAlarm.Tests.Persistencia
 
             Assert.Equal(_alternativa.PastaBase, caminhos.PastaBase);
             Assert.Empty(caminhos.Avisos);
-            Assert.Contains(_alternativa.PastaBase, Assert.Single(_registro));
             Assert.Equal("grade", File.ReadAllText(_alternativa.ArquivoDeConfiguracao));
             Assert.Equal("marcador", File.ReadAllText(_alternativa.MarcadorDeVerificacao));
             Assert.Equal("som", File.ReadAllText(Som(_alternativa, "gongo.wav")));
-            Assert.Equal("grade", File.ReadAllText(_programa.ArquivoDeConfiguracao));
         }
 
         [Fact]
-        public void GradeQueSumiuDaAlternativaVoltaDoProgramaComAvisoUmaVez()
-        {
-            AbrirSemPermissao();
-            File.Delete(_alternativa.ArquivoDeConfiguracao);
-
-            Assert.Contains("levou para lá", Assert.Single(AbrirSemPermissao().Avisos));
-
-            Assert.Equal("grade", File.ReadAllText(_alternativa.ArquivoDeConfiguracao));
-            Assert.Single(File.ReadAllLines(_alternativa.ArquivoDeOrigem));
-            Assert.Empty(AbrirSemPermissao().Avisos);
-        }
-
-        [Fact]
-        public void GradeEditadaNoProgramaSegueParaAAlternativaQuandoElaELiberada()
-        {
-            AbrirSemPermissao();
-            File.Delete(_alternativa.ArquivoDeConfiguracao);
-            NegarGravacao(_alternativa);
-            PermitirGravacao(_programa);
-
-            CaminhosDoApp primeira = Preparar(Localizar());
-            Assert.Equal(_programa.PastaBase, primeira.PastaBase);
-            Assert.Single(primeira.Avisos);
-            File.WriteAllText(primeira.ArquivoDeConfiguracao, "grade editada");
-
-            PermitirGravacao(_alternativa);
-            CaminhosDoApp segunda = Preparar(Localizar());
-
-            Assert.Equal(_alternativa.PastaBase, segunda.PastaBase);
-            Assert.Contains("levou para lá", Assert.Single(segunda.Avisos));
-            Assert.Equal("grade editada", File.ReadAllText(segunda.ArquivoDeConfiguracao));
-        }
-
-        [Fact]
-        public void PrimeiraCopiaInterrompidaERetomada()
+        public void PrimeiraCopiaInterrompidaRecomeca()
         {
             Directory.CreateDirectory(_alternativa.PastaSons);
             File.WriteAllText(_alternativa.ArquivoDeConfiguracao + ".tmp", "gra");
@@ -119,76 +81,34 @@ namespace PadelAlarm.Tests.Persistencia
             Assert.Empty(AbrirSemPermissao().Avisos);
 
             Assert.Equal("grade", File.ReadAllText(_alternativa.ArquivoDeConfiguracao));
-            Assert.True(File.Exists(_alternativa.ArquivoDeOrigem));
         }
 
         [Fact]
-        public void AbertoComoAdministradorContinuaNaMesmaGrade()
+        public void GradePresaNaPrimeiraVezNaoComecaUmaVaziaNaAlternativa()
         {
-            AbrirSemPermissao();
-            PermitirGravacao(_programa);
-
-            Assert.True(Localizar().UsaAlternativa);
-        }
-
-        [Fact]
-        public void OrigemIlegivelContaComoJaUsada()
-        {
-            AbrirSemPermissao();
-            PermitirGravacao(_programa);
-            File.WriteAllText(_alternativa.ArquivoDeConfiguracao, "grade nova");
-
-            using (File.Open(_alternativa.ArquivoDeOrigem, FileMode.Open, FileAccess.Read, FileShare.None))
+            using (File.Open(_programa.ArquivoDeConfiguracao, FileMode.Open, FileAccess.Read, FileShare.None))
             {
-                PastaDeDados dados = Localizar();
-                Assert.True(dados.UsaAlternativa);
-                CaminhosDoApp caminhos = Preparar(dados);
-                Assert.Equal(_alternativa.PastaBase, caminhos.PastaBase);
-                Assert.Contains("não conseguiu conferir", Assert.Single(caminhos.Avisos));
+                CaminhosDoApp caminhos = AbrirSemPermissao();
+                Assert.Equal(_programa.PastaBase, caminhos.PastaBase);
+                Assert.Contains("Nenhuma alteração", Assert.Single(caminhos.Avisos));
             }
 
-            Assert.Equal("grade nova", File.ReadAllText(_alternativa.ArquivoDeConfiguracao));
-        }
-
-        [Fact]
-        public void SemConseguirGravarAOrigemContinuaNaAlternativa()
-        {
-            // Uma pasta com o nome do arquivo impede grava-lo.
-            Directory.CreateDirectory(_alternativa.ArquivoDeOrigem);
-
-            CaminhosDoApp caminhos = AbrirSemPermissao();
-
-            Assert.Equal(_alternativa.PastaBase, caminhos.PastaBase);
-            Assert.Contains("não terminou", Assert.Single(caminhos.Avisos));
-            Assert.Equal(caminhos.Avisos[0], _registro[0]);
+            Assert.Empty(AbrirSemPermissao().Avisos);
             Assert.Equal("grade", File.ReadAllText(_alternativa.ArquivoDeConfiguracao));
         }
 
         [Fact]
-        public void OutraCopiaDoProgramaNaoEPuxadaParaAAlternativa()
+        public void MarcadorQueNaoPodeSerCopiadoNaoImpedeAGrade()
         {
-            AbrirSemPermissao();
-            string outra = Path.Combine(_raiz.Caminho, "outra");
-            Directory.CreateDirectory(outra);
+            // Uma pasta com o nome do arquivo impede grava-lo.
+            Directory.CreateDirectory(_alternativa.MarcadorDeVerificacao);
 
-            Assert.False(PastaDeDados.Localizar(outra, _alternativa.PastaBase).UsaAlternativa);
-        }
-
-        [Fact]
-        public void NaoSobrescreveAGradeQueJaEstaNaAlternativaEAvisaNaTela()
-        {
-            Directory.CreateDirectory(_alternativa.PastaBase);
-            File.WriteAllText(_alternativa.ArquivoDeConfiguracao, "de outra copia");
-
-            CaminhosDoApp caminhos = AbrirSemPermissao();
-
-            Assert.Equal("de outra copia", File.ReadAllText(_alternativa.ArquivoDeConfiguracao));
-            Assert.Contains("já tinha outra grade", Assert.Single(caminhos.Avisos));
             Assert.Empty(AbrirSemPermissao().Avisos);
+            Assert.True(File.Exists(_alternativa.ArquivoDeConfiguracao));
         }
 
         [Fact]
-        public void SemConseguirLevarAGradeLeAOriginalEAvisaNaTela()
+        public void AlternativaQueNaoPodeSerCriadaDeixaAGradeDoProgramaParaLeitura()
         {
             // Um arquivo com o nome da pasta impede cria-la.
             Directory.CreateDirectory(Path.GetDirectoryName(_alternativa.PastaBase));
@@ -197,37 +117,47 @@ namespace PadelAlarm.Tests.Persistencia
             CaminhosDoApp caminhos = AbrirSemPermissao();
 
             Assert.Equal(_programa.PastaBase, caminhos.PastaBase);
-            Assert.Contains("uma das duas pastas", Assert.Single(caminhos.Avisos));
+            Assert.Contains("Nenhuma alteração", Assert.Single(caminhos.Avisos));
         }
 
         [Fact]
-        public void AlternativaQueDeixouDeAceitarGravacaoContinuaEmUsoEOAvisoSoFalaDela()
+        public void AbertoComoAdministradorAvisaQueAGradeEOutra()
         {
             AbrirSemPermissao();
-            NegarGravacao(_alternativa);
+            PermitirGravacao(_programa);
+            Assert.Empty(Preparar(Localizar()).Avisos);
+
+            File.WriteAllText(_alternativa.ArquivoDeConfiguracao, "grade editada");
+            CaminhosDoApp caminhos = Preparar(Localizar());
+
+            Assert.Equal(_programa.PastaBase, caminhos.PastaBase);
+            Assert.Contains("administrador", Assert.Single(caminhos.Avisos));
+            Assert.Equal("grade editada", File.ReadAllText(_alternativa.ArquivoDeConfiguracao));
+        }
+
+        [Theory]
+        [InlineData("config.json.bak")]
+        [InlineData("config.json.bak.1")]
+        [InlineData("config.v2.bak.json")]
+        public void QualquerCopiaDeSegurancaMostraQueNaoEAPrimeiraVez(string copia)
+        {
+            Directory.CreateDirectory(_alternativa.PastaBase);
+            File.WriteAllText(Path.Combine(_alternativa.PastaBase, copia), "copia");
 
             CaminhosDoApp caminhos = AbrirSemPermissao();
 
-            Assert.Equal(_alternativa.PastaBase, caminhos.PastaBase);
-            string aviso = Assert.Single(caminhos.Avisos);
-            Assert.Contains("gravação nessa pasta", aviso);
-            Assert.Contains(_alternativa.PastaBase, aviso);
-            Assert.DoesNotContain(_programa.PastaBase, aviso);
+            Assert.Contains(Path.Combine(_alternativa.PastaBase, copia), Assert.Single(caminhos.Avisos));
+            Assert.False(File.Exists(_alternativa.ArquivoDeConfiguracao));
         }
 
         [Fact]
-        public void OutraGradeEFaltaDeGravacaoAparecemJuntas()
+        public void ProgramaInstaladoNaPropriaAlternativaUsaATravaDosDados()
         {
-            Directory.CreateDirectory(_alternativa.PastaBase);
-            File.WriteAllText(_alternativa.ArquivoDeConfiguracao, "de outra copia");
-            NegarGravacao(_alternativa);
+            PastaDeDados dados = PastaDeDados.Localizar(
+                _programa.PastaBase, _programa.PastaBase.TrimEnd('\\').ToUpperInvariant());
 
-            CaminhosDoApp caminhos = AbrirSemPermissao();
-
-            Assert.Equal(_alternativa.PastaBase, caminhos.PastaBase);
-            Assert.Equal(2, caminhos.Avisos.Count);
-            Assert.Contains(caminhos.Avisos, aviso => aviso.Contains("já tinha outra grade"));
-            Assert.Contains(caminhos.Avisos, aviso => aviso.Contains("gravação nessa pasta"));
+            Assert.True(dados.PrecisaDaTravaDosDados);
+            Assert.Empty(Preparar(dados).Avisos);
         }
 
         [Fact]
@@ -246,42 +176,6 @@ namespace PadelAlarm.Tests.Persistencia
 
             Assert.False(new FileInfo(_alternativa.ArquivoDeConfiguracao).IsReadOnly);
             Assert.False(new FileInfo(_alternativa.MarcadorDeVerificacao).IsReadOnly);
-        }
-
-        [Fact]
-        public void ProgramaInstaladoNaPropriaAlternativaEInstalacaoComum()
-        {
-            NegarGravacao(_programa);
-
-            PastaDeDados dados = PastaDeDados.Localizar(
-                _programa.PastaBase, _programa.PastaBase.TrimEnd('\\').ToUpperInvariant());
-
-            Assert.False(dados.UsaAlternativa);
-            Assert.True(dados.PrecisaDaTravaDosDados);
-        }
-
-        [Fact]
-        public void GradePresaNaPrimeiraVezNaoComecaUmaVaziaNaAlternativa()
-        {
-            using (File.Open(_programa.ArquivoDeConfiguracao, FileMode.Open, FileAccess.Read, FileShare.None))
-            {
-                CaminhosDoApp caminhos = AbrirSemPermissao();
-                Assert.Equal(_programa.PastaBase, caminhos.PastaBase);
-                Assert.Contains("nem levar os dados", Assert.Single(caminhos.Avisos));
-            }
-
-            Assert.Empty(AbrirSemPermissao().Avisos);
-            Assert.Equal("grade", File.ReadAllText(_alternativa.ArquivoDeConfiguracao));
-        }
-
-        [Fact]
-        public void MarcadorQueNaoPodeSerCopiadoNaoInterrompeAMudanca()
-        {
-            // Uma pasta com o nome do arquivo impede grava-lo.
-            Directory.CreateDirectory(_alternativa.MarcadorDeVerificacao);
-
-            Assert.Empty(AbrirSemPermissao().Avisos);
-            Assert.True(File.Exists(_alternativa.ArquivoDeOrigem));
         }
 
         [Fact]
@@ -367,9 +261,9 @@ namespace PadelAlarm.Tests.Persistencia
             }
         }
 
-        private CaminhosDoApp Preparar(PastaDeDados dados)
+        private static CaminhosDoApp Preparar(PastaDeDados dados)
         {
-            return dados.Preparar(PermissaoDaPasta.LiberarParaTodos, out _registro);
+            return dados.Preparar(PermissaoDaPasta.LiberarParaTodos);
         }
 
         private static void NegarGravacao(CaminhosDoApp caminhos)

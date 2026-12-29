@@ -42,12 +42,6 @@ namespace PadelAlarm.Core.Application
             get { return Path.Combine(PastaBase, "config.json"); }
         }
 
-        /// <summary>So existe na pasta alternativa: diz de quais pastas de executavel vieram os dados.</summary>
-        public string ArquivoDeOrigem
-        {
-            get { return Path.Combine(PastaBase, "origem.txt"); }
-        }
-
         public string PastaSons
         {
             get { return Path.Combine(PastaBase, "sons"); }
@@ -80,6 +74,12 @@ namespace PadelAlarm.Core.Application
         {
             return Path.Combine(
                 PastaBase, "config.v" + versao.ToString(CultureInfo.InvariantCulture) + ".bak.json");
+        }
+
+        /// <summary>Toda copia anterior do config.json: os backups de versao e os .bak de arquivo com defeito.</summary>
+        public IReadOnlyList<string> ListarCopiasDaConfiguracao()
+        {
+            return Directory.GetFiles(PastaBase, "config*.bak*");
         }
 
         public IReadOnlyList<string> ListarBackupsDeVersao()

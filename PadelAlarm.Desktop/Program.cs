@@ -1,5 +1,5 @@
 using System;
-using System.Collections.Generic;
+using System.Globalization;
 using System.Windows.Forms;
 using Microsoft.Extensions.DependencyInjection;
 using PadelAlarm.Core.Application;
@@ -15,6 +15,8 @@ namespace PadelAlarm.Desktop
         private const string AvisoDeOutraCopia =
             "O PadelAlarm já está aberto em outro usuário do Windows ou em outra pasta deste computador. Use "
             + "\"Desligar programa\" nele antes de abrir este.";
+
+        private const string RegistroDaPasta = "Programa aberto. A grade, os sons e o registro ficam em {0}.";
 
         [STAThread]
         private static void Main()
@@ -58,7 +60,7 @@ namespace PadelAlarm.Desktop
 
         private static void Executar(PastaDeDados dados, InstanciaUnica instancia)
         {
-            CaminhosDoApp caminhos = dados.Preparar(PermissaoDaPasta.LiberarParaTodos, out IReadOnlyList<string> avisos);
+            CaminhosDoApp caminhos = dados.Preparar(PermissaoDaPasta.LiberarParaTodos);
             using (ServiceProvider provider = ConfiguradorDeServicos.Criar(caminhos))
             {
                 IRegistroDeBips registro = provider.GetRequiredService<IRegistroDeBips>();
@@ -73,7 +75,8 @@ namespace PadelAlarm.Desktop
                 AppDomain.CurrentDomain.UnhandledException += (remetente, argumentos) =>
                     registro.RegistrarFalha("Erro que encerrou o programa: " + argumentos.ExceptionObject);
 
-                foreach (string aviso in avisos)
+                registro.RegistrarAviso(string.Format(CultureInfo.CurrentCulture, RegistroDaPasta, caminhos.PastaBase));
+                foreach (string aviso in caminhos.Avisos)
                 {
                     registro.RegistrarAviso(aviso);
                 }

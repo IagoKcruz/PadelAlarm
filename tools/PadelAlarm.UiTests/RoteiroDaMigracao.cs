@@ -26,6 +26,7 @@ namespace PadelAlarm.UiTests
                 string mudou = Diferencas.Listar(antigo, SemFinalLigado(migrado));
                 relatorio.Conferir("so a versao e o campo finalLigado mudam", mudou == "versao versaoDoEsquema", mudou);
                 string log = pasta.LerLog();
+                relatorio.Conferir("registra a pasta em uso", log.Contains("ficam em " + pasta.Caminho), log);
                 relatorio.Conferir("registra os dois saltos sem marcar falha",
                     log.Contains("da versão 1 para a 2") && log.Contains("da versão 2 para a 3") && !log.Contains("FALHA"), log);
                 relatorio.Conferir("a tela mostra a celula travada", app.Estado("Terca-1-Cadeado") == ToggleState.On

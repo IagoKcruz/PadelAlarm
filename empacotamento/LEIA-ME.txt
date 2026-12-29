@@ -16,10 +16,12 @@ O que e seu nesta pasta, para guardar copia:
   logs          o registro do que tocou
 
 Se o Windows nao deixar gravar nesta pasta (acontece em Program Files), os tres ficam
-em C:\ProgramData\PadelAlarm. A aba "Registro de bips" diz a cada abertura quando for
-esse o caso. Para trocar de PC: desligue o programa, copie esta pasta para um lugar que
-aceite gravacao, como C:\PadelAlarm, e copie config.json e sons do ProgramData para
-dentro dela, por cima dos que estiverem la.
+em C:\ProgramData\PadelAlarm. A aba "Registro de bips" diz, a cada abertura, qual pasta
+esta em uso. Nesse caso:
+  - nao abra o programa como administrador: ele usaria a grade desta pasta, que e outra;
+  - para trocar de PC, desligue o programa, copie esta pasta para um lugar que aceite
+    gravacao, como C:\PadelAlarm, e copie config.json e sons do ProgramData para dentro
+    dela, por cima dos que estiverem la.
 
 Voltar para a versao anterior do programa: ela nao entende o config.json novo e abriria
 sem a grade. Antes de abrir a versao anterior, com o programa desligado, guarde o

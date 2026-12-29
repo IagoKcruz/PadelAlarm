@@ -9,8 +9,8 @@ using Xunit;
 namespace PadelAlarm.Tests.Persistencia
 {
     /// <summary>
-    /// As 48 combinacoes de permissao, config.json e origem.txt. A tabela e a especificacao: um caso sem linha, ou com
-    /// duas, falha.
+    /// As 32 combinacoes de permissao, config.json e copia de seguranca. A tabela e a especificacao: um caso sem linha,
+    /// ou com duas, falha.
     /// </summary>
     public sealed class EstadosDaPastaDeDadosTests : IDisposable
     {
@@ -19,30 +19,14 @@ namespace PadelAlarm.Tests.Persistencia
 
         private static readonly Regra[] Tabela =
         {
-            // origem, programa grava, alternativa grava, grade no programa, grade na alternativa => pasta e avisos
-            new Regra(Origem.Ausente, Sim, Tanto, Tanto, Tanto, Pasta.Programa),
-            new Regra(Origem.Ausente, Nao, Sim, Tanto, Nao, Pasta.Alternativa),
-            new Regra(Origem.Ausente, Nao, Sim, Nao, Sim, Pasta.Alternativa),
-            new Regra(Origem.Ausente, Nao, Sim, Sim, Sim, Pasta.Alternativa, "já tinha outra grade"),
-            new Regra(Origem.Ausente, Nao, Nao, Tanto, Nao, Pasta.Programa, "nem levar os dados"),
-            new Regra(Origem.Ausente, Nao, Nao, Nao, Sim, Pasta.Alternativa, "gravação nessa pasta"),
-            new Regra(
-                Origem.Ausente, Nao, Nao, Sim, Sim, Pasta.Alternativa, "já tinha outra grade", "gravação nessa pasta"),
-            new Regra(Origem.Lista, Tanto, Sim, Tanto, Sim, Pasta.Alternativa),
-            new Regra(Origem.Lista, Tanto, Sim, Sim, Nao, Pasta.Alternativa, "levou para lá"),
-            new Regra(Origem.Lista, Tanto, Sim, Nao, Nao, Pasta.Alternativa),
-            new Regra(Origem.Lista, Tanto, Nao, Tanto, Sim, Pasta.Alternativa, "gravação nessa pasta"),
-            new Regra(Origem.Lista, Tanto, Nao, Sim, Nao, Pasta.Programa, "nem conseguiu levar"),
-            new Regra(Origem.Lista, Sim, Nao, Nao, Nao, Pasta.Programa),
-            new Regra(Origem.Lista, Nao, Nao, Nao, Nao, Pasta.Programa, "nem levar os dados"),
-            new Regra(Origem.Ilegivel, Tanto, Sim, Tanto, Sim, Pasta.Alternativa, "não conseguiu conferir"),
-            new Regra(Origem.Ilegivel, Tanto, Sim, Sim, Nao, Pasta.Alternativa, "levou para lá"),
-            new Regra(Origem.Ilegivel, Tanto, Sim, Nao, Nao, Pasta.Alternativa),
-            new Regra(
-                Origem.Ilegivel, Tanto, Nao, Tanto, Sim, Pasta.Alternativa, "não conseguiu conferir", "gravação nessa pasta"),
-            new Regra(Origem.Ilegivel, Tanto, Nao, Sim, Nao, Pasta.Programa, "nem conseguiu levar"),
-            new Regra(Origem.Ilegivel, Sim, Nao, Nao, Nao, Pasta.Programa),
-            new Regra(Origem.Ilegivel, Nao, Nao, Nao, Nao, Pasta.Programa, "nem levar os dados")
+            // programa grava, alternativa grava, grade no programa, grade na alternativa, .bak na alternativa
+            new Regra(Pasta.Programa, null, Sim, Tanto, Tanto, Nao, Tanto),
+            new Regra(Pasta.Programa, "há outra em", Sim, Tanto, Tanto, Sim, Tanto),
+            new Regra(Pasta.Alternativa, null, Nao, Sim, Tanto, Sim, Tanto),
+            new Regra(Pasta.Alternativa, null, Nao, Sim, Tanto, Nao, Nao),
+            new Regra(Pasta.Alternativa, "config.json.bak", Nao, Sim, Tanto, Nao, Sim),
+            new Regra(Pasta.Alternativa, "Nenhuma alteração", Nao, Nao, Tanto, Sim, Tanto),
+            new Regra(Pasta.Programa, "Nenhuma alteração", Nao, Nao, Tanto, Nao, Tanto)
         };
 
         private readonly PastaTemporaria _raiz = new PastaTemporaria();
@@ -57,34 +41,30 @@ namespace PadelAlarm.Tests.Persistencia
             Directory.CreateDirectory(_alternativa.PastaBase);
         }
 
-        /// <summary>A condicao nao importa naquela linha da tabela.</summary>
-        private static bool? Tanto
-        {
-            get { return null; }
-        }
-
-        public enum Origem
-        {
-            Ausente,
-            Lista,
-            Ilegivel
-        }
-
         private enum Pasta
         {
             Programa,
             Alternativa
         }
 
+        /// <summary>A condicao nao importa naquela linha da tabela.</summary>
+        private static bool? Tanto
+        {
+            get { return null; }
+        }
+
         public static IEnumerable<object[]> Combinacoes()
         {
             bool[] opcoes = { Sim, Nao };
-            return from origem in new[] { Origem.Ausente, Origem.Lista, Origem.Ilegivel }
-                   from programaGrava in opcoes
+            return from programaGrava in opcoes
                    from alternativaGrava in opcoes
                    from gradeNoPrograma in opcoes
                    from gradeNaAlternativa in opcoes
-                   select new object[] { origem, programaGrava, alternativaGrava, gradeNoPrograma, gradeNaAlternativa };
+                   from copiaNaAlternativa in opcoes
+                   select new object[]
+                   {
+                       programaGrava, alternativaGrava, gradeNoPrograma, gradeNaAlternativa, copiaNaAlternativa
+                   };
         }
 
         public void Dispose()
@@ -97,35 +77,31 @@ namespace PadelAlarm.Tests.Persistencia
         [Theory]
         [MemberData(nameof(Combinacoes))]
         public void SegueATabela(
-            Origem origem,
             bool programaGrava,
             bool alternativaGrava,
             bool gradeNoPrograma,
-            bool gradeNaAlternativa)
+            bool gradeNaAlternativa,
+            bool copiaNaAlternativa)
         {
             Regra regra = Tabela.Single(item => item.Vale(
-                origem, programaGrava, alternativaGrava, gradeNoPrograma, gradeNaAlternativa));
-            Montar(origem, programaGrava, alternativaGrava, gradeNoPrograma, gradeNaAlternativa);
+                programaGrava, alternativaGrava, gradeNoPrograma, gradeNaAlternativa, copiaNaAlternativa));
+            CriarSe(gradeNoPrograma, _programa.ArquivoDeConfiguracao, "do programa");
+            CriarSe(gradeNaAlternativa, _alternativa.ArquivoDeConfiguracao, "da alternativa");
+            CriarSe(copiaNaAlternativa, _alternativa.ArquivoDeConfiguracao + ".bak", "copia");
+            NegarSe(!programaGrava, _programa.PastaBase);
+            NegarSe(!alternativaGrava, _alternativa.PastaBase);
 
-            CaminhosDoApp caminhos;
-            IReadOnlyList<string> registro;
-            using (origem == Origem.Ilegivel
-                ? File.Open(_alternativa.ArquivoDeOrigem, FileMode.Open, FileAccess.Read, FileShare.None)
-                : null)
-            {
-                caminhos = PastaDeDados.Localizar(_programa.PastaBase, _alternativa.PastaBase)
-                    .Preparar(pasta => { }, out registro);
-            }
+            CaminhosDoApp caminhos =
+                PastaDeDados.Localizar(_programa.PastaBase, _alternativa.PastaBase).Preparar(pasta => { });
 
             Assert.Equal((regra.Resultado == Pasta.Programa ? _programa : _alternativa).PastaBase, caminhos.PastaBase);
-            Assert.Equal(regra.Avisos.Length, caminhos.Avisos.Count);
-            Assert.All(regra.Avisos.Zip(caminhos.Avisos, Tuple.Create), par => Assert.Contains(par.Item1, par.Item2));
-            Assert.Equal(caminhos.Avisos, registro.Take(caminhos.Avisos.Count));
+            Assert.Equal(regra.Aviso == null ? 0 : 1, caminhos.Avisos.Count);
+            Assert.All(caminhos.Avisos, aviso => Assert.Contains(regra.Aviso, aviso));
 
-            // Nenhuma grade que existia muda; a do programa so preenche a falta da outra.
-            bool copia = (origem != Origem.Ausente || !programaGrava) && alternativaGrava && gradeNoPrograma;
+            // Nenhuma grade que existia muda; a do programa so e a semente de uma alternativa nunca usada.
+            bool semente = !programaGrava && alternativaGrava && gradeNoPrograma && !copiaNaAlternativa;
+            string semGradePropria = semente ? "do programa" : null;
             Assert.Equal(gradeNoPrograma ? "do programa" : null, LerGrade(_programa));
-            string semGradePropria = copia ? "do programa" : null;
             Assert.Equal(gradeNaAlternativa ? "da alternativa" : semGradePropria, LerGrade(_alternativa));
         }
 
@@ -134,67 +110,40 @@ namespace PadelAlarm.Tests.Persistencia
             return File.Exists(caminhos.ArquivoDeConfiguracao) ? File.ReadAllText(caminhos.ArquivoDeConfiguracao) : null;
         }
 
-        private void Montar(
-            Origem origem,
-            bool programaGrava,
-            bool alternativaGrava,
-            bool gradeNoPrograma,
-            bool gradeNaAlternativa)
+        private static void CriarSe(bool condicao, string arquivo, string conteudo)
         {
-            if (gradeNoPrograma)
+            if (condicao)
             {
-                File.WriteAllText(_programa.ArquivoDeConfiguracao, "do programa");
+                File.WriteAllText(arquivo, conteudo);
             }
+        }
 
-            if (gradeNaAlternativa)
+        private static void NegarSe(bool condicao, string pasta)
+        {
+            if (condicao)
             {
-                File.WriteAllText(_alternativa.ArquivoDeConfiguracao, "da alternativa");
-            }
-
-            if (origem != Origem.Ausente)
-            {
-                File.WriteAllText(_alternativa.ArquivoDeOrigem, _programa.PastaBase);
-            }
-
-            if (!programaGrava)
-            {
-                PermissaoDeTeste.NegarGravacao(_programa.PastaBase);
-            }
-
-            if (!alternativaGrava)
-            {
-                PermissaoDeTeste.NegarGravacao(_alternativa.PastaBase);
+                PermissaoDeTeste.NegarGravacao(pasta);
             }
         }
 
         private sealed class Regra
         {
-            private readonly Origem _origem;
             private readonly bool?[] _condicoes;
 
-            public Regra(
-                Origem origem,
-                bool? programaGrava,
-                bool? alternativaGrava,
-                bool? gradeNoPrograma,
-                bool? gradeNaAlternativa,
-                Pasta resultado,
-                params string[] avisos)
+            public Regra(Pasta resultado, string aviso, params bool?[] condicoes)
             {
-                _origem = origem;
-                _condicoes = new[] { programaGrava, alternativaGrava, gradeNoPrograma, gradeNaAlternativa };
                 Resultado = resultado;
-                Avisos = avisos;
+                Aviso = aviso;
+                _condicoes = condicoes;
             }
 
             public Pasta Resultado { get; }
 
-            public string[] Avisos { get; }
+            public string Aviso { get; }
 
-            public bool Vale(Origem origem, params bool[] caso)
+            public bool Vale(params bool[] caso)
             {
-                return origem == _origem
-                    && _condicoes.Zip(caso, (condicao, valor) => condicao == null || condicao == valor).All(vale => vale);
+                return _condicoes.Zip(caso, (condicao, valor) => condicao == null || condicao == valor).All(vale => vale);
             }
         }
     }
