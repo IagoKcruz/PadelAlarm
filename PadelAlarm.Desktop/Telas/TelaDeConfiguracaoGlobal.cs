@@ -489,9 +489,9 @@ namespace PadelAlarm.Desktop.Telas
             return ((OpcaoDeLista)lista.SelectedItem).Valor;
         }
 
-        private bool AlterarPadrao(Func<ConfiguracaoBip, ConfiguracaoBip> alteracao)
+        private void AlterarPadrao(Func<ConfiguracaoBip, ConfiguracaoBip> alteracao)
         {
-            return AlterarSeEditando(
+            AlterarSeEditando(
                 configuracao => configuracao.ComPadraoGlobal(alteracao(configuracao.PadraoGlobal)));
         }
 

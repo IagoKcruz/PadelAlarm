@@ -95,7 +95,7 @@ namespace PadelAlarm.Tests.Interface
                 {
                     tela.Size = new Size(1240, 600);
                     tela.CreateControl();
-                    IntPtr identificador = tela.Matriz.Handle;
+                    _ = tela.Matriz.Handle;
                     acao(tela);
                 }
             });

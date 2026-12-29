@@ -34,7 +34,7 @@ namespace PadelAlarm.Desktop.Controles
             using (SolidBrush ponto = new SolidBrush(ForeColor))
             {
                 e.Graphics.FillEllipse(
-                    ponto, (Padding.Left - diametro) / 2 + 1, (Height - diametro) / 2, diametro, diametro);
+                    ponto, ((Padding.Left - diametro) / 2) + 1, (Height - diametro) / 2, diametro, diametro);
             }
 
             TextRenderer.DrawText(

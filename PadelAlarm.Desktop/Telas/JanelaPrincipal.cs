@@ -24,7 +24,6 @@ namespace PadelAlarm.Desktop.Telas
         private readonly IAgendador _agendador;
         private readonly IAudioService _audioService;
         private readonly IRelogio _relogio;
-        private readonly IMensageiro _mensageiro;
         private readonly CaminhosDoApp _caminhos;
 
         private readonly ModoEdicao _modoEdicao = new ModoEdicao();
@@ -72,7 +71,6 @@ namespace PadelAlarm.Desktop.Telas
             _agendador = agendador;
             _audioService = audioService;
             _relogio = relogio;
-            _mensageiro = mensageiro;
             _caminhos = caminhos;
 
             _grade = new TelaDeGrade(gradeService, configuracaoService, relogio, mensageiro, _modoEdicao);
@@ -151,7 +149,8 @@ namespace PadelAlarm.Desktop.Telas
         public void Preparar()
         {
             CreateControl();
-            IntPtr identificador = Handle;
+            // CreateControl nao cria a janela enquanto ela esta invisivel; ler Handle cria.
+            _ = Handle;
             _timer.Start();
         }
 

@@ -347,9 +347,12 @@ namespace PadelAlarm.Core.Application
         private static void ValidarMinutosNaDuracao(GradeSemanal grade, int horarioId)
         {
             ValidarMinutosNaDuracao(grade.ObterHorario(horarioId), null);
-            foreach (ExcecaoDeHorario excecao in grade.Excecoes.Where(excecao => excecao.HorarioId == horarioId))
+            IEnumerable<DiaDaSemana> diasProprios = grade.Excecoes
+                .Where(excecao => excecao.HorarioId == horarioId)
+                .Select(excecao => excecao.Dia);
+            foreach (DiaDaSemana dia in diasProprios)
             {
-                ValidarMinutosNaDuracao(grade.ObterHorarioDoDia(horarioId, excecao.Dia), excecao.Dia);
+                ValidarMinutosNaDuracao(grade.ObterHorarioDoDia(horarioId, dia), dia);
             }
         }
 

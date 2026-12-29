@@ -108,9 +108,10 @@ namespace PadelAlarm.Infrastructure.Audio
 
         private static void PularZeros(Stream conteudo)
         {
-            int valor;
-            while ((valor = conteudo.ReadByte()) == 0)
+            int valor = conteudo.ReadByte();
+            while (valor == 0)
             {
+                valor = conteudo.ReadByte();
             }
 
             if (valor > 0)
