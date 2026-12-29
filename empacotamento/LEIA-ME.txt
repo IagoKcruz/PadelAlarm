@@ -16,7 +16,7 @@ O que e seu nesta pasta, para guardar copia:
   logs          o registro do que tocou
 
 Se o Windows nao deixar gravar nesta pasta (acontece em Program Files), os tres ficam
-em C:\ProgramData\PadelAlarm. A aba "Registro de bips" diz, a cada abertura, qual pasta
+em C:\ProgramData\PadelAlarm. A aba "Registro de bips" diz, nesse caso, qual pasta
 esta em uso. Nesse caso:
   - nao abra o programa como administrador: ele usaria a grade desta pasta, que e outra;
   - para trocar de PC, desligue o programa, copie esta pasta para um lugar que aceite

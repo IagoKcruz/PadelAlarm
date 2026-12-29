@@ -75,7 +75,12 @@ namespace PadelAlarm.Desktop
                 AppDomain.CurrentDomain.UnhandledException += (remetente, argumentos) =>
                     registro.RegistrarFalha("Erro que encerrou o programa: " + argumentos.ExceptionObject);
 
-                registro.RegistrarAviso(string.Format(CultureInfo.CurrentCulture, RegistroDaPasta, caminhos.PastaBase));
+                // Na instalacao comum esta linha so encheria a aba "Registro de bips".
+                if (caminhos.PastaBase != AppDomain.CurrentDomain.BaseDirectory)
+                {
+                    registro.RegistrarAviso(string.Format(CultureInfo.CurrentCulture, RegistroDaPasta, caminhos.PastaBase));
+                }
+
                 foreach (string aviso in caminhos.Avisos)
                 {
                     registro.RegistrarAviso(aviso);
