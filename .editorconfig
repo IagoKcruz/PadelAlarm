@@ -1,0 +1,145 @@
+root = true
+
+[*]
+charset = utf-8
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{csproj,props,json,xml,manifest}]
+indent_style = space
+indent_size = 2
+
+[*.cs]
+indent_style = space
+indent_size = 4
+
+# Convencoes do CLAUDE.md, secao 6
+
+# Chaves sempre, e em linha nova
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+csharp_prefer_braces = true
+dotnet_diagnostic.IDE0011.severity = warning
+dotnet_diagnostic.IDE0055.severity = warning
+
+# var so quando o tipo e obvio na linha
+csharp_style_var_for_built_in_types = false
+csharp_style_var_when_type_is_apparent = true
+csharp_style_var_elsewhere = false
+# IDE0007 exigiria var em toda linha obvia; a convencao permite, nao obriga, e o codigo escreve o tipo
+dotnet_diagnostic.IDE0007.severity = none
+dotnet_diagnostic.IDE0008.severity = warning
+
+# Nomes
+dotnet_diagnostic.IDE1006.severity = warning
+
+dotnet_naming_style.pascal.capitalization = pascal_case
+dotnet_naming_style.camel.capitalization = camel_case
+dotnet_naming_style.campo.capitalization = camel_case
+dotnet_naming_style.campo.required_prefix = _
+dotnet_naming_style.interface.capitalization = pascal_case
+dotnet_naming_style.interface.required_prefix = I
+
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_rule.interfaces.symbols = interfaces
+dotnet_naming_rule.interfaces.style = interface
+dotnet_naming_rule.interfaces.severity = warning
+
+dotnet_naming_symbols.constantes.applicable_kinds = field, local
+dotnet_naming_symbols.constantes.required_modifiers = const
+dotnet_naming_rule.constantes.symbols = constantes
+dotnet_naming_rule.constantes.style = pascal
+dotnet_naming_rule.constantes.severity = warning
+
+dotnet_naming_symbols.estaticos_fixos.applicable_kinds = field
+dotnet_naming_symbols.estaticos_fixos.required_modifiers = static, readonly
+dotnet_naming_rule.estaticos_fixos.symbols = estaticos_fixos
+dotnet_naming_rule.estaticos_fixos.style = pascal
+dotnet_naming_rule.estaticos_fixos.severity = warning
+
+dotnet_naming_symbols.campos_privados.applicable_kinds = field
+dotnet_naming_symbols.campos_privados.applicable_accessibilities = private
+dotnet_naming_rule.campos_privados.symbols = campos_privados
+dotnet_naming_rule.campos_privados.style = campo
+dotnet_naming_rule.campos_privados.severity = warning
+
+dotnet_naming_symbols.locais.applicable_kinds = local, parameter
+dotnet_naming_rule.locais.symbols = locais
+dotnet_naming_rule.locais.style = camel
+dotnet_naming_rule.locais.severity = warning
+
+dotnet_naming_symbols.publicos.applicable_kinds = class, struct, enum, delegate, method, property, event, namespace, local_function
+dotnet_naming_rule.publicos.symbols = publicos
+dotnet_naming_rule.publicos.style = pascal
+dotnet_naming_rule.publicos.severity = warning
+
+# Regras uteis que os pacotes trazem so como sugestao
+# Campo que poderia ser readonly; membro, campo, valor ou parametro sem uso
+dotnet_diagnostic.IDE0044.severity = warning
+dotnet_diagnostic.IDE0051.severity = warning
+dotnet_diagnostic.IDE0052.severity = warning
+dotnet_diagnostic.IDE0059.severity = warning
+dotnet_diagnostic.IDE0060.severity = warning
+# Parenteses deixando clara a ordem da conta
+dotnet_diagnostic.RCS1123.severity = warning
+
+# Regras desligadas em todo o codigo
+
+# Procura a palavra "TODO" sem diferenciar maiuscula: acusa "todo" em qualquer comentario em portugues
+dotnet_diagnostic.S1135.severity = none
+# Pede os nomes abreviados do WinForms (pevent, mevent) no lugar do "e" usado em todo OnPaint e OnMouse
+dotnet_diagnostic.S927.severity = none
+# Pede construtores de excecao que ninguem chamaria; as daqui exigem o dado que explica o erro
+dotnet_diagnostic.RCS1194.severity = none
+# Acusa "for (int tentativa = 1; ; tentativa++)", que conta tentativas e sai por return ou throw
+dotnet_diagnostic.S1994.severity = none
+# Pedem lista[lista.Count - 1] no lugar de Last(): menos legivel, e o ganho nao aparece em listas deste tamanho
+dotnet_diagnostic.CA1826.severity = none
+dotnet_diagnostic.S6608.severity = none
+# Pede o tipo concreto em metodo privado por nanossegundos, prendendo o metodo a uma classe (FileStream por Stream)
+dotnet_diagnostic.CA1859.severity = none
+# O app usa hora de parede, sem fuso, de proposito: DateTimeKind nao diria nada
+dotnet_diagnostic.S6562.severity = none
+
+# Excecoes por arquivo: a regra vale no resto do codigo
+
+# Os dois CancellationTokenSource ficam para o GC: quem ainda esta tocando precisa deles para sair cancelado
+[{PadelAlarm.Core/Application/AgendadorService.cs,PadelAlarm.Infrastructure/Audio/AudioService.cs}]
+dotnet_diagnostic.S2930.severity = none
+
+# Atual carrega o campo _atual na primeira leitura, por ObterOuCarregar; a regra so enxerga acesso direto
+[PadelAlarm.Core/Application/ConfiguracaoService.cs]
+dotnet_diagnostic.S4275.severity = none
+
+# O contrato do UI Automation manda devolver null quando nao ha o que informar
+[PadelAlarm.Desktop/Grade/Provedor*.cs]
+dotnet_diagnostic.S1168.severity = none
+
+# Regex simples, ancorada, sobre uma linha do registro que o proprio app gravou: nao ha como ela travar
+[PadelAlarm.Desktop/Telas/LinhaDoLog.cs]
+dotnet_diagnostic.S6444.severity = none
+
+# Registro nunca pode lancar: disco cheio nao pode impedir o proximo bip
+[PadelAlarm.Infrastructure/Registro/*.cs]
+dotnet_diagnostic.RCS1075.severity = none
+
+# Interna de proposito: o cadastro de sons a converte em resultado e ela nunca sai da Infrastructure
+[PadelAlarm.Infrastructure/Audio/SomRecusadoException.cs]
+dotnet_diagnostic.S3871.severity = none
+
+# O null depois de Liberar impede o finally de soltar o mesmo objeto COM duas vezes se a chamada seguinte lancar
+[PadelAlarm.Infrastructure/Audio/CoreAudioDoWindows.cs]
+dotnet_diagnostic.S1854.severity = none
+
+[PadelAlarm.Tests/**.cs]
+# Vetor literal ao lado do Assert e o que deixa o teste legivel, e cada teste roda uma vez so
+dotnet_diagnostic.CA1861.severity = none
+# Os testes simulam o COMException que o Windows lancaria
+dotnet_diagnostic.CA2201.severity = none
+# "Interface" so e palavra reservada em outras linguagens, e ninguem consome os testes como biblioteca
+dotnet_diagnostic.CA1716.severity = none

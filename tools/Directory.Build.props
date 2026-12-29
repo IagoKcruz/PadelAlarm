@@ -1,0 +1,6 @@
+<Project>
+
+  <!-- Vazio de proposito: impede o MSBuild de subir ate o da raiz. O robo de testes de tela
+       fica fora da solution e nao passa pelos analisadores -->
+
+</Project>

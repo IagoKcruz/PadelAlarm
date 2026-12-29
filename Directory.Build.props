@@ -1,0 +1,19 @@
+<Project>
+
+  <!-- tools/ tem o proprio Directory.Build.props, que interrompe este -->
+  <PropertyGroup>
+    <!-- Os analisadores vem do pacote, com versao fixa: o resultado nao muda ao atualizar o SDK -->
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+    <AnalysisLevel>9.0</AnalysisLevel>
+    <AnalysisMode>Recommended</AnalysisMode>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+
+  <!-- PrivateAssets="all": so ajudam a compilar, nao vao para a pasta do app -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="9.0.0" PrivateAssets="all" />
+    <PackageReference Include="Roslynator.Analyzers" Version="4.14.1" PrivateAssets="all" />
+    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>
