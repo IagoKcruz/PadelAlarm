@@ -1,6 +1,6 @@
 ---
 name: mudancas
-description: Altera regras e telas que ja existem: cadeado como regra maxima e Modo Edicao sem a faixa amarela.
+description: Altera regras e telas que ja existem - cadeado como regra maxima e Modo Edicao sem a faixa amarela.
 tools: Read, Write, Edit, Bash, Glob, Grep
 ---
 

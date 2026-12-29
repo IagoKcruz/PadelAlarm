@@ -1,6 +1,6 @@
 ---
 name: tecnologias
-description: Aplica na camada de apresentacao o que a pesquisa aprovou e o supervisor liberou: Passive View e desempenho da grade.
+description: Aplica na camada de apresentacao o que a pesquisa aprovou e o supervisor liberou - Passive View e desempenho da grade.
 tools: Read, Write, Edit, Bash, Glob, Grep
 ---
 
