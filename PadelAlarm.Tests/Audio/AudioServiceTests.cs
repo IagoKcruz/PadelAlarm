@@ -245,7 +245,7 @@ namespace PadelAlarm.Tests.Audio
             _reprodutor.AoTocar = async token =>
             {
                 maximo = Math.Max(maximo, Interlocked.Increment(ref tocando));
-                await Task.Delay(10);
+                await Task.Delay(10, token);
                 Interlocked.Decrement(ref tocando);
             };
 

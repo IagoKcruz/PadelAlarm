@@ -101,8 +101,8 @@ namespace PadelAlarm.Infrastructure.Audio
                 throw new ArgumentNullException(nameof(configuracao));
             }
 
-            // Task.Run leva para uma thread MTA, sem o contexto da UI.
-            return Task.Run(() => TocarNaVezAsync(som, configuracao, cancellationToken));
+            // Task.Run leva para uma thread MTA, sem o contexto da UI. O cancelamento e tratado la dentro, na fila.
+            return Task.Run(() => TocarNaVezAsync(som, configuracao, cancellationToken), CancellationToken.None);
         }
 
         public Task TestarSomAsync(string som, ConfiguracaoDeAudio configuracao, CancellationToken cancellationToken)
@@ -121,7 +121,7 @@ namespace PadelAlarm.Infrastructure.Audio
             ExecutarEmMta(() =>
             {
                 _encerramento.Cancel();
-                return _fila.Wait(LimiteParaEncerrar);
+                return _fila.Wait(LimiteParaEncerrar, CancellationToken.None);
             });
 
             // _fila e _encerramento ficam para o GC: chamadas ainda na fila precisam deles para sair canceladas.

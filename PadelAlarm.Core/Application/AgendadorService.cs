@@ -363,9 +363,11 @@ namespace PadelAlarm.Core.Application
                 {
                     CancellationToken token = cancelamento.Token;
 
-                    // Task.Run porque o audio pode bloquear antes do primeiro await, e isso atrasaria o relogio.
+                    // Task.Run porque o audio pode bloquear antes do primeiro await, e isso atrasaria o relogio. Quem
+                    // cancela e o proprio audio, para ter a chance de devolver o volume da musica.
                     Task reproducao = Task.Run(
-                        () => _audioService.TocarBipAsync(bip.Som, _configuracaoService.Atual.Audio, token));
+                        () => _audioService.TocarBipAsync(bip.Som, _configuracaoService.Atual.Audio, token),
+                        CancellationToken.None);
                     Task primeira = await Task
                         .WhenAny(reproducao, Task.Delay(_limiteDeReproducao, _desligamento.Token))
                         .ConfigureAwait(false);

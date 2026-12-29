@@ -240,7 +240,7 @@ namespace PadelAlarm.Tests.Agendador
                 _cenario.IniciarEm(CenarioDoAgendador.Em("07:04:59"));
                 _cenario.Audio.AoTocar = token =>
                 {
-                    liberar.Wait(EsperaMaxima);
+                    liberar.Wait(EsperaMaxima, CancellationToken.None);
                     return Task.CompletedTask;
                 };
                 Task bloqueado = _cenario.TickEm(CenarioDoAgendador.Em("07:05:00"));
