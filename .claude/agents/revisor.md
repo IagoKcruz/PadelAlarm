@@ -22,8 +22,10 @@ por isso que revisa. Leia o CLAUDE.md da raiz e confira o codigo contra ele.
    a janela de tolerancia
 6. Persistencia: gravacao nao atomica, arquivo ilegivel a mao, falta de
    tratamento para arquivo corrompido
-7. Regras do escopo: usuario/senha aparecendo onde nao devia, "aplicar em todos"
-   respeitando cadeado quando deveria ignorar, reset apagando celula travada
+7. Regras do escopo: usuario/senha aparecendo onde nao devia; qualquer operacao, em lote ou
+   nao, alterando celula com cadeado fechado
+8. Ordem de servico em vigor (`ORDEM-DE-SERVICO-v3.md`), que vence o CLAUDE.md: aderencia
+   ao item, nenhuma mudanca visual fora das excecoes, nenhum texto visivel solto em `.cs`
 
 ## Como entregar
 

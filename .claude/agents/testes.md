@@ -16,7 +16,7 @@ Voce e o agente de testes do PadelAlarm. Leia o CLAUDE.md da raiz.
    - cascata: celula sobrescreve horario, horario sobrescreve global, e o caso
      de nenhum dos dois
    - cadeado: alteracao sem cadeado expirando na virada; com cadeado
-     sobrevivendo; "aplicar em todos" passando por cima de celula travada
+     sobrevivendo; nenhuma operacao em lote alterando celula travada
    - sobreposicao de horarios: inicio dentro de outro, fim dentro de outro,
      horario contendo outro, horarios identicos, horario virando a meia-noite
    - agendador: PC suspenso alem da tolerancia, hora do sistema alterada
