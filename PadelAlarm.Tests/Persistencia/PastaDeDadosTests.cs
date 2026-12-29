@@ -49,6 +49,7 @@ namespace PadelAlarm.Tests.Persistencia
             PastaDeDados dados = Localizar();
 
             Assert.False(dados.UsaAlternativa);
+            Assert.False(dados.PrecisaDaTravaDosDados);
             Assert.Equal(_programa.PastaBase, Preparar(dados).PastaBase);
             Assert.Empty(_registro);
             Assert.False(Directory.Exists(_alternativa.PastaBase));
@@ -61,6 +62,7 @@ namespace PadelAlarm.Tests.Persistencia
             NegarGravacao(_programa);
             PastaDeDados dados = Localizar();
             Assert.True(dados.UsaAlternativa);
+            Assert.True(dados.PrecisaDaTravaDosDados);
             Assert.False(Directory.Exists(_alternativa.PastaBase));
 
             CaminhosDoApp caminhos = Preparar(dados);
@@ -229,8 +231,35 @@ namespace PadelAlarm.Tests.Persistencia
         {
             NegarGravacao(_programa);
 
-            Assert.False(PastaDeDados.Localizar(
-                _programa.PastaBase, _programa.PastaBase.TrimEnd('\\').ToUpperInvariant()).UsaAlternativa);
+            PastaDeDados dados = PastaDeDados.Localizar(
+                _programa.PastaBase, _programa.PastaBase.TrimEnd('\\').ToUpperInvariant());
+
+            Assert.False(dados.UsaAlternativa);
+            Assert.True(dados.PrecisaDaTravaDosDados);
+        }
+
+        [Fact]
+        public void GradePresaNaPrimeiraVezNaoComecaUmaVaziaNaAlternativa()
+        {
+            using (File.Open(_programa.ArquivoDeConfiguracao, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                CaminhosDoApp caminhos = AbrirSemPermissao();
+                Assert.Equal(_programa.PastaBase, caminhos.PastaBase);
+                Assert.Contains("nem levar os dados", Assert.Single(caminhos.Avisos));
+            }
+
+            Assert.Empty(AbrirSemPermissao().Avisos);
+            Assert.Equal("grade", File.ReadAllText(_alternativa.ArquivoDeConfiguracao));
+        }
+
+        [Fact]
+        public void MarcadorQueNaoPodeSerCopiadoNaoInterrompeAMudanca()
+        {
+            // Uma pasta com o nome do arquivo impede grava-lo.
+            Directory.CreateDirectory(_alternativa.MarcadorDeVerificacao);
+
+            Assert.Empty(AbrirSemPermissao().Avisos);
+            Assert.True(File.Exists(_alternativa.ArquivoDeOrigem));
         }
 
         [Fact]
@@ -323,24 +352,12 @@ namespace PadelAlarm.Tests.Persistencia
 
         private static void NegarGravacao(CaminhosDoApp caminhos)
         {
-            MudarPermissao(caminhos, (seguranca, regra) => seguranca.AddAccessRule(regra));
+            PermissaoDeTeste.NegarGravacao(caminhos.PastaBase);
         }
 
         private static void PermitirGravacao(CaminhosDoApp caminhos)
         {
-            MudarPermissao(caminhos, (seguranca, regra) => seguranca.RemoveAccessRule(regra));
-        }
-
-        private static void MudarPermissao(
-            CaminhosDoApp caminhos,
-            Action<DirectorySecurity, FileSystemAccessRule> mudanca)
-        {
-            DirectorySecurity seguranca = Directory.GetAccessControl(caminhos.PastaBase);
-            mudanca(seguranca, new FileSystemAccessRule(
-                WindowsIdentity.GetCurrent().User,
-                FileSystemRights.CreateFiles | FileSystemRights.CreateDirectories,
-                AccessControlType.Deny));
-            Directory.SetAccessControl(caminhos.PastaBase, seguranca);
+            PermissaoDeTeste.PermitirGravacao(caminhos.PastaBase);
         }
 
         private CaminhosDoApp AbrirSemPermissao()

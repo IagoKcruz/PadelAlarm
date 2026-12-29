@@ -194,11 +194,14 @@ namespace PadelAlarm.Desktop.Bandeja
             TentarOuRegistrar(
                 () =>
                 {
-                    VolumeSemConfiguracao.AdotarDoChrome(_configuracaoService, _audioService);
                     ConfiguracaoDeAudio audio = _configuracaoService.Atual.Audio;
                     if (audio.VolumeConhecido)
                     {
                         _audioService.DefinirVolumeDaMusica(audio.DispositivoMusicaId, audio.VolumeMusica);
+                    }
+                    else
+                    {
+                        VolumeSemConfiguracao.AdotarDoChrome(_configuracaoService, _audioService);
                     }
                 },
                 "Não foi possível recuperar o volume da música na abertura: ");

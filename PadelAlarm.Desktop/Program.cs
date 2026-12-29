@@ -23,25 +23,35 @@ namespace PadelAlarm.Desktop
             Application.SetCompatibleTextRenderingDefault(false);
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
 
+            if (!Abrir())
+            {
+                // Ja sem trava nenhuma: esta mensagem pode ficar aberta por horas.
+                new Mensageiro().Informar(AvisoDeOutraCopia);
+            }
+        }
+
+        /// <summary>Falso se outra copia do programa esta usando os mesmos dados.</summary>
+        private static bool Abrir()
+        {
             string pastaDoExecutavel = AppDomain.CurrentDomain.BaseDirectory;
             using (InstanciaUnica instancia = new InstanciaUnica(pastaDoExecutavel))
             {
                 if (!instancia.Assumir())
                 {
-                    return;
+                    return true;
                 }
 
                 PastaDeDados dados = PastaDeDados.Localizar(pastaDoExecutavel, CaminhosDoApp.PastaAlternativa);
                 using (TravaDosDados dosDados =
-                    dados.UsaAlternativa ? new TravaDosDados(CaminhosDoApp.PastaAlternativa) : null)
+                    dados.PrecisaDaTravaDosDados ? new TravaDosDados(CaminhosDoApp.PastaAlternativa) : null)
                 {
-                    if (dosDados?.Assumida == false)
+                    if (dosDados?.Assumir() == false)
                     {
-                        new Mensageiro().Informar(AvisoDeOutraCopia);
-                        return;
+                        return false;
                     }
 
                     Executar(dados, instancia);
+                    return true;
                 }
             }
         }

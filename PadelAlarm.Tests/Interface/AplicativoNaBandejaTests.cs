@@ -32,11 +32,15 @@ namespace PadelAlarm.Tests.Interface
         }
 
         [Theory]
-        [InlineData(45, "volume 45")]
-        [InlineData(0, "volume 30")]
-        [InlineData(5, "volume 30")]
-        [InlineData(null, null)]
-        public void ComArquivoProtegidoAAberturaNuncaLevaOChromeAoMaximo(int? volumeDoChrome, string esperada)
+        [InlineData(45, null, 45)]
+        [InlineData(6, null, 6)]
+        [InlineData(5, "volume 30", 30)]
+        [InlineData(0, "volume 30", 30)]
+        [InlineData(null, null, null)]
+        public void ComArquivoProtegidoAAberturaSoMexeNoChromeQuaseMudo(
+            int? volumeDoChrome,
+            string chamadaEsperada,
+            int? volumeEmMemoria)
         {
             _cenario.Protegido();
             _cenario.Audio.VolumeDoChrome = volumeDoChrome;
@@ -44,9 +48,10 @@ namespace PadelAlarm.Tests.Interface
             ComAplicativo(aplicativo => { });
 
             Assert.Equal(
-                esperada,
+                chamadaEsperada,
                 _cenario.Chamadas.SingleOrDefault(chamada => chamada.StartsWith("volume", StringComparison.Ordinal)));
-            Assert.Equal(esperada != null, _cenario.Base.Configuracao.Atual.Audio.VolumeConhecido);
+            ConfiguracaoDeAudio audio = _cenario.Base.Configuracao.Atual.Audio;
+            Assert.Equal(volumeEmMemoria, audio.VolumeConhecido ? audio.VolumeMusica : (int?)null);
         }
 
         [Fact]

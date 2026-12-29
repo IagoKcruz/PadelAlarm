@@ -17,16 +17,40 @@ namespace PadelAlarm.Tests.Desktop
         [Fact]
         public void SoUmaCopiaPorVez()
         {
-            using (TravaDosDados primeira = new TravaDosDados(_pasta))
-            using (TravaDosDados segunda = new TravaDosDados(_pasta.ToLowerInvariant() + "\\"))
+            using (TravaDosDados primeira = Criar(_pasta))
+            using (TravaDosDados segunda = Criar(_pasta.ToLowerInvariant() + "\\"))
             {
-                Assert.True(primeira.Assumida);
-                Assert.False(segunda.Assumida);
+                Assert.True(primeira.Assumir());
+                Assert.False(segunda.Assumir());
             }
+        }
 
-            using (TravaDosDados depois = new TravaDosDados(_pasta))
+        [Fact]
+        public void CopiaRecusadaAindaAbertaNaoBloqueiaAProxima()
+        {
+            using (TravaDosDados primeira = Criar(_pasta))
+            using (TravaDosDados recusada = Criar(_pasta))
+            using (TravaDosDados proxima = Criar(_pasta))
             {
-                Assert.True(depois.Assumida);
+                Assert.True(primeira.Assumir());
+                Assert.False(recusada.Assumir());
+                primeira.Dispose();
+
+                Assert.True(proxima.Assumir());
+            }
+        }
+
+        [Fact]
+        public void AssumeQuandoAOutraEstaEncerrando()
+        {
+            TravaDosDados primeira = Criar(_pasta);
+            using (TravaDosDados segunda = new TravaDosDados(_pasta, TimeSpan.FromMilliseconds(100)))
+            {
+                Assert.True(primeira.Assumir());
+                using (new Timer(estado => primeira.Dispose(), null, 300, Timeout.Infinite))
+                {
+                    Assert.True(segunda.Assumir());
+                }
             }
         }
 
@@ -34,13 +58,16 @@ namespace PadelAlarm.Tests.Desktop
         public void ValeEntreSessoesDoWindowsEOutroUsuarioConsegueVer()
         {
             Assert.StartsWith(@"Global\", TravaDosDados.CriarNome(_pasta), StringComparison.Ordinal);
-            using (new TravaDosDados(_pasta))
-            using (Mutex aberta = Mutex.OpenExisting(TravaDosDados.CriarNome(_pasta), MutexRights.ReadPermissions))
+            using (TravaDosDados trava = Criar(_pasta))
             {
-                AuthorizationRuleCollection regras =
-                    aberta.GetAccessControl().GetAccessRules(true, true, typeof(SecurityIdentifier));
+                Assert.True(trava.Assumir());
+                using (Mutex aberta = Mutex.OpenExisting(TravaDosDados.CriarNome(_pasta), MutexRights.ReadPermissions))
+                {
+                    AuthorizationRuleCollection regras =
+                        aberta.GetAccessControl().GetAccessRules(true, true, typeof(SecurityIdentifier));
 
-                Assert.Equal(Usuarios, Assert.IsType<MutexAccessRule>(Assert.Single(regras)).IdentityReference);
+                    Assert.Equal(Usuarios, Assert.IsType<MutexAccessRule>(Assert.Single(regras)).IdentityReference);
+                }
             }
         }
 
@@ -54,10 +81,15 @@ namespace PadelAlarm.Tests.Desktop
                 AccessControlType.Allow));
 
             using (new Mutex(false, TravaDosDados.CriarNome(_pasta), out _, soDoSistema))
-            using (TravaDosDados segunda = new TravaDosDados(_pasta))
+            using (TravaDosDados segunda = Criar(_pasta))
             {
-                Assert.False(segunda.Assumida);
+                Assert.False(segunda.Assumir());
             }
+        }
+
+        private static TravaDosDados Criar(string pasta)
+        {
+            return new TravaDosDados(pasta, TimeSpan.FromMilliseconds(5));
         }
     }
 }

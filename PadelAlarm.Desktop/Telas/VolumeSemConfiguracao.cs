@@ -10,14 +10,22 @@ namespace PadelAlarm.Desktop.Telas
         private const int QuaseMudo = 5;
         private const int VolumeSeguro = 30;
 
-        /// <summary>Com o Chrome fechado, o volume continua desconhecido.</summary>
+        /// <summary>
+        /// So mexe no Chrome se ele estiver quase mudo. Com ele fechado, o volume continua desconhecido.
+        /// </summary>
         public static void AdotarDoChrome(IConfiguracaoService configuracaoService, IAudioService audioService)
         {
             ConfiguracaoDeAudio audio = configuracaoService.Atual.Audio;
             int? volume = audio.VolumeConhecido ? null : audioService.ObterVolumeDaMusica(audio.DispositivoMusicaId);
+            if (volume <= QuaseMudo)
+            {
+                volume = VolumeSeguro;
+                audioService.DefinirVolumeDaMusica(audio.DispositivoMusicaId, VolumeSeguro);
+            }
+
             if (volume.HasValue)
             {
-                configuracaoService.ManterVolumeEmMemoria(volume.Value <= QuaseMudo ? VolumeSeguro : volume.Value);
+                configuracaoService.ManterVolumeEmMemoria(volume.Value);
             }
         }
     }

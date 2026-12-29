@@ -21,8 +21,12 @@ namespace PadelAlarm.Infrastructure.Storage
             "A pasta do programa, {0}, não aceita gravação. A grade, os sons e o registro ficam em {1}.";
 
         private const string AvisoDeGradeNaoLevada =
-            "O PadelAlarm não consegue gravar em {0} nem levar a grade para {1}. Nenhuma alteração é guardada até alguém "
+            "O PadelAlarm não consegue gravar em {0} nem levar os dados para {1}. Nenhuma alteração é guardada até alguém "
             + "liberar a gravação em uma das duas pastas.";
+
+        private const string AvisoDeVoltaAoPrograma =
+            "O PadelAlarm não achou a grade em {1} nem consegue gravar lá. Está usando a pasta do programa, {0}, cuja grade "
+            + "pode ser antiga: confira os horários. Libere a gravação em {1} e abra o programa de novo.";
 
         private const string AvisoDeAlternativaSemGravacao =
             "O PadelAlarm não consegue gravar em {1}, onde está a grade. Nenhuma alteração é guardada até alguém liberar a "
@@ -50,16 +54,24 @@ namespace PadelAlarm.Infrastructure.Storage
         {
             _doExecutavel = doExecutavel;
             _alternativa = alternativa;
-            if (!EhAMesma(doExecutavel.PastaBase, alternativa.PastaBase))
+            bool programaNaAlternativa = EhAMesma(doExecutavel.PastaBase, alternativa.PastaBase);
+            if (!programaNaAlternativa)
             {
                 // Quem ja mudou continua la: aberto uma vez como administrador, o programa conseguiria gravar na propria
                 // pasta e apareceria com a grade velha.
                 _jaMudou = VerificarSeJaMudou();
                 UsaAlternativa = _jaMudou != false || !AceitaGravacao(doExecutavel.PastaBase);
             }
+
+            PrecisaDaTravaDosDados = UsaAlternativa || programaNaAlternativa;
         }
 
         public bool UsaAlternativa { get; }
+
+        /// <summary>
+        /// Outra copia do programa pode usar os mesmos dados. Vale tambem para o programa instalado na propria alternativa.
+        /// </summary>
+        public bool PrecisaDaTravaDosDados { get; }
 
         /// <summary>So escolhe; nada e copiado aqui.</summary>
         public static PastaDeDados Localizar(string pastaDoExecutavel, string pastaAlternativa)
@@ -82,46 +94,38 @@ namespace PadelAlarm.Infrastructure.Storage
                 return _doExecutavel;
             }
 
-            List<string> avisos = new List<string>();
             bool aceitaGravacao = CriarAlternativa(liberarParaTodos) && AceitaGravacao(_alternativa.PastaBase);
-            if (_jaMudou == null)
-            {
-                avisos.Add(AvisoDeOrigemIlegivel);
-            }
-            else if (_jaMudou == false)
-            {
-                if (HaOutraGrade())
-                {
-                    avisos.Add(AvisoDeOutraGrade);
-                }
+            bool haOutraGrade = _jaMudou == false && HaOutraGrade();
+            bool mudou = _jaMudou != false || (aceitaGravacao && ArquivoAtomico.TentarSemLancar(TrazerDados));
 
-                if (!aceitaGravacao || !ArquivoAtomico.TentarSemLancar(TrazerDados))
-                {
-                    if (!File.Exists(_alternativa.ArquivoDeConfiguracao) && File.Exists(_doExecutavel.ArquivoDeConfiguracao))
-                    {
-                        // A do executavel ao menos pode ser lida.
-                        registro = Descrever(AvisoDeGradeNaoLevada);
-                        return new CaminhosDoApp(_doExecutavel.PastaBase, registro);
-                    }
-
-                    if (aceitaGravacao)
-                    {
-                        avisos.Add(AvisoDeMudancaIncompleta);
-                    }
-                }
+            bool faltouLevarAGrade = !mudou && File.Exists(_doExecutavel.ArquivoDeConfiguracao);
+            if (!File.Exists(_alternativa.ArquivoDeConfiguracao) && (!aceitaGravacao || faltouLevarAGrade))
+            {
+                // A alternativa nao tem grade nem como receber uma; a do executavel ao menos pode ser lida.
+                registro = Descrever(_jaMudou == false ? AvisoDeGradeNaoLevada : AvisoDeVoltaAoPrograma);
+                return new CaminhosDoApp(_doExecutavel.PastaBase, registro);
             }
 
+            List<string> avisos = new List<string>();
+            AdicionarSe(_jaMudou == null, AvisoDeOrigemIlegivel);
+            AdicionarSe(haOutraGrade, AvisoDeOutraGrade);
+            AdicionarSe(aceitaGravacao && !mudou, AvisoDeMudancaIncompleta);
+            AdicionarSe(!aceitaGravacao, AvisoDeAlternativaSemGravacao);
             if (aceitaGravacao)
             {
                 SonsDaAlternativa.Atualizar(_doExecutavel, _alternativa);
             }
-            else
-            {
-                avisos.Add(AvisoDeAlternativaSemGravacao);
-            }
 
             registro = Descrever(avisos.Concat(new[] { RegistroDaAlternativa }).ToArray());
             return new CaminhosDoApp(_alternativa.PastaBase, Descrever(avisos.ToArray()));
+
+            void AdicionarSe(bool condicao, string aviso)
+            {
+                if (condicao)
+                {
+                    avisos.Add(aviso);
+                }
+            }
         }
 
         private static bool EhAMesma(string primeira, string segunda)
@@ -198,7 +202,10 @@ namespace PadelAlarm.Infrastructure.Storage
         private void TrazerDados()
         {
             CopiarSeFaltar(_doExecutavel.ArquivoDeConfiguracao, _alternativa.ArquivoDeConfiguracao);
-            CopiarSeFaltar(_doExecutavel.MarcadorDeVerificacao, _alternativa.MarcadorDeVerificacao);
+
+            // Sem o marcador, o app so nao sabe o que venceu enquanto estava fechado: nao vale repetir a mudanca por ele.
+            ArquivoAtomico.TentarSemLancar(
+                () => CopiarSeFaltar(_doExecutavel.MarcadorDeVerificacao, _alternativa.MarcadorDeVerificacao));
 
             // Por ultimo: marca que a mudanca terminou. Interrompida antes daqui, ela recomeca na proxima abertura.
             File.AppendAllText(_alternativa.ArquivoDeOrigem, _doExecutavel.PastaBase + Environment.NewLine);
