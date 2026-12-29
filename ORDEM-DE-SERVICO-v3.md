@@ -77,6 +77,10 @@ B1 higiene  →  B2 dados  →  B3 recursos  →  B4 mudancas  →  B5 novidades
 
 ### Portões de qualidade (rodam entre os agentes da trilha B)
 
+> **Alterado pelo Iago em 29/12/2026:** a revisão não roda mais a cada etapa.
+> `revisor` e `code-review` rodam uma vez, no final, sobre a v3 inteira. Entre os
+> agentes da trilha B basta commit feito, build sem avisos e testes verdes.
+
 Depois de **cada** agente da trilha B, antes de liberar o próximo:
 
 1. `revisor` — supervisiona o que foi codificado: convenções, clean code,
