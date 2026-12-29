@@ -46,9 +46,15 @@ namespace PadelAlarm.Desktop.Grade
                 return "Reativar " + nome;
             }
 
-            return elemento == ElementoDaMatriz.Dia
-                ? "Dia desativado"
-                : (elemento == ElementoDaMatriz.Manha ? "Manhã" : "Tarde") + " desativada";
+            switch (elemento)
+            {
+                case ElementoDaMatriz.Dia:
+                    return "Dia desativado";
+                case ElementoDaMatriz.Manha:
+                    return "Manhã desativada";
+                default:
+                    return "Tarde desativada";
+            }
         }
     }
 }

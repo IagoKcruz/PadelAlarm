@@ -408,14 +408,23 @@ namespace PadelAlarm.Desktop.Grade
 
         private string ObterDicaDoCabecalho(AlvoDaMatriz alvo)
         {
-            string quais = alvo.Elemento == ElementoDaMatriz.Dia
-                ? "o dia inteiro"
-                : alvo.Elemento == ElementoDaMatriz.Manha
-                    ? "os horários que começam antes das 12:00"
-                    : "os horários que começam das 12:00 até antes das 18:00";
+            string quais = DescreverBloco(alvo.Elemento);
             return ObterMarcacao(alvo) == CheckState.Checked
                 ? "Clique para reativar " + quais + "."
                 : "Clique para desativar " + quais + ". Horários com cadeado fechado não mudam.";
+        }
+
+        private static string DescreverBloco(ElementoDaMatriz elemento)
+        {
+            switch (elemento)
+            {
+                case ElementoDaMatriz.Dia:
+                    return "o dia inteiro";
+                case ElementoDaMatriz.Manha:
+                    return "os horários que começam antes das 12:00";
+                default:
+                    return "os horários que começam das 12:00 até antes das 18:00";
+            }
         }
 
         private void AjustarRolagem()
@@ -460,11 +469,12 @@ namespace PadelAlarm.Desktop.Grade
                 Formas.Desenhar(graphics, fundo, geometria.Escalar(7), cor, cor);
             }
 
+            Color corAtiva = hoje ? Aparencia.LigadoSobMouse : Aparencia.Texto;
             DesenharCentralizado(
                 graphics,
                 NomesDeDias.Obter(dia) + (hoje ? " · hoje" : string.Empty),
                 _fonteForte,
-                diaDesativado ? Aparencia.TextoSecundario : hoje ? Aparencia.LigadoSobMouse : Aparencia.Texto,
+                diaDesativado ? Aparencia.TextoSecundario : corAtiva,
                 geometria.ObterNomeDoDia(dia));
 
             foreach (ElementoDaMatriz elemento in BotoesDoCabecalho)
@@ -483,22 +493,21 @@ namespace PadelAlarm.Desktop.Grade
             bool desativado = EstaDesativado(dia, elemento);
             if (_editavel || desativado)
             {
-                Color fundo = desativado
-                    ? Aparencia.FundoTravado
-                    : EstaSobMouse(elemento, -1, dia) ? Aparencia.FundoSuave : Color.White;
+                Color fundoAtivo = EstaSobMouse(elemento, -1, dia) ? Aparencia.FundoSuave : Color.White;
                 Formas.Desenhar(
                     graphics,
                     area,
                     geometria.Escalar(5),
-                    fundo,
+                    desativado ? Aparencia.FundoTravado : fundoAtivo,
                     desativado ? Aparencia.BordaTravada : Aparencia.Contorno);
             }
 
+            Color textoAtivo = _editavel ? Aparencia.Texto : Aparencia.TextoSecundario;
             DesenharCentralizado(
                 graphics,
                 BotaoDoCabecalho.ObterTexto(elemento, desativado, _editavel),
                 _fontePequena,
-                desativado ? Aparencia.Travado : _editavel ? Aparencia.Texto : Aparencia.TextoSecundario,
+                desativado ? Aparencia.Travado : textoAtivo,
                 area);
         }
 
@@ -634,14 +643,14 @@ namespace PadelAlarm.Desktop.Grade
         {
             if (estado.CadeadoFechado || estado.PossuiAlteracao || estado.DifereDoMolde)
             {
-                Color fundo = estado.CadeadoFechado
-                    ? Aparencia.FundoTravado
-                    : estado.PossuiAlteracao ? Aparencia.FundoTemporario : Color.White;
-                Color borda = estado.DifereDoMolde
-                    ? Aparencia.Proprio
-                    : estado.CadeadoFechado ? Aparencia.BordaTravada : Aparencia.BordaTemporaria;
+                Color fundoAberto = estado.PossuiAlteracao ? Aparencia.FundoTemporario : Color.White;
+                Color bordaDoCadeado = estado.CadeadoFechado ? Aparencia.BordaTravada : Aparencia.BordaTemporaria;
                 Formas.Desenhar(
-                    graphics, geometria.ObterFundoDaCelula(linha, dia), geometria.Escalar(7), fundo, borda);
+                    graphics,
+                    geometria.ObterFundoDaCelula(linha, dia),
+                    geometria.Escalar(7),
+                    estado.CadeadoFechado ? Aparencia.FundoTravado : fundoAberto,
+                    estado.DifereDoMolde ? Aparencia.Proprio : bordaDoCadeado);
             }
 
             if (estado.DifereDoMolde)
@@ -687,6 +696,7 @@ namespace PadelAlarm.Desktop.Grade
 
             bool naoToca = elemento == ElementoDaMatriz.BipPreFinal
                 && AvisosDaConfiguracao.PreFinalNaoCabe(estado.Horario, estado.Configuracao);
+            Color corNormal = marcacao == CheckState.Unchecked ? Aparencia.TextoSecundario : Aparencia.Texto;
             int margem = geometria.Escalar(4);
             Rectangle texto = Rectangle.FromLTRB(caixa.Right + margem, area.Y, area.Right, area.Bottom);
             TextRenderer.DrawText(
@@ -694,9 +704,7 @@ namespace PadelAlarm.Desktop.Grade
                 MarcacaoDaCelula.ObterRotulo(elemento),
                 Font,
                 texto,
-                naoToca
-                    ? Aparencia.Perigo
-                    : marcacao == CheckState.Unchecked ? Aparencia.TextoSecundario : Aparencia.Texto,
+                naoToca ? Aparencia.Perigo : corNormal,
                 TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
         }
 

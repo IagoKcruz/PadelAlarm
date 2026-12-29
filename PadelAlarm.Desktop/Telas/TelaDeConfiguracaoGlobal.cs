@@ -646,9 +646,10 @@ namespace PadelAlarm.Desktop.Telas
 
         private static void MostrarForas(Label aviso, int quantidade, int total)
         {
+            string horarios = total == 1 ? " horário tem" : " horários têm";
             aviso.Text = quantidade == 0
                 ? string.Empty
-                : quantidade + " de " + total + (total == 1 ? " horário tem" : " horários têm")
+                : quantidade + " de " + total + horarios
                     + " ajuste próprio deste bip e não seguem tudo o que está aqui. Para seguir, clique em "
                     + "\"Voltar ao padrão global\" na aba Cadastro de horários.";
             aviso.Visible = quantidade > 0;

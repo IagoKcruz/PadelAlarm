@@ -152,11 +152,12 @@ namespace PadelAlarm.Desktop.Telas
             if (Tentar(() => _gradeService.DefinirCadeado(linha.Horario.Id, dia, fechar)))
             {
                 string celula = NomesDeDias.Obter(dia) + " " + estado.Horario;
+                string efeito = estado.PossuiAlteracao
+                    ? " voltou à configuração do horário."
+                    : " segue a configuração do horário.";
                 MostrarResultado(fechar
                     ? "Cadeado fechado: " + celula + " fica assim até você abrir."
-                    : "Cadeado aberto: " + celula + (estado.PossuiAlteracao
-                        ? " voltou à configuração do horário."
-                        : " segue a configuração do horário."));
+                    : "Cadeado aberto: " + celula + efeito);
             }
         }
 

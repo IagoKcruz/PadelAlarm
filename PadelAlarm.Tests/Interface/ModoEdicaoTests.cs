@@ -190,10 +190,21 @@ namespace PadelAlarm.Tests.Interface
         {
             return Descendentes(tela)
                 .Where(controle => controle is ITravavel && !(controle is Botao))
-                .Select(controle => controle is CheckBox
-                    ? ((CheckBox)controle).Checked.ToString()
-                    : controle is BarraDeVolume ? ((BarraDeVolume)controle).Valor.ToString(CultureInfo.InvariantCulture) : controle.Text)
+                .Select(ObterValor)
                 .ToList();
+        }
+
+        private static string ObterValor(Control controle)
+        {
+            switch (controle)
+            {
+                case CheckBox caixa:
+                    return caixa.Checked.ToString();
+                case BarraDeVolume barra:
+                    return barra.Valor.ToString(CultureInfo.InvariantCulture);
+                default:
+                    return controle.Text;
+            }
         }
 
         /// <summary>Mensagens do Windows, como as de um mouse e um teclado de verdade.</summary>

@@ -43,9 +43,7 @@ namespace PadelAlarm.Desktop.Telas
             _dia = dia;
 
             SuspendLayout();
-            Text = horario == null
-                ? "Adicionar horário"
-                : "Alterar horário " + horario + (dia.HasValue ? " só " + NomesDeDias.ObterComPreposicao(dia.Value) : string.Empty);
+            Text = ObterTitulo(horario, dia);
 
             FlowLayoutPanel periodo = new FlowLayoutPanel
             {
@@ -128,6 +126,17 @@ namespace PadelAlarm.Desktop.Telas
             {
                 _mensageiro.Informar(DescricaoDeErro.Descrever(falha));
             }
+        }
+
+        private static string ObterTitulo(Horario horario, DiaDaSemana? dia)
+        {
+            if (horario == null)
+            {
+                return "Adicionar horário";
+            }
+
+            string soNoDia = dia.HasValue ? " só " + NomesDeDias.ObterComPreposicao(dia.Value) : string.Empty;
+            return "Alterar horário " + horario + soNoDia;
         }
 
         private static DateTimePicker CriarCampoDeHora(string nome)

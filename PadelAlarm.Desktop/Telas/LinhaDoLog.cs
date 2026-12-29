@@ -34,12 +34,16 @@ namespace PadelAlarm.Desktop.Telas
         public static LinhaDoLog Interpretar(string linha)
         {
             Match partes = Formato.Match(linha);
-            return partes.Success
-                ? new LinhaDoLog(
-                    partes.Groups[1].Value,
-                    partes.Groups[2].Value == "NAO TOCOU" ? "NÃO TOCOU" : partes.Groups[2].Value,
-                    partes.Groups[3].Value)
-                : new LinhaDoLog(string.Empty, string.Empty, linha);
+            if (!partes.Success)
+            {
+                return new LinhaDoLog(string.Empty, string.Empty, linha);
+            }
+
+            string situacao = partes.Groups[2].Value;
+            return new LinhaDoLog(
+                partes.Groups[1].Value,
+                situacao == "NAO TOCOU" ? "NÃO TOCOU" : situacao,
+                partes.Groups[3].Value);
         }
     }
 }

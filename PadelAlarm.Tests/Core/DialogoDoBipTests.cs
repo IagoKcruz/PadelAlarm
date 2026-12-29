@@ -40,10 +40,13 @@ namespace PadelAlarm.Tests
 
         /// <summary>Compara o que esta guardado, e nao so o efeito: a sobra errada so apareceria dias depois.</summary>
         [Theory]
-        [InlineData(false, false)]
-        [InlineData(true, false)]
-        [InlineData(false, true)]
-        public void ForaDoEscopoOQueEstaGuardadoFicaIdentico(bool todosOsDias, bool todaAGrade)
+        [InlineData(false, false, 13)]
+        [InlineData(true, false, 7)]
+        [InlineData(false, true, 0)]
+        public void ForaDoEscopoOQueEstaGuardadoFicaIdentico(
+            bool todosOsDias,
+            bool todaAGrade,
+            int celulasForaDoEscopo)
         {
             foreach (int horarioId in new[] { _cenario.Primeiro, _cenario.Segundo })
             {
@@ -58,7 +61,7 @@ namespace PadelAlarm.Tests
             _cenario.Grade.AplicarBip(
                 _cenario.Primeiro, Origem, new AlteracaoDeBip(true, false, 5, todosOsDias, todaAGrade));
 
-            Assert.Equal(todaAGrade ? 0 : todosOsDias ? 7 : 13, antes.Length);
+            Assert.Equal(celulasForaDoEscopo, antes.Length);
             Assert.Equal(antes, DescreverForaDoEscopo(todosOsDias, todaAGrade));
             Assert.False(_cenario.Efetiva(_cenario.Primeiro, Origem).PreFinalLigado);
         }

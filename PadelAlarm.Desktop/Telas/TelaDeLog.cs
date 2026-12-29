@@ -99,13 +99,13 @@ namespace PadelAlarm.Desktop.Telas
         private static ListViewItem CriarItem(string texto)
         {
             LinhaDoLog linha = LinhaDoLog.Interpretar(texto);
+            Color textoDoQueNaoTocou = linha.Falhou ? Aparencia.Perigo : Aparencia.TextoDeAviso;
+            Color fundoDoQueNaoTocou = linha.Falhou ? Aparencia.FundoDePerigo : Aparencia.FundoDeAviso;
             return new ListViewItem(new[] { linha.Hora, linha.Situacao, linha.Descricao })
             {
                 ToolTipText = linha.Descricao,
-                ForeColor = linha.Tocou ? Aparencia.LigadoSobMouse : linha.Falhou ? Aparencia.Perigo : Aparencia.TextoDeAviso,
-                BackColor = linha.Tocou
-                    ? Aparencia.FundoLigado
-                    : linha.Falhou ? Aparencia.FundoDePerigo : Aparencia.FundoDeAviso
+                ForeColor = linha.Tocou ? Aparencia.LigadoSobMouse : textoDoQueNaoTocou,
+                BackColor = linha.Tocou ? Aparencia.FundoLigado : fundoDoQueNaoTocou
             };
         }
 

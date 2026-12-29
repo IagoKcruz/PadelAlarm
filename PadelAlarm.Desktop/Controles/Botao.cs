@@ -154,14 +154,25 @@ namespace PadelAlarm.Desktop.Controles
         {
             if (_provedor == null)
             {
-                _provedor = _estilo == EstiloDeBotao.Navegacao
-                    ? new ProvedorDeAba(this)
-                    : AccessibleRole == AccessibleRole.CheckButton
-                        ? new ProvedorDeAlternancia(this, () => _selecionado)
-                        : (ProvedorDeControle)new ProvedorDeBotao(this);
+                _provedor = CriarProvedor();
             }
 
             return _provedor;
+        }
+
+        private ProvedorDeControle CriarProvedor()
+        {
+            if (_estilo == EstiloDeBotao.Navegacao)
+            {
+                return new ProvedorDeAba(this);
+            }
+
+            if (AccessibleRole == AccessibleRole.CheckButton)
+            {
+                return new ProvedorDeAlternancia(this, () => _selecionado);
+            }
+
+            return new ProvedorDeBotao(this);
         }
 
         private void ObterCores(out Color fundo, out Color borda, out Color texto)
@@ -169,8 +180,8 @@ namespace PadelAlarm.Desktop.Controles
             bool realce = !_travado && (_sobMouse || _pressionado);
             if (_estilo == EstiloDeBotao.Navegacao)
             {
-                Color neutro = Parent?.BackColor ?? Color.White;
-                fundo = _selecionado ? Aparencia.FundoLigado : realce ? Aparencia.FundoSuave : neutro;
+                Color semSelecao = realce ? Aparencia.FundoSuave : (Parent?.BackColor ?? Color.White);
+                fundo = _selecionado ? Aparencia.FundoLigado : semSelecao;
                 borda = fundo;
                 texto = _selecionado ? Aparencia.LigadoSobMouse : Aparencia.TextoSecundario;
             }
