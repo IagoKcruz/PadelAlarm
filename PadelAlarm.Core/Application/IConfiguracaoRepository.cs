@@ -14,7 +14,10 @@ namespace PadelAlarm.Core.Application
         /// <summary>O que dizer na tela quando a grade ficou de fora do ultimo Carregar; null se foi tudo lido.</summary>
         string AvisoDeLeitura { get; }
 
-        /// <summary>Grava de forma atomica; lanca excecao se nao conseguir gravar.</summary>
+        /// <summary>
+        /// Grava de forma atomica; lanca excecao se nao conseguir gravar, e ConfiguracaoProtegidaException sempre que o
+        /// arquivo encontrado por Carregar nao puder ser substituido.
+        /// </summary>
         void Salvar(ConfiguracaoDoApp configuracao);
     }
 }

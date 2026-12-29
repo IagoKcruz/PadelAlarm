@@ -9,6 +9,8 @@ namespace PadelAlarm.Tests.Persistencia
     {
         public List<string> Falhas { get; } = new List<string>();
 
+        public List<string> Avisos { get; } = new List<string>();
+
         public void RegistrarBipTocado(Bip bip, DateTime tocadoEm)
         {
         }
@@ -20,6 +22,11 @@ namespace PadelAlarm.Tests.Persistencia
         public void RegistrarFalha(string mensagem)
         {
             Falhas.Add(mensagem);
+        }
+
+        public void RegistrarAviso(string mensagem)
+        {
+            Avisos.Add(mensagem);
         }
 
         public IReadOnlyList<string> LerDia(DateTime data)

@@ -21,7 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="Persistencia\Dados\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="configs\*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

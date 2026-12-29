@@ -7,11 +7,16 @@ namespace PadelAlarm.Infrastructure.Storage
     /// A versao 2 trouxe o bip final por horario e o horario proprio de cada dia. Nenhum dos dois existia, entao todo
     /// horario herda o padrao global e todo dia segue o molde.
     /// </summary>
-    internal sealed class MigracaoDaVersao1 : IMigracaoDeConfiguracao
+    internal sealed class Migracao1Para2 : IMigracao
     {
-        public int VersaoDeOrigem
+        public int De
         {
             get { return 1; }
+        }
+
+        public int Para
+        {
+            get { return 2; }
         }
 
         public void Aplicar(JObject documento)

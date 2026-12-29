@@ -64,7 +64,7 @@ namespace PadelAlarm.UiTests
                 relatorio.Conferir("a janela abre", app.Abriu);
                 relatorio.Conferir("nenhuma falha no log", !pasta.LerLog().Contains("FALHA"), pasta.LerLog());
                 relatorio.Conferir("Modo Edicao desligado", app.Estado("ModoEdicao") == ToggleState.Off);
-                relatorio.Conferir("config.json da versao 2 nao e regravado ao abrir",
+                relatorio.Conferir("config.json ja na versao atual nao e regravado ao abrir",
                     File.ReadAllBytes(pasta.Configuracao).SequenceEqual(original));
 
                 roteiro(app);

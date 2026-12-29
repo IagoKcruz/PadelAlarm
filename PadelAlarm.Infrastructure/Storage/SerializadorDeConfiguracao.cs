@@ -1,8 +1,10 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json.Serialization;
+using PadelAlarm.Core.Application;
 using PadelAlarm.Core.Domain;
 using PadelAlarm.Infrastructure.Storage.Documentos;
 
@@ -38,13 +40,17 @@ namespace PadelAlarm.Infrastructure.Storage
             }
         }
 
-        /// <summary>Lanca excecao se o conteudo nao formar uma configuracao valida.</summary>
-        public ConfiguracaoDoApp Desserializar(byte[] conteudo, out int? versaoMigrada)
+        /// <summary>
+        /// Lanca ConfiguracaoProtegidaException se o arquivo for de outra versao e nao puder ser lido por esta; qualquer
+        /// outra excecao significa conteudo invalido.
+        /// </summary>
+        /// <param name="saltos">As migracoes aplicadas, em ordem; vazio se o arquivo ja estava na versao atual.</param>
+        public ConfiguracaoDoApp Desserializar(byte[] conteudo, out IReadOnlyList<IMigracao> saltos)
         {
-            JObject json = LerJson(conteudo);
-            int versaoOriginal = _migrador.Migrar(json);
-            versaoMigrada = _migrador.PrecisaMigrar(versaoOriginal) ? versaoOriginal : (int?)null;
-            return ConversorDeDocumento.ParaDominio(json.ToObject<ConfiguracaoDocumento>(_serializer));
+            return _migrador.Migrar(
+                LerJson(conteudo),
+                json => ConversorDeDocumento.ParaDominio(json.ToObject<ConfiguracaoDocumento>(_serializer)),
+                out saltos);
         }
 
         private static JObject LerJson(byte[] conteudo)

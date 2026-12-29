@@ -5,7 +5,7 @@ namespace PadelAlarm.Desktop.Telas
     internal sealed class LinhaDoLog
     {
         private static readonly Regex Formato =
-            new Regex(@"^(\d{2}:\d{2}:\d{2})  (TOCOU|NAO TOCOU|FALHA)\s+(.*)$", RegexOptions.CultureInvariant);
+            new Regex(@"^(\d{2}:\d{2}:\d{2})  (TOCOU|NAO TOCOU|FALHA|AVISO)\s+(.*)$", RegexOptions.CultureInvariant);
 
         private LinhaDoLog(string hora, string situacao, string descricao)
         {

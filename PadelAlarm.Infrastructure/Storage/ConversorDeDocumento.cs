@@ -32,7 +32,7 @@ namespace PadelAlarm.Infrastructure.Storage
 
             return new ConfiguracaoDocumento
             {
-                Versao = ConfiguracaoDocumento.VersaoAtual,
+                VersaoDoEsquema = ConfiguracaoDocumento.VersaoAtual,
                 PadraoGlobal = new PadraoGlobalDocumento
                 {
                     PreFinalLigado = padrao.PreFinalLigado,

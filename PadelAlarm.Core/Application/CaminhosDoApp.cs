@@ -1,13 +1,34 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace PadelAlarm.Core.Application
 {
-    /// <summary>Unico lugar que conhece a disposicao dos arquivos ao lado do executavel.</summary>
+    /// <summary>
+    /// Unico lugar que conhece a disposicao dos arquivos. Eles ficam na pasta do executavel, seja ela qual for, ou na
+    /// PastaAlternativa quando a do executavel nao aceita gravacao.
+    /// </summary>
     public sealed class CaminhosDoApp
     {
+        private static readonly Regex NomeDeBackup =
+            new Regex(@"^config\.v[1-9][0-9]*\.bak\.json$", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+
         public CaminhosDoApp(string pastaBase)
         {
             PastaBase = pastaBase;
+        }
+
+        /// <summary>Normalmente C:\ProgramData\PadelAlarm.</summary>
+        public static string PastaAlternativa
+        {
+            get
+            {
+                return Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "PadelAlarm");
+            }
         }
 
         public string PastaBase { get; }
@@ -15,6 +36,12 @@ namespace PadelAlarm.Core.Application
         public string ArquivoDeConfiguracao
         {
             get { return Path.Combine(PastaBase, "config.json"); }
+        }
+
+        /// <summary>So existe na pasta alternativa: diz de quais pastas de executavel vieram os dados.</summary>
+        public string ArquivoDeOrigem
+        {
+            get { return Path.Combine(PastaBase, "origem.txt"); }
         }
 
         public string PastaSons
@@ -25,6 +52,31 @@ namespace PadelAlarm.Core.Application
         public string PastaLogs
         {
             get { return Path.Combine(PastaBase, "logs"); }
+        }
+
+        public string MarcadorDeVerificacao
+        {
+            get { return Path.Combine(PastaLogs, "ultima-verificacao.txt"); }
+        }
+
+        public string ObterArquivoDeLog(DateTime data)
+        {
+            return Path.Combine(
+                PastaLogs, "bips-" + data.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + ".txt");
+        }
+
+        /// <summary>Copia do config.json feita antes de migrar a partir desta versao do formato.</summary>
+        public string ObterBackupDaVersao(int versao)
+        {
+            return Path.Combine(
+                PastaBase, "config.v" + versao.ToString(CultureInfo.InvariantCulture) + ".bak.json");
+        }
+
+        public IReadOnlyList<string> ListarBackupsDeVersao()
+        {
+            return Directory.GetFiles(PastaBase, "config.v*.bak.json")
+                .Where(arquivo => NomeDeBackup.IsMatch(Path.GetFileName(arquivo)))
+                .ToList();
         }
     }
 }

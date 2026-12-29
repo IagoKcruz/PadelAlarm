@@ -1,0 +1,167 @@
+﻿{
+  "versao": 2,
+  "padraoGlobal": {
+    "preFinalLigado": true,
+    "finalLigado": true,
+    "minutosPreFinal": 12,
+    "somPreFinal": "apito-início.mp3",
+    "somFinal": "gongo.wav"
+  },
+  "audio": {
+    "volumeMusica": 65,
+    "dispositivoMusicaId": "{0.0.0.00000000}.{musica}",
+    "dispositivoBipId": "{0.0.0.00000000}.{bip}"
+  },
+  "horarios": [
+    {
+      "id": 1,
+      "inicio": "06:00",
+      "fim": "07:15",
+      "preFinalLigado": null,
+      "finalLigado": null,
+      "minutosPreFinal": null,
+      "dias": {
+        "segunda": {
+          "cadeadoFechado": false
+        },
+        "terca": {
+          "cadeadoFechado": true,
+          "preFinalLigado": false,
+          "finalLigado": true,
+          "horarioProprio": {
+            "inicio": "05:30",
+            "fim": "06:45"
+          }
+        },
+        "quarta": {
+          "cadeadoFechado": false
+        },
+        "quinta": {
+          "cadeadoFechado": false
+        },
+        "sexta": {
+          "cadeadoFechado": false
+        },
+        "sabado": {
+          "cadeadoFechado": false
+        },
+        "domingo": {
+          "cadeadoFechado": false
+        }
+      }
+    },
+    {
+      "id": 2,
+      "inicio": "07:15",
+      "fim": "08:30",
+      "preFinalLigado": true,
+      "finalLigado": false,
+      "minutosPreFinal": 5,
+      "dias": {
+        "segunda": {
+          "cadeadoFechado": false
+        },
+        "terca": {
+          "cadeadoFechado": false
+        },
+        "quarta": {
+          "cadeadoFechado": false
+        },
+        "quinta": {
+          "cadeadoFechado": false,
+          "horarioProprio": {
+            "minutosPreFinal": 8
+          }
+        },
+        "sexta": {
+          "cadeadoFechado": false
+        },
+        "sabado": {
+          "cadeadoFechado": false
+        },
+        "domingo": {
+          "cadeadoFechado": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "inicio": "14:00",
+      "fim": "15:15",
+      "preFinalLigado": null,
+      "finalLigado": null,
+      "minutosPreFinal": null,
+      "dias": {
+        "segunda": {
+          "cadeadoFechado": false
+        },
+        "terca": {
+          "cadeadoFechado": false
+        },
+        "quarta": {
+          "cadeadoFechado": false
+        },
+        "quinta": {
+          "cadeadoFechado": false
+        },
+        "sexta": {
+          "cadeadoFechado": true,
+          "preFinalLigado": true,
+          "finalLigado": true
+        },
+        "sabado": {
+          "cadeadoFechado": false,
+          "horarioProprio": {
+            "inicio": "14:30",
+            "fim": "15:30"
+          }
+        },
+        "domingo": {
+          "cadeadoFechado": false
+        }
+      }
+    },
+    {
+      "id": 5,
+      "inicio": "20:00",
+      "fim": "21:15",
+      "preFinalLigado": null,
+      "finalLigado": null,
+      "minutosPreFinal": null,
+      "dias": {}
+    },
+    {
+      "id": 4,
+      "inicio": "23:30",
+      "fim": "00:45",
+      "preFinalLigado": null,
+      "finalLigado": null,
+      "minutosPreFinal": null,
+      "dias": {
+        "segunda": {
+          "cadeadoFechado": false
+        },
+        "terca": {
+          "cadeadoFechado": false
+        },
+        "quarta": {
+          "cadeadoFechado": false,
+          "finalLigado": false,
+          "expiraEm": "2027-01-07 00:50:00"
+        },
+        "quinta": {
+          "cadeadoFechado": false
+        },
+        "sexta": {
+          "cadeadoFechado": false
+        },
+        "sabado": {
+          "cadeadoFechado": false
+        },
+        "domingo": {
+          "cadeadoFechado": false
+        }
+      }
+    }
+  ]
+}

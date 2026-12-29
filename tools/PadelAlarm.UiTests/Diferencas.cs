@@ -10,7 +10,7 @@ namespace PadelAlarm.UiTests
         /// <summary>Ex.: "3-terca" para uma celula, "3" para o horario do molde, "padraoGlobal" para o resto.</summary>
         public static string Listar(JObject antes, JObject depois)
         {
-            List<string> mudancas = new[] { "versao", "padraoGlobal", "audio" }
+            List<string> mudancas = new[] { "versao", "versaoDoEsquema", "padraoGlobal", "audio" }
                 .Where(secao => !JToken.DeepEquals(antes[secao], depois[secao]))
                 .ToList();
             Dictionary<int, JToken> anteriores = antes["horarios"].ToDictionary(horario => (int)horario["id"]);

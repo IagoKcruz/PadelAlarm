@@ -24,6 +24,10 @@ namespace PadelAlarm.Tests.Interface
             Falhas.Add(mensagem);
         }
 
+        public void RegistrarAviso(string mensagem)
+        {
+        }
+
         public IReadOnlyList<string> LerDia(DateTime data)
         {
             return Linhas;

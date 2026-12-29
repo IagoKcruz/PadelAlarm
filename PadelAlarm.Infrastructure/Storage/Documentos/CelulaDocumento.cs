@@ -3,7 +3,6 @@ using Newtonsoft.Json;
 namespace PadelAlarm.Infrastructure.Storage.Documentos
 {
     /// <summary>So grava o que foi alterado; escrever null nas dezenas de celulas esconderia as que importam.</summary>
-    [JsonObject(MissingMemberHandling = MissingMemberHandling.Error)]
     internal sealed class CelulaDocumento
     {
         public bool CadeadoFechado { get; set; }

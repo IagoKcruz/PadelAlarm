@@ -67,7 +67,7 @@ namespace PadelAlarm.UiTests
             string[] escolhidos = periodos.Length == 0 ? Periodos : periodos;
             return new JObject
             {
-                ["versao"] = 2,
+                ["versaoDoEsquema"] = 3,
                 ["padraoGlobal"] = new JObject
                 {
                     ["preFinalLigado"] = true,

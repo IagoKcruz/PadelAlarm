@@ -9,25 +9,25 @@ using Xunit;
 namespace PadelAlarm.Tests.Persistencia
 {
     /// <summary>
-    /// Dados/config-v1.json e um recorte do arquivo gravado pelo app da versao 1, com toggles, cadeados, expiraEm e
+    /// configs/config-v1.json e um recorte do arquivo gravado pelo app da versao 1, com toggles, cadeados, expiraEm e
     /// dispositivos preenchidos.
     /// </summary>
-    public sealed class MigracaoDaVersao1Tests : IDisposable
+    public sealed class Migracao1Para2Tests : IDisposable
     {
         private static readonly byte[] Original = File.ReadAllBytes(
-            Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Persistencia", "Dados", "config-v1.json"));
+            Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "configs", "config-v1.json"));
 
         private readonly PastaTemporaria _pasta = new PastaTemporaria();
         private readonly RegistroDeBipsFalso _registro = new RegistroDeBipsFalso();
 
-        public MigracaoDaVersao1Tests()
+        public Migracao1Para2Tests()
         {
             File.WriteAllBytes(_pasta.Config, Original);
         }
 
         private string CopiaDaVersao1
         {
-            get { return _pasta.Config + ".v1"; }
+            get { return _pasta.Caminhos.ObterBackupDaVersao(1); }
         }
 
         public void Dispose()
@@ -70,15 +70,17 @@ namespace PadelAlarm.Tests.Persistencia
             Assert.False(temporaria.FinalLigado);
             Assert.Equal(new DateTime(2027, 1, 4, 0, 45, 0), temporaria.ExpiraEm);
             Assert.Empty(_registro.Falhas);
+            Assert.Equal(2, _registro.Avisos.Count);
         }
 
         [Fact]
-        public void ArquivoFicaNaVersao2ComOOriginalGuardado()
+        public void ArquivoFicaNaVersaoAtualComOOriginalGuardado()
         {
             CriarRepository().Carregar();
 
             JObject gravado = JObject.Parse(File.ReadAllText(_pasta.Config));
-            Assert.Equal(2, gravado.Value<int>("versao"));
+            Assert.Equal(3, gravado.Value<int>("versaoDoEsquema"));
+            Assert.Null(gravado["versao"]);
             Assert.Equal(JTokenType.Null, gravado["horarios"][0]["finalLigado"].Type);
             Assert.Equal(Original, File.ReadAllBytes(CopiaDaVersao1));
 

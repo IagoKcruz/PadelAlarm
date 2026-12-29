@@ -8,7 +8,7 @@ using Xunit;
 
 namespace PadelAlarm.Tests.Persistencia
 {
-    /// <summary>O que a versao 2 do config.json acrescentou: horario proprio do dia e bip final por horario.</summary>
+    /// <summary>Horario proprio do dia e bip final por horario.</summary>
     public sealed class HorarioProprioNoArquivoTests : IDisposable
     {
         private readonly PastaTemporaria _pasta = new PastaTemporaria();
@@ -111,7 +111,6 @@ namespace PadelAlarm.Tests.Persistencia
         [InlineData("\"horarioProprio\": { \"minutosPreFinal\": 0 }")]
         [InlineData("\"horarioProprio\": { \"minutos\": 5 }")]
         [InlineData("\"horarioProprio\": {}")]
-        [InlineData("\"horarioPropio\": { \"minutosPreFinal\": 5 }")]
         public void HorarioProprioInvalidoViraBakEComecaLimpo(string campoDoDia)
         {
             string conteudo = CriarJson(campoDoDia);
@@ -126,7 +125,7 @@ namespace PadelAlarm.Tests.Persistencia
         private static string CriarJson(string campoDaTerca)
         {
             return @"{
-                ""versao"": 2,
+                ""versaoDoEsquema"": 3,
                 ""padraoGlobal"": {
                     ""preFinalLigado"": true, ""finalLigado"": true, ""minutosPreFinal"": 10,
                     ""somPreFinal"": ""a.wav"", ""somFinal"": ""b.wav"" },

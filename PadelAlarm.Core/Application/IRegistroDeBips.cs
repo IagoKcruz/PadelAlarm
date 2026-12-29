@@ -17,6 +17,9 @@ namespace PadelAlarm.Core.Application
         /// <summary>Problema tecnico: dispositivo de audio sumiu, config.json corrompido, som que nao tocou.</summary>
         void RegistrarFalha(string mensagem);
 
+        /// <summary>Algo que deu certo e vale saber depois: migracao do config.json, pasta de dados em outro lugar.</summary>
+        void RegistrarAviso(string mensagem);
+
         /// <summary>Linhas do dia, da mais antiga para a mais nova; vazio se nao houver registro.</summary>
         IReadOnlyList<string> LerDia(DateTime data);
     }

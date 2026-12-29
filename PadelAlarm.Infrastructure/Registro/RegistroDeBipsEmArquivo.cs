@@ -45,13 +45,18 @@ namespace PadelAlarm.Infrastructure.Registro
             Gravar(_relogio.Agora, "FALHA", mensagem);
         }
 
+        public void RegistrarAviso(string mensagem)
+        {
+            Gravar(_relogio.Agora, "AVISO", mensagem);
+        }
+
         public IReadOnlyList<string> LerDia(DateTime data)
         {
             lock (_trava)
             {
                 try
                 {
-                    string arquivo = ObterArquivo(data);
+                    string arquivo = _caminhos.ObterArquivoDeLog(data);
                     return File.Exists(arquivo) ? File.ReadAllLines(arquivo, Codificacao) : Array.Empty<string>();
                 }
                 catch (Exception)
@@ -70,7 +75,7 @@ namespace PadelAlarm.Infrastructure.Registro
                     string hora = momento.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
                     string linha = hora + "  " + situacao.PadRight(9) + "  " + JuntarLinhas(texto);
                     Directory.CreateDirectory(_caminhos.PastaLogs);
-                    File.AppendAllText(ObterArquivo(momento), linha + FimDeLinha, Codificacao);
+                    File.AppendAllText(_caminhos.ObterArquivoDeLog(momento), linha + FimDeLinha, Codificacao);
                 }
                 catch (Exception)
                 {
@@ -82,12 +87,6 @@ namespace PadelAlarm.Infrastructure.Registro
         private static string JuntarLinhas(string texto)
         {
             return (texto ?? string.Empty).Replace("\r", string.Empty).Replace('\n', ' ');
-        }
-
-        private string ObterArquivo(DateTime data)
-        {
-            string dia = data.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-            return Path.Combine(_caminhos.PastaLogs, "bips-" + dia + ".txt");
         }
     }
 }

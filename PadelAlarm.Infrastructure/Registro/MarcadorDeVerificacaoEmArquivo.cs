@@ -15,7 +15,7 @@ namespace PadelAlarm.Infrastructure.Registro
 
         public MarcadorDeVerificacaoEmArquivo(CaminhosDoApp caminhos)
         {
-            _caminho = Path.Combine(caminhos.PastaLogs, "ultima-verificacao.txt");
+            _caminho = caminhos.MarcadorDeVerificacao;
         }
 
         public DateTime? Ler()

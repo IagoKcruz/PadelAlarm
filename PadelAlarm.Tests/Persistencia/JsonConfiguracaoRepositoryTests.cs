@@ -73,7 +73,7 @@ namespace PadelAlarm.Tests.Persistencia
 
             string texto = File.ReadAllText(_pasta.Config);
 
-            Assert.Contains("\r\n  \"versao\": 2,\r\n", texto);
+            Assert.Contains("\r\n  \"versaoDoEsquema\": 3,\r\n", texto);
             Assert.Contains("\"inicio\": \"06:00\"", texto);
             Assert.Contains("\"segunda\": {", texto);
             Assert.Contains("\"expiraEm\": \"2027-01-05 00:00:00\"", texto);
@@ -171,7 +171,7 @@ namespace PadelAlarm.Tests.Persistencia
         [Fact]
         public void GradePerdidaGeraAvisoQueSobreviveAReabrir()
         {
-            File.WriteAllText(_pasta.Config, "{ \"versao\": 2, \"horarios\": [");
+            File.WriteAllText(_pasta.Config, "{ \"versaoDoEsquema\": 3, \"horarios\": [");
             JsonConfiguracaoRepository repository = CriarRepository();
             repository.Carregar();
             Assert.Contains("config.json.bak", repository.AvisoDeLeitura);
@@ -251,16 +251,17 @@ namespace PadelAlarm.Tests.Persistencia
         public void VersaoAntigaPassaPorTodosOsPassosEFicaGravada()
         {
             string antigo = CriarJson(DoisHorarios)
-                .Replace("\"versao\": 2", "\"versao\": 0")
+                .Replace("\"versaoDoEsquema\": 3", "\"versao\": 1")
                 .Replace("\"volumeMusica\"", "\"volume\"");
             File.WriteAllText(_pasta.Config, antigo);
             MigradorDeConfiguracao migrador = new MigradorDeConfiguracao(
-                2,
-                new MigracaoFalsa(1, json =>
+                3,
+                new MigracaoFalsa(2, json =>
                 {
+                    new Migracao2Para3().Aplicar(json);
                     json["audio"]["volumeMusica"] = json["audio"]["volumeIntermediario"];
                 }),
-                new MigracaoFalsa(0, json =>
+                new MigracaoFalsa(1, json =>
                 {
                     json["audio"]["volumeIntermediario"] = json["audio"]["volume"];
                 }));
@@ -270,20 +271,46 @@ namespace PadelAlarm.Tests.Persistencia
 
             Assert.Equal(80, configuracao.Audio.VolumeMusica);
             Assert.Equal(2, configuracao.Grade.Horarios.Count);
-            Assert.Equal(2, JObject.Parse(File.ReadAllText(_pasta.Config)).Value<int>("versao"));
-            Assert.Equal(antigo, File.ReadAllText(_pasta.Config + ".v0"));
+            Assert.Equal(3, JObject.Parse(File.ReadAllText(_pasta.Config)).Value<int>("versaoDoEsquema"));
+            Assert.Equal(antigo, File.ReadAllText(_pasta.Caminhos.ObterBackupDaVersao(1)));
             Assert.Equal(80, CriarRepository().Carregar().Audio.VolumeMusica);
             Assert.Empty(_registro.Falhas);
         }
 
         [Theory]
-        [InlineData("0")]
-        [InlineData("3")]
-        [InlineData("99")]
-        [InlineData("\"um\"")]
-        public void VersaoDesconhecidaEPreservada(string versao)
+        [InlineData("\"versaoDoEsquema\": \"um\"")]
+        [InlineData("\"versao\": null")]
+        [InlineData("\"versaoDoEsquma\": 3")]
+        public void SemVersaoLegivelViraBak(string versao)
         {
-            VerificarPreservado(CriarJson(DoisHorarios).Replace("\"versao\": 2", "\"versao\": " + versao));
+            VerificarPreservado(CriarJson(DoisHorarios).Replace("\"versaoDoEsquema\": 3", versao));
+        }
+
+        [Fact]
+        public void CampoOpcionalAusenteFicaComOPadraoECampoDesconhecidoEIgnorado()
+        {
+            const string Desconhecido = "\"campoQueNaoExiste\": { \"a\": [1] }, ";
+            string horarios = "[{ " + Desconhecido + "\"id\": 1, \"inicio\": \"06:00\", \"fim\": \"07:15\", \"dias\": { "
+                + "\"segunda\": { " + Desconhecido + "\"horarioProprio\": { " + Desconhecido
+                + "\"minutosPreFinal\": 5 } } } }]";
+            File.WriteAllText(
+                _pasta.Config,
+                CriarJson(horarios)
+                    .Replace("\"versaoDoEsquema\"", Desconhecido + "\"versaoDoEsquema\"")
+                    .Replace("\"volumeMusica\"", Desconhecido + "\"volumeMusica\"")
+                    .Replace("\"somFinal\"", Desconhecido + "\"somFinal\""));
+
+            ConfiguracaoDoApp configuracao = CriarRepository().Carregar();
+
+            Horario horario = configuracao.Grade.ObterHorario(1);
+            Assert.Null(horario.PreFinalLigado);
+            Assert.Null(horario.FinalLigado);
+            Assert.Null(horario.MinutosPreFinal);
+            Assert.False(configuracao.Grade.ObterCelula(1, DiaDaSemana.Segunda).CadeadoFechado);
+            Assert.Equal(5, configuracao.Grade.ObterHorarioDoDia(1, DiaDaSemana.Segunda).MinutosPreFinal);
+            Assert.Null(configuracao.Audio.DispositivoBipId);
+            Assert.Empty(_registro.Falhas);
+            Assert.Empty(_registro.Avisos);
         }
 
         [Fact]
@@ -310,7 +337,7 @@ namespace PadelAlarm.Tests.Persistencia
         private static string CriarJson(string horarios)
         {
             return @"{
-                ""versao"": 2,
+                ""versaoDoEsquema"": 3,
                 ""padraoGlobal"": {
                     ""preFinalLigado"": true, ""finalLigado"": true, ""minutosPreFinal"": 10,
                     ""somPreFinal"": ""a.wav"", ""somFinal"": ""b.wav"" },
