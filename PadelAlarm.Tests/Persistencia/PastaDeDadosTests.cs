@@ -1,9 +1,12 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Security.AccessControl;
+using System.Security.Cryptography;
 using System.Security.Principal;
 using PadelAlarm.Core.Application;
 using PadelAlarm.Desktop.Bandeja;
+using PadelAlarm.Desktop.Startup;
 using PadelAlarm.Infrastructure.Storage;
 using Xunit;
 
@@ -21,13 +24,20 @@ namespace PadelAlarm.Tests.Persistencia
             _programa = new CaminhosDoApp(Path.Combine(_raiz.Caminho, "programa") + "\\");
             _alternativa = new CaminhosDoApp(Path.Combine(_raiz.Caminho, "dados", "PadelAlarm"));
             Directory.CreateDirectory(_programa.PastaSons);
+            Directory.CreateDirectory(_programa.PastaLogs);
             File.WriteAllText(_programa.ArquivoDeConfiguracao, "grade");
-            File.WriteAllText(Path.Combine(_programa.PastaSons, "gongo.wav"), "som");
+            File.WriteAllText(_programa.MarcadorDeVerificacao, "marcador");
+            File.WriteAllText(Som(_programa, "gongo.wav"), "som");
         }
 
         public void Dispose()
         {
-            PermitirGravacao();
+            PermitirGravacao(_programa);
+            if (Directory.Exists(_alternativa.PastaBase))
+            {
+                PermitirGravacao(_alternativa);
+            }
+
             _raiz.Dispose();
         }
 
@@ -36,89 +46,197 @@ namespace PadelAlarm.Tests.Persistencia
         {
             PastaDeDados dados = Localizar();
 
-            Assert.Equal(_programa.PastaBase, dados.Escolhida);
-            Assert.Equal(_programa.PastaBase, dados.Preparar());
+            Assert.False(dados.UsaAlternativa);
+            Assert.Equal(_programa.PastaBase, Preparar(dados).PastaBase);
             Assert.Null(dados.Aviso);
             Assert.False(Directory.Exists(_alternativa.PastaBase));
             Assert.Equal(new[] { _programa.ArquivoDeConfiguracao }, Directory.GetFiles(_programa.PastaBase));
         }
 
         [Fact]
-        public void SemPermissaoLevaAGradeEOsSons()
+        public void SemPermissaoLevaTudoEAvisaSoNoLog()
         {
-            NegarGravacao();
-
+            NegarGravacao(_programa);
             PastaDeDados dados = Localizar();
-            Assert.Equal(_alternativa.PastaBase, dados.Escolhida);
+            Assert.True(dados.UsaAlternativa);
             Assert.False(Directory.Exists(_alternativa.PastaBase));
 
-            Assert.Equal(_alternativa.PastaBase, dados.Preparar());
-            Assert.Equal("grade", File.ReadAllText(_alternativa.ArquivoDeConfiguracao));
-            Assert.Equal("som", File.ReadAllText(Path.Combine(_alternativa.PastaSons, "gongo.wav")));
-            Assert.Equal("grade", File.ReadAllText(_programa.ArquivoDeConfiguracao));
+            CaminhosDoApp caminhos = Preparar(dados);
+
+            Assert.Equal(_alternativa.PastaBase, caminhos.PastaBase);
+            Assert.Null(caminhos.Aviso);
             Assert.Contains(_alternativa.PastaBase, dados.Aviso);
+            Assert.Equal("grade", File.ReadAllText(_alternativa.ArquivoDeConfiguracao));
+            Assert.Equal("marcador", File.ReadAllText(_alternativa.MarcadorDeVerificacao));
+            Assert.Equal("som", File.ReadAllText(Som(_alternativa, "gongo.wav")));
+            Assert.Equal("grade", File.ReadAllText(_programa.ArquivoDeConfiguracao));
         }
 
         [Fact]
-        public void DaSegundaVezNaoCopiaMaisNada()
+        public void DaSegundaVezNaoRessuscitaAGradeVelha()
         {
-            NegarGravacao();
-            Localizar().Preparar();
-            File.WriteAllText(_alternativa.ArquivoDeConfiguracao, "grade alterada");
-            File.Delete(Path.Combine(_alternativa.PastaSons, "gongo.wav"));
+            AbrirSemPermissao();
+            File.Delete(_alternativa.ArquivoDeConfiguracao);
 
-            Assert.Equal(_alternativa.PastaBase, Localizar().Preparar());
+            Assert.Equal(_alternativa.PastaBase, AbrirSemPermissao().PastaBase);
 
-            Assert.Equal("grade alterada", File.ReadAllText(_alternativa.ArquivoDeConfiguracao));
-            Assert.False(File.Exists(Path.Combine(_alternativa.PastaSons, "gongo.wav")));
+            Assert.False(File.Exists(_alternativa.ArquivoDeConfiguracao));
             Assert.Single(File.ReadAllLines(_alternativa.ArquivoDeOrigem));
+        }
+
+        [Fact]
+        public void PrimeiraCopiaInterrompidaERetomada()
+        {
+            Directory.CreateDirectory(_alternativa.PastaSons);
+            File.WriteAllText(_alternativa.ArquivoDeConfiguracao + ".tmp", "gra");
+
+            Assert.Null(AbrirSemPermissao().Aviso);
+
+            Assert.Equal("grade", File.ReadAllText(_alternativa.ArquivoDeConfiguracao));
+            Assert.True(File.Exists(_alternativa.ArquivoDeOrigem));
         }
 
         [Fact]
         public void AbertoComoAdministradorContinuaNaMesmaGrade()
         {
-            NegarGravacao();
-            Localizar().Preparar();
-            PermitirGravacao();
+            AbrirSemPermissao();
+            PermitirGravacao(_programa);
 
-            Assert.Equal(_alternativa.PastaBase, Localizar().Escolhida);
+            Assert.True(Localizar().UsaAlternativa);
+        }
+
+        [Fact]
+        public void OrigemIlegivelContaComoJaUsada()
+        {
+            AbrirSemPermissao();
+            PermitirGravacao(_programa);
+            File.WriteAllText(_alternativa.ArquivoDeConfiguracao, "grade nova");
+
+            using (File.Open(_alternativa.ArquivoDeOrigem, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                PastaDeDados dados = Localizar();
+                Assert.True(dados.UsaAlternativa);
+                Assert.Equal(_alternativa.PastaBase, Preparar(dados).PastaBase);
+            }
+
+            Assert.Equal("grade nova", File.ReadAllText(_alternativa.ArquivoDeConfiguracao));
+        }
+
+        [Fact]
+        public void SemConseguirGravarAOrigemContinuaNaAlternativa()
+        {
+            // Uma pasta com o nome do arquivo impede grava-lo.
+            Directory.CreateDirectory(_alternativa.ArquivoDeOrigem);
+
+            Assert.Equal(_alternativa.PastaBase, AbrirSemPermissao().PastaBase);
+            Assert.Equal("grade", File.ReadAllText(_alternativa.ArquivoDeConfiguracao));
         }
 
         [Fact]
         public void OutraCopiaDoProgramaNaoEPuxadaParaAAlternativa()
         {
-            NegarGravacao();
-            Localizar().Preparar();
+            AbrirSemPermissao();
             string outra = Path.Combine(_raiz.Caminho, "outra");
             Directory.CreateDirectory(outra);
 
-            Assert.Equal(outra, PastaDeDados.Localizar(outra, _alternativa.PastaBase).Escolhida);
+            Assert.False(PastaDeDados.Localizar(outra, _alternativa.PastaBase).UsaAlternativa);
         }
 
         [Fact]
-        public void NaoSobrescreveOQueJaEstaNaAlternativaEAvisa()
+        public void NaoSobrescreveAGradeQueJaEstaNaAlternativaEAvisaNaTela()
         {
             Directory.CreateDirectory(_alternativa.PastaBase);
             File.WriteAllText(_alternativa.ArquivoDeConfiguracao, "de outra copia");
-            NegarGravacao();
 
-            PastaDeDados dados = Localizar();
-            dados.Preparar();
+            CaminhosDoApp caminhos = AbrirSemPermissao();
 
             Assert.Equal("de outra copia", File.ReadAllText(_alternativa.ArquivoDeConfiguracao));
-            Assert.Contains("não é usada", dados.Aviso);
+            Assert.Contains("já tinha outra grade", caminhos.Aviso);
         }
 
         [Fact]
-        public void SemConseguirLevarAGradeContinuaLendoAOriginal()
+        public void SemConseguirLevarAGradeLeAOriginalEAvisaNaTela()
         {
-            NegarGravacao();
-
             // Um arquivo com o nome da pasta impede cria-la.
             Directory.CreateDirectory(Path.GetDirectoryName(_alternativa.PastaBase));
             File.WriteAllText(_alternativa.PastaBase, string.Empty);
 
-            Assert.Equal(_programa.PastaBase, Localizar().Preparar());
+            CaminhosDoApp caminhos = AbrirSemPermissao();
+
+            Assert.Equal(_programa.PastaBase, caminhos.PastaBase);
+            Assert.Contains("não consegue gravar", caminhos.Aviso);
+        }
+
+        [Fact]
+        public void AlternativaQueDeixouDeAceitarGravacaoContinuaEmUsoComAvisoNaTela()
+        {
+            AbrirSemPermissao();
+            NegarGravacao(_alternativa);
+
+            CaminhosDoApp caminhos = AbrirSemPermissao();
+
+            Assert.Equal(_alternativa.PastaBase, caminhos.PastaBase);
+            Assert.Contains("não consegue gravar", caminhos.Aviso);
+        }
+
+        [Fact]
+        public void AtualizacaoDosSonsNaoTocaNosDoClube()
+        {
+            foreach (string nome in new[] { "bip.wav", "sino.wav" })
+            {
+                File.WriteAllText(Som(_programa, nome), "fabrica 1");
+            }
+
+            AbrirSemPermissao();
+            File.WriteAllText(Som(_alternativa, "sino.wav"), "do clube");
+            File.WriteAllText(Som(_alternativa, "meu.wav"), "meu");
+
+            PermitirGravacao(_programa);
+            foreach (string nome in new[] { "bip.wav", "sino.wav", "novo.wav" })
+            {
+                File.WriteAllText(Som(_programa, nome), "fabrica 2");
+            }
+
+            AbrirSemPermissao();
+            Assert.Equal("fabrica 1", File.ReadAllText(Som(_alternativa, "bip.wav")));
+            Assert.Equal("fabrica 2", File.ReadAllText(Som(_alternativa, "novo.wav")));
+
+            File.WriteAllLines(
+                _programa.ListaDeSonsDeFabrica,
+                new[] { "# comentario", Hash("fabrica 1") + "  bip.wav", Hash("fabrica 1") + "  sino.wav" });
+            AbrirSemPermissao();
+            Assert.Equal("fabrica 2", File.ReadAllText(Som(_alternativa, "bip.wav")));
+            Assert.Equal("do clube", File.ReadAllText(Som(_alternativa, "sino.wav")));
+            Assert.Equal("meu", File.ReadAllText(Som(_alternativa, "meu.wav")));
+            Assert.False(File.Exists(_alternativa.ListaDeSonsDeFabrica));
+        }
+
+        [Fact]
+        public void SomPresoNaoImpedeAAberturaNemOsOutrosSons()
+        {
+            File.WriteAllText(Som(_programa, "outro.wav"), "outro");
+            using (File.Open(Som(_programa, "gongo.wav"), FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                Assert.Null(AbrirSemPermissao().Aviso);
+            }
+
+            Assert.True(File.Exists(Som(_alternativa, "outro.wav")));
+            Assert.False(File.Exists(Som(_alternativa, "gongo.wav")));
+        }
+
+        [Fact]
+        public void PastaCriadaPodeSerAlteradaPorQualquerUsuarioDoWindows()
+        {
+            AbrirSemPermissao();
+            SecurityIdentifier usuarios = new SecurityIdentifier(WellKnownSidType.BuiltinUsersSid, null);
+
+            FileSystemAccessRule regra = File.GetAccessControl(_alternativa.ArquivoDeConfiguracao)
+                .GetAccessRules(true, true, typeof(SecurityIdentifier))
+                .Cast<FileSystemAccessRule>()
+                .First(item => item.IdentityReference.Equals(usuarios));
+
+            Assert.True(regra.IsInherited);
+            Assert.True(regra.FileSystemRights.HasFlag(FileSystemRights.Modify));
         }
 
         /// <summary>Com a virtualizacao do UAC, a gravacao negada pareceria ter dado certo.</summary>
@@ -130,29 +248,56 @@ namespace PadelAlarm.Tests.Persistencia
             Assert.Contains("requestedExecutionLevel level=\"asInvoker\"", executavel);
         }
 
-        private PastaDeDados Localizar()
+        private static string Som(CaminhosDoApp caminhos, string nome)
         {
-            return PastaDeDados.Localizar(_programa.PastaBase, _alternativa.PastaBase);
+            return Path.Combine(caminhos.PastaSons, nome);
         }
 
-        private void NegarGravacao()
+        private static string Hash(string conteudo)
         {
-            MudarPermissao((seguranca, regra) => seguranca.AddAccessRule(regra));
+            using (SHA256 resumo = SHA256.Create())
+            {
+                byte[] bytes = resumo.ComputeHash(System.Text.Encoding.UTF8.GetBytes(conteudo));
+                return BitConverter.ToString(bytes).Replace("-", string.Empty).ToLowerInvariant();
+            }
         }
 
-        private void PermitirGravacao()
+        private static CaminhosDoApp Preparar(PastaDeDados dados)
         {
-            MudarPermissao((seguranca, regra) => seguranca.RemoveAccessRule(regra));
+            return dados.Preparar(PermissaoDaPasta.LiberarParaTodos);
         }
 
-        private void MudarPermissao(Action<DirectorySecurity, FileSystemAccessRule> mudanca)
+        private static void NegarGravacao(CaminhosDoApp caminhos)
         {
-            DirectorySecurity seguranca = Directory.GetAccessControl(_programa.PastaBase);
+            MudarPermissao(caminhos, (seguranca, regra) => seguranca.AddAccessRule(regra));
+        }
+
+        private static void PermitirGravacao(CaminhosDoApp caminhos)
+        {
+            MudarPermissao(caminhos, (seguranca, regra) => seguranca.RemoveAccessRule(regra));
+        }
+
+        private static void MudarPermissao(
+            CaminhosDoApp caminhos,
+            Action<DirectorySecurity, FileSystemAccessRule> mudanca)
+        {
+            DirectorySecurity seguranca = Directory.GetAccessControl(caminhos.PastaBase);
             mudanca(seguranca, new FileSystemAccessRule(
                 WindowsIdentity.GetCurrent().User,
                 FileSystemRights.CreateFiles | FileSystemRights.CreateDirectories,
                 AccessControlType.Deny));
-            Directory.SetAccessControl(_programa.PastaBase, seguranca);
+            Directory.SetAccessControl(caminhos.PastaBase, seguranca);
+        }
+
+        private CaminhosDoApp AbrirSemPermissao()
+        {
+            NegarGravacao(_programa);
+            return Preparar(Localizar());
+        }
+
+        private PastaDeDados Localizar()
+        {
+            return PastaDeDados.Localizar(_programa.PastaBase, _alternativa.PastaBase);
         }
     }
 }

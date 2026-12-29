@@ -84,7 +84,7 @@ namespace PadelAlarm.Tests.Agendador
         public void ConteinerResolveAsTresInterfaces()
         {
             ServiceCollection services = new ServiceCollection();
-            ConfiguradorDeServicos.Registrar(services, _pasta);
+            ConfiguradorDeServicos.Registrar(services, new CaminhosDoApp(_pasta));
             services.AddSingleton<IConfiguracaoRepository, ConfiguracaoRepositoryFalso>();
             services.AddSingleton<IAudioService, AudioServiceFalso>();
 

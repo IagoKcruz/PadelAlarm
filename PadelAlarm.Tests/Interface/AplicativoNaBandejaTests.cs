@@ -31,6 +31,20 @@ namespace PadelAlarm.Tests.Interface
             Assert.Equal(new[] { "volume 100", "iniciar agendador" }, _cenario.Chamadas.Take(2));
         }
 
+        [Theory]
+        [InlineData(30, 30)]
+        [InlineData(null, 100)]
+        public void ComArquivoProtegidoAAberturaNaoMexeNoVolumeDoChrome(int? volumeDoChrome, int naTela)
+        {
+            _cenario.Base.Repository.ArquivoProtegido = true;
+            _cenario.Audio.VolumeDoChrome = volumeDoChrome;
+
+            ComAplicativo(aplicativo => { });
+
+            Assert.DoesNotContain(_cenario.Chamadas, chamada => chamada.StartsWith("volume", StringComparison.Ordinal));
+            Assert.Equal(naTela, _cenario.Base.Configuracao.Atual.Audio.VolumeMusica);
+        }
+
         [Fact]
         public void ModoEdicaoNaoEstreitaAGradeEOAvisoFicaAbaixoDaFaixa()
         {
@@ -114,7 +128,7 @@ namespace PadelAlarm.Tests.Interface
         public void DesligarTerminaOProcessoEDescartaOContainer()
         {
             ServiceCollection services = new ServiceCollection();
-            ConfiguradorDeServicos.Registrar(services, @"C:\PadelAlarm");
+            ConfiguradorDeServicos.Registrar(services, new CaminhosDoApp(@"C:\PadelAlarm"));
             services.AddSingleton<IConfiguracaoRepository>(_cenario.Base.Repository);
             services.AddSingleton<IRegistroDeBips>(_cenario.Registro);
             services.AddSingleton<IMensageiro>(_cenario.Mensageiro);

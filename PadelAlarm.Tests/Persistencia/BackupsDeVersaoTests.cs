@@ -76,6 +76,28 @@ namespace PadelAlarm.Tests.Persistencia
             Assert.False(File.Exists(Path.Combine(_pasta.Caminho, "config.v11.bak.json")));
         }
 
+        [Fact]
+        public void GravacaoQueFalhaDepoisDoBackupMantemOOriginalETentaDeNovo()
+        {
+            using (File.Open(_pasta.Config, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                Assert.Equal(
+                    5,
+                    new JsonConfiguracaoRepository(_pasta.Caminhos, _registro).Carregar().Grade.Horarios.Count);
+            }
+
+            Assert.Equal(File.ReadAllBytes(ExemploDaVersao2), File.ReadAllBytes(_pasta.Config));
+            Assert.Equal(File.ReadAllBytes(ExemploDaVersao2), File.ReadAllBytes(_pasta.Caminhos.ObterBackupDaVersao(2)));
+            Assert.Single(_registro.Falhas);
+            Assert.Empty(_registro.Avisos);
+
+            _registro.Falhas.Clear();
+            Carregar();
+            Assert.Single(_registro.Avisos);
+            Assert.Contains("versaoDoEsquema", File.ReadAllText(_pasta.Config));
+            Assert.DoesNotContain(Listar(), nome => nome.EndsWith(".bak", StringComparison.Ordinal));
+        }
+
         private void Carregar()
         {
             new JsonConfiguracaoRepository(_pasta.Caminhos, _registro).Carregar();

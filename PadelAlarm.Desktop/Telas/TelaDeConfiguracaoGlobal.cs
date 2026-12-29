@@ -230,6 +230,14 @@ namespace PadelAlarm.Desktop.Telas
             }
 
             TentarGravarPendencias();
+
+            if (_configuracaoService.ArquivoProtegido)
+            {
+                // O Chrome pode ter sido aberto depois do programa, e o teste termina devolvendo o volume.
+                VolumeSemConfiguracao.AdotarDoChrome(_configuracaoService, _audioService);
+                Atualizar();
+            }
+
             ConfiguracaoDoApp configuracao = _configuracaoService.Atual;
             string som = tipo == TipoBip.PreFinal
                 ? configuracao.PadraoGlobal.SomPreFinal
@@ -589,6 +597,12 @@ namespace PadelAlarm.Desktop.Telas
         private void GravarVolume()
         {
             int volume = _volume.Valor;
+            if (_configuracaoService.ArquivoProtegido)
+            {
+                _configuracaoService.ManterVolumeEmMemoria(volume);
+                return;
+            }
+
             try
             {
                 _configuracaoService.Alterar(configuracao => configuracao.Audio.VolumeMusica == volume

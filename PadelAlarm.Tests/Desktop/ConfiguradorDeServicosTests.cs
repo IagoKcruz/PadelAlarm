@@ -13,7 +13,7 @@ namespace PadelAlarm.Tests
         public void ServicosDoCoreSaoResolvidosComoInstanciaUnica()
         {
             ServiceCollection services = new ServiceCollection();
-            ConfiguradorDeServicos.Registrar(services, @"C:\PadelAlarm");
+            ConfiguradorDeServicos.Registrar(services, new CaminhosDoApp(@"C:\PadelAlarm"));
             services.AddSingleton<IConfiguracaoRepository, ConfiguracaoRepositoryFalso>();
             services.AddSingleton<IRelogio>(new RelogioFalso(DateTime.Today));
 

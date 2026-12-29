@@ -8,7 +8,8 @@ namespace PadelAlarm.Infrastructure.Storage
 {
     /// <summary>
     /// Decide onde ficam config.json, sons e logs: ao lado do executavel ou, se la nao houver permissao de gravar (caso de
-    /// C:\Program Files), na pasta alternativa.
+    /// C:\Program Files), na pasta alternativa. Depois que a grade foi para a alternativa, o app nunca volta sozinho para
+    /// a do executavel, onde ficou uma grade velha.
     /// </summary>
     public sealed class PastaDeDados
     {
@@ -17,9 +18,13 @@ namespace PadelAlarm.Infrastructure.Storage
         private const string AvisoDePastaAlternativa =
             "A pasta do programa, {0}, não aceita gravação. A grade, os sons e o registro ficam em {1}.";
 
-        private const string AvisoDeConfiguracaoIgnorada =
-            "A pasta do programa, {0}, não aceita gravação. A grade, os sons e o registro ficam em {1}, que já tinha uma "
-            + "grade; a que está na pasta do programa não é usada.";
+        private const string AvisoDeOutraGrade =
+            "A pasta do programa, {0}, não aceita gravação, e {1} já tinha outra grade. O PadelAlarm está usando a de {1}; "
+            + "a que está na pasta do programa não foi alterada.";
+
+        private const string AvisoSemGravacao =
+            "O PadelAlarm não consegue gravar em {0} nem em {1}. Nenhuma alteração é guardada até alguém "
+            + " liberar a gravação em uma das duas pastas.";
 
         private readonly CaminhosDoApp _doExecutavel;
         private readonly CaminhosDoApp _alternativa;
@@ -31,18 +36,10 @@ namespace PadelAlarm.Infrastructure.Storage
             UsaAlternativa = usaAlternativa;
         }
 
-        /// <summary>
-        /// A mesma em toda abertura deste executavel. Serve para a InstanciaUnica, que precisa dela antes de Preparar.
-        /// </summary>
-        public string Escolhida
-        {
-            get { return (UsaAlternativa ? _alternativa : _doExecutavel).PastaBase; }
-        }
+        public bool UsaAlternativa { get; }
 
         /// <summary>O que registrar no log depois de Preparar; null quando os dados estao ao lado do executavel.</summary>
         public string Aviso { get; private set; }
-
-        private bool UsaAlternativa { get; }
 
         /// <summary>So escolhe; nada e copiado aqui.</summary>
         public static PastaDeDados Localizar(string pastaDoExecutavel, string pastaAlternativa)
@@ -51,58 +48,70 @@ namespace PadelAlarm.Infrastructure.Storage
             CaminhosDoApp alternativa = new CaminhosDoApp(pastaAlternativa);
 
             // Quem ja foi para a alternativa continua nela: aberto uma vez como administrador, o programa conseguiria
-            // gravar na propria pasta e apareceria sem a grade.
+            // gravar na propria pasta e apareceria com a grade velha.
             bool usaAlternativa = JaFoiUsadaPor(alternativa, pastaDoExecutavel) || !AceitaGravacao(pastaDoExecutavel);
             return new PastaDeDados(doExecutavel, alternativa, usaAlternativa);
         }
 
         /// <summary>
-        /// Chamado com a InstanciaUnica ja assumida. Na primeira vez na alternativa, leva a grade e os sons. Devolve a
-        /// pasta a usar: se nao conseguir levar tudo, a do executavel, onde a grade ao menos pode ser lida.
+        /// Chamado com as travas de copia unica ja assumidas. Leva a grade na primeira vez e os sons sempre.
         /// </summary>
-        public string Preparar()
+        /// <param name="liberarParaTodos">
+        /// Da permissao de alterar a pasta recem-criada a todos os usuarios do Windows. Nao pode lancar excecao.
+        /// </param>
+        public CaminhosDoApp Preparar(Action<string> liberarParaTodos)
         {
             if (!UsaAlternativa)
             {
-                return Escolhida;
+                return _doExecutavel;
             }
 
+            bool haviaOutraGrade;
             try
             {
-                bool primeiraVez = !JaFoiUsadaPor(_alternativa, _doExecutavel.PastaBase);
-                bool ignoraConfiguracao = primeiraVez
-                    && File.Exists(_alternativa.ArquivoDeConfiguracao)
-                    && File.Exists(_doExecutavel.ArquivoDeConfiguracao);
-                TrazerDados();
-                if (primeiraVez)
+                if (!Directory.Exists(_alternativa.PastaBase))
                 {
-                    File.AppendAllText(_alternativa.ArquivoDeOrigem, _doExecutavel.PastaBase + Environment.NewLine);
+                    Directory.CreateDirectory(_alternativa.PastaBase);
+                    liberarParaTodos(_alternativa.PastaBase);
                 }
 
-                Aviso = string.Format(
-                    CultureInfo.CurrentCulture,
-                    ignoraConfiguracao ? AvisoDeConfiguracaoIgnorada : AvisoDePastaAlternativa,
-                    _doExecutavel.PastaBase,
-                    _alternativa.PastaBase);
-                return Escolhida;
+                haviaOutraGrade = !JaFoiUsadaPor(_alternativa, _doExecutavel.PastaBase) && TrazerGrade();
             }
             catch (Exception excecao) when (ArquivoAtomico.EhFalhaDeAcesso(excecao))
             {
-                return _doExecutavel.PastaBase;
+                // Sem a grade na alternativa, a do executavel ao menos pode ser lida.
+                return File.Exists(_alternativa.ArquivoDeConfiguracao)
+                    ? AvisarNaTela(_alternativa, AvisoSemGravacao)
+                    : AvisarNaTela(_doExecutavel, AvisoSemGravacao);
             }
+
+            SonsDaAlternativa.Atualizar(_doExecutavel, _alternativa);
+            if (haviaOutraGrade)
+            {
+                return AvisarNaTela(_alternativa, AvisoDeOutraGrade);
+            }
+
+            if (!AceitaGravacao(_alternativa.PastaBase))
+            {
+                return AvisarNaTela(_alternativa, AvisoSemGravacao);
+            }
+
+            Aviso = Descrever(AvisoDePastaAlternativa);
+            return _alternativa;
         }
 
         private static bool JaFoiUsadaPor(CaminhosDoApp alternativa, string pastaDoExecutavel)
         {
-            try
-            {
-                return File.Exists(alternativa.ArquivoDeOrigem)
-                    && File.ReadAllLines(alternativa.ArquivoDeOrigem).Any(linha => EhAMesma(linha, pastaDoExecutavel));
-            }
-            catch (Exception excecao) when (ArquivoAtomico.EhFalhaDeAcesso(excecao))
+            if (!File.Exists(alternativa.ArquivoDeOrigem))
             {
                 return false;
             }
+
+            string[] origens = null;
+            bool lido = ArquivoAtomico.TentarSemLancar(() => origens = File.ReadAllLines(alternativa.ArquivoDeOrigem));
+
+            // Na duvida, ja foi: o contrario abriria a grade velha do executavel.
+            return !lido || origens.Any(origem => EhAMesma(origem, pastaDoExecutavel));
         }
 
         private static bool EhAMesma(string primeira, string segunda)
@@ -141,35 +150,49 @@ namespace PadelAlarm.Infrastructure.Storage
             }
         }
 
-        private void TrazerDados()
+        /// <summary>Verdadeiro se a alternativa ja tinha uma grade diferente, que fica valendo.</summary>
+        private bool TrazerGrade()
         {
-            Directory.CreateDirectory(_alternativa.PastaBase);
-            if (File.Exists(_alternativa.ArquivoDeConfiguracao))
+            bool haviaOutra = false;
+            if (File.Exists(_doExecutavel.ArquivoDeConfiguracao))
             {
-                return;
-            }
-
-            if (Directory.Exists(_doExecutavel.PastaSons))
-            {
-                foreach (string som in Directory.GetFiles(_doExecutavel.PastaSons))
+                byte[] grade = ArquivoAtomico.Ler(_doExecutavel.ArquivoDeConfiguracao);
+                if (!File.Exists(_alternativa.ArquivoDeConfiguracao))
                 {
-                    CopiarSeFaltar(som, Path.Combine(_alternativa.PastaSons, Path.GetFileName(som)));
+                    ArquivoAtomico.Gravar(_alternativa.ArquivoDeConfiguracao, grade);
+                }
+                else
+                {
+                    haviaOutra = !ArquivoAtomico.Ler(_alternativa.ArquivoDeConfiguracao).SequenceEqual(grade);
                 }
             }
 
-            // Por ultimo: e ele que marca que a copia terminou.
-            if (File.Exists(_doExecutavel.ArquivoDeConfiguracao))
+            // Sem o marcador, o app so nao sabe o que venceu enquanto estava fechado.
+            ArquivoAtomico.TentarSemLancar(() =>
             {
-                CopiarSeFaltar(_doExecutavel.ArquivoDeConfiguracao, _alternativa.ArquivoDeConfiguracao);
-            }
+                if (File.Exists(_doExecutavel.MarcadorDeVerificacao) && !File.Exists(_alternativa.MarcadorDeVerificacao))
+                {
+                    Directory.CreateDirectory(_alternativa.PastaLogs);
+                    File.Copy(_doExecutavel.MarcadorDeVerificacao, _alternativa.MarcadorDeVerificacao);
+                }
+            });
+
+            // Por ultimo: marca que a primeira vez terminou, e uma copia interrompida recomeca na proxima abertura.
+            ArquivoAtomico.TentarSemLancar(() => File.AppendAllText(
+                _alternativa.ArquivoDeOrigem, _doExecutavel.PastaBase + Environment.NewLine));
+            return haviaOutra;
         }
 
-        private static void CopiarSeFaltar(string origem, string destino)
+        private CaminhosDoApp AvisarNaTela(CaminhosDoApp caminhos, string aviso)
         {
-            if (!File.Exists(destino))
-            {
-                ArquivoAtomico.Gravar(destino, ArquivoAtomico.Ler(origem));
-            }
+            Aviso = Descrever(aviso);
+            return new CaminhosDoApp(caminhos.PastaBase, Aviso);
+        }
+
+        private string Descrever(string aviso)
+        {
+            return string.Format(
+                CultureInfo.CurrentCulture, aviso, _doExecutavel.PastaBase, _alternativa.PastaBase);
         }
     }
 }

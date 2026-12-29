@@ -12,7 +12,7 @@ namespace PadelAlarm.Tests.Audio
         public void AudioServiceEResolvidoComoInstanciaUnica()
         {
             ServiceCollection services = new ServiceCollection();
-            ConfiguradorDeServicos.Registrar(services, @"C:\PadelAlarm");
+            ConfiguradorDeServicos.Registrar(services, new CaminhosDoApp(@"C:\PadelAlarm"));
             services.AddSingleton<IRegistroDeBips, RegistroDeBipsFalso>();
 
             using (ServiceProvider provider = services.BuildServiceProvider())

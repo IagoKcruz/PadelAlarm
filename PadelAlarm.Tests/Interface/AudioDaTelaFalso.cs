@@ -34,9 +34,12 @@ namespace PadelAlarm.Tests.Interface
             return Sons;
         }
 
+        /// <summary>Null e o Chrome fechado.</summary>
+        public int? VolumeDoChrome { get; set; }
+
         public int? ObterVolumeDaMusica(string dispositivoMusicaId)
         {
-            return null;
+            return VolumeDoChrome;
         }
 
         public bool DefinirVolumeDaMusica(string dispositivoMusicaId, int volume)

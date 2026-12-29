@@ -39,6 +39,28 @@ namespace PadelAlarm.Core.Application
             }
         }
 
+        public bool ArquivoProtegido
+        {
+            get
+            {
+                lock (_trava)
+                {
+                    ObterOuCarregar();
+                    return _repository.ArquivoProtegido;
+                }
+            }
+        }
+
+        public void ManterVolumeEmMemoria(int volume)
+        {
+            lock (_trava)
+            {
+                ConfiguracaoDoApp atual = ObterOuCarregar();
+                _atual = atual.ComAudio(new ConfiguracaoDeAudio(
+                    volume, atual.Audio.DispositivoMusicaId, atual.Audio.DispositivoBipId));
+            }
+        }
+
         public void Alterar(Func<ConfiguracaoDoApp, ConfiguracaoDoApp> alteracao)
         {
             lock (_trava)

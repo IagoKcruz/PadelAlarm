@@ -16,9 +16,10 @@ namespace PadelAlarm.Core.Application
         private static readonly Regex NomeDeBackup =
             new Regex(@"^config\.v[1-9][0-9]*\.bak\.json$", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
-        public CaminhosDoApp(string pastaBase)
+        public CaminhosDoApp(string pastaBase, string aviso = null)
         {
             PastaBase = pastaBase;
+            Aviso = aviso;
         }
 
         /// <summary>Normalmente C:\ProgramData\PadelAlarm.</summary>
@@ -32,6 +33,9 @@ namespace PadelAlarm.Core.Application
         }
 
         public string PastaBase { get; }
+
+        /// <summary>O que dizer na tela sobre esta pasta; null se nao ha problema com ela.</summary>
+        public string Aviso { get; }
 
         public string ArquivoDeConfiguracao
         {
@@ -47,6 +51,12 @@ namespace PadelAlarm.Core.Application
         public string PastaSons
         {
             get { return Path.Combine(PastaBase, "sons"); }
+        }
+
+        /// <summary>Hash de todo som de fabrica ja liberado, gerado junto com o pacote.</summary>
+        public string ListaDeSonsDeFabrica
+        {
+            get { return Path.Combine(PastaSons, "fabrica.txt"); }
         }
 
         public string PastaLogs

@@ -25,7 +25,7 @@ namespace PadelAlarm.Tests.Integracao
 
         public ContainerCompletoTests()
         {
-            ConfiguradorDeServicos.Registrar(_services, _pasta.Caminho);
+            ConfiguradorDeServicos.Registrar(_services, _pasta.Caminhos);
         }
 
         public void Dispose()
@@ -67,7 +67,7 @@ namespace PadelAlarm.Tests.Integracao
         {
             ThreadDeTela.Executar(() =>
             {
-                using (ServiceProvider provider = ConfiguradorDeServicos.Criar(_pasta.Caminho))
+                using (ServiceProvider provider = ConfiguradorDeServicos.Criar(_pasta.Caminhos))
                 using (AplicativoNaBandeja aplicativo =
                     ActivatorUtilities.CreateInstance<AplicativoNaBandeja>(provider, (Action)provider.Dispose))
                 {

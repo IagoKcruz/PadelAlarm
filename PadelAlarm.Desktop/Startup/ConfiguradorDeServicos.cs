@@ -5,16 +5,16 @@ namespace PadelAlarm.Desktop.Startup
 {
     public static class ConfiguradorDeServicos
     {
-        public static ServiceProvider Criar(string pastaBase)
+        public static ServiceProvider Criar(CaminhosDoApp caminhos)
         {
             ServiceCollection services = new ServiceCollection();
-            Registrar(services, pastaBase);
+            Registrar(services, caminhos);
             return services.BuildServiceProvider();
         }
 
-        public static void Registrar(IServiceCollection services, string pastaBase)
+        public static void Registrar(IServiceCollection services, CaminhosDoApp caminhos)
         {
-            services.AddSingleton(new CaminhosDoApp(pastaBase));
+            services.AddSingleton(caminhos);
             services.AddSingleton<IConfiguracaoService, ConfiguracaoService>();
             services.AddSingleton<IGradeService, GradeService>();
 

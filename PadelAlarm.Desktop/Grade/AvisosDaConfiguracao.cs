@@ -21,9 +21,15 @@ namespace PadelAlarm.Desktop.Grade
             IReadOnlyList<string> sons,
             string pastaSons,
             DateTime agora,
-            string avisoDeLeitura = null)
+            string avisoDeLeitura = null,
+            string avisoDaPasta = null)
         {
             List<string> avisos = new List<string>();
+            if (avisoDaPasta != null)
+            {
+                avisos.Add(avisoDaPasta);
+            }
+
             if (avisoDeLeitura != null && configuracao.Grade.Horarios.Count == 0)
             {
                 avisos.Add(avisoDeLeitura);

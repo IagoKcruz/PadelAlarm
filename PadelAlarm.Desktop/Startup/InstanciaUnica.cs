@@ -8,7 +8,8 @@ namespace PadelAlarm.Desktop.Startup
 {
     /// <summary>
     /// Duas copias abertas da mesma pasta tocariam cada bip em dobro e gravariam o config.json uma por cima da outra.
-    /// A segunda pede para a primeira mostrar a janela e encerra.
+    /// A segunda pede para a primeira mostrar a janela e encerra. A pasta e a do executavel e, quando for outra, tambem a
+    /// dos dados.
     /// </summary>
     internal sealed class InstanciaUnica : IDisposable
     {
@@ -19,6 +20,7 @@ namespace PadelAlarm.Desktop.Startup
         private readonly TimeSpan _esperaPorTentativa;
         private readonly EventWaitHandle _pedido;
         private readonly EventWaitHandle _resposta;
+        private readonly bool _negada;
         private Mutex _trava;
         private RegisteredWaitHandle _escuta;
 
@@ -31,8 +33,16 @@ namespace PadelAlarm.Desktop.Startup
         {
             _nome = CriarNome(pasta);
             _esperaPorTentativa = esperaPorTentativa;
-            _pedido = new EventWaitHandle(false, EventResetMode.AutoReset, _nome + "-pedido");
-            _resposta = new EventWaitHandle(false, EventResetMode.AutoReset, _nome + "-resposta");
+            try
+            {
+                _pedido = new EventWaitHandle(false, EventResetMode.AutoReset, _nome + "-pedido");
+                _resposta = new EventWaitHandle(false, EventResetMode.AutoReset, _nome + "-resposta");
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // Ja existem e sao de uma copia aberta como administrador, que esta copia nao consegue chamar.
+                _negada = true;
+            }
         }
 
         /// <summary>
@@ -40,6 +50,18 @@ namespace PadelAlarm.Desktop.Startup
         /// encerrando: desistir na hora deixaria o clube sem nenhuma.
         /// </summary>
         public bool Assumir()
+        {
+            try
+            {
+                return !_negada && TentarAssumir();
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return false;
+            }
+        }
+
+        private bool TentarAssumir()
         {
             for (int tentativa = 0; tentativa < Tentativas; tentativa++)
             {
@@ -85,12 +107,12 @@ namespace PadelAlarm.Desktop.Startup
         {
             _escuta?.Unregister(null);
             _trava?.Dispose();
-            _pedido.Dispose();
-            _resposta.Dispose();
+            _pedido?.Dispose();
+            _resposta?.Dispose();
         }
 
         /// <summary>O nome de um objeto do Windows nao aceita barra invertida nem passa de 260 letras.</summary>
-        private static string CriarNome(string pasta)
+        internal static string CriarNome(string pasta)
         {
             using (SHA256 resumo = SHA256.Create())
             {

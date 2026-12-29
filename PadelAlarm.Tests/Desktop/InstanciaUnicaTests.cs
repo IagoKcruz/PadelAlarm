@@ -1,4 +1,6 @@
 using System;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Threading;
 using PadelAlarm.Desktop.Startup;
 using Xunit;
@@ -51,6 +53,29 @@ namespace PadelAlarm.Tests.Desktop
             {
                 Assert.True(primeira.Assumir());
                 Assert.True(outra.Assumir());
+            }
+        }
+
+        /// <summary>Simula os objetos de uma copia aberta como administrador: existem, mas negam acesso a esta.</summary>
+        [Theory]
+        [InlineData("-pedido")]
+        [InlineData("")]
+        public void CopiaDeAdministradorFazASegundaDesistirSemErro(string sufixo)
+        {
+            string nome = InstanciaUnica.CriarNome(_pasta) + sufixo;
+            SecurityIdentifier sistema = new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null);
+            EventWaitHandleSecurity doEvento = new EventWaitHandleSecurity();
+            doEvento.AddAccessRule(new EventWaitHandleAccessRule(
+                sistema, EventWaitHandleRights.FullControl, AccessControlType.Allow));
+            MutexSecurity daTrava = new MutexSecurity();
+            daTrava.AddAccessRule(new MutexAccessRule(sistema, MutexRights.FullControl, AccessControlType.Allow));
+
+            using (sufixo.Length > 0
+                ? (WaitHandle)new EventWaitHandle(false, EventResetMode.AutoReset, nome, out _, doEvento)
+                : new Mutex(false, nome, out _, daTrava))
+            using (InstanciaUnica segunda = Criar(_pasta))
+            {
+                Assert.False(segunda.Assumir());
             }
         }
 

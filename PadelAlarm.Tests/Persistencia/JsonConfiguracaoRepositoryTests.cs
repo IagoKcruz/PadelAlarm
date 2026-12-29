@@ -317,7 +317,7 @@ namespace PadelAlarm.Tests.Persistencia
         public void InjecaoDeDependenciaUsaOArquivoDaPastaBase()
         {
             ServiceCollection services = new ServiceCollection();
-            ConfiguradorDeServicos.Registrar(services, _pasta.Caminho);
+            ConfiguradorDeServicos.Registrar(services, _pasta.Caminhos);
             services.AddSingleton<IRegistroDeBips>(_registro);
 
             using (ServiceProvider provider = services.BuildServiceProvider())

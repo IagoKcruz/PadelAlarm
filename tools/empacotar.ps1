@@ -40,5 +40,7 @@ foreach ($som in $novos) {
         "Mantido o som do clube: $($som.Name) foi substituido la e nao foi trocado pelo de fabrica."
     }
 }
+# O programa tambem usa a lista, quando os sons em uso ficam fora desta pasta.
+Copy-Item (Join-Path $extras 'sons\fabrica.txt') -Destination $sons -Force
 Remove-Item $compilado -Recurse -Force
 "Pronto: $Destino"

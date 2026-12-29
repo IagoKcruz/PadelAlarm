@@ -48,6 +48,11 @@ namespace PadelAlarm.Infrastructure.Storage
 
         public string AvisoDeLeitura { get; private set; }
 
+        public bool ArquivoProtegido
+        {
+            get { return _protecao != null; }
+        }
+
         public ConfiguracaoDoApp Carregar()
         {
             AvisoDeLeitura = null;

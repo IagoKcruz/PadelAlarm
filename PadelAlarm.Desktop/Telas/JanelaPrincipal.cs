@@ -525,7 +525,8 @@ namespace PadelAlarm.Desktop.Telas
                 sons,
                 _caminhos.PastaSons,
                 _relogio.Agora,
-                _configuracaoService.AvisoDeLeitura);
+                _configuracaoService.AvisoDeLeitura,
+                _caminhos.Aviso);
         }
 
         private void AoAlterarConfiguracao(object remetente, EventArgs argumentos)

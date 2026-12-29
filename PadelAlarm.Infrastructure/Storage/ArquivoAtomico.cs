@@ -33,6 +33,20 @@ namespace PadelAlarm.Infrastructure.Storage
             Tentar(() => File.Move(origem, destino));
         }
 
+        /// <summary>Falso se a operacao falhou por acesso, mesmo insistindo.</summary>
+        public static bool TentarSemLancar(Action operacao)
+        {
+            try
+            {
+                Tentar(operacao);
+                return true;
+            }
+            catch (Exception excecao) when (EhFalhaDeAcesso(excecao))
+            {
+                return false;
+            }
+        }
+
         public static bool EhFalhaDeAcesso(Exception excecao)
         {
             return excecao is IOException || excecao is UnauthorizedAccessException;

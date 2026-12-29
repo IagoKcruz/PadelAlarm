@@ -14,10 +14,18 @@ namespace PadelAlarm.Core.Application
         /// <summary>Ver IConfiguracaoRepository.AvisoDeLeitura.</summary>
         string AvisoDeLeitura { get; }
 
+        /// <summary>Ver IConfiguracaoRepository.ArquivoProtegido.</summary>
+        bool ArquivoProtegido { get; }
+
         /// <summary>
         /// Aplica a alteracao e grava na hora. Se a alteracao ou a gravacao lancar excecao, o estado anterior e mantido.
         /// Devolver a mesma instancia significa que nada mudou: nao grava nem dispara o evento.
         /// </summary>
         void Alterar(Func<ConfiguracaoDoApp, ConfiguracaoDoApp> alteracao);
+
+        /// <summary>
+        /// Para a barrinha funcionar com o arquivo protegido: vale ate o programa fechar, sem gravar nem disparar o evento.
+        /// </summary>
+        void ManterVolumeEmMemoria(int volume);
     }
 }

@@ -15,6 +15,11 @@ namespace PadelAlarm.Core.Application
         string AvisoDeLeitura { get; }
 
         /// <summary>
+        /// O ultimo Carregar achou um arquivo que este programa nao sabe ler e que nao pode ser substituido.
+        /// </summary>
+        bool ArquivoProtegido { get; }
+
+        /// <summary>
         /// Grava de forma atomica; lanca excecao se nao conseguir gravar, e ConfiguracaoProtegidaException sempre que o
         /// arquivo encontrado por Carregar nao puder ser substituido.
         /// </summary>

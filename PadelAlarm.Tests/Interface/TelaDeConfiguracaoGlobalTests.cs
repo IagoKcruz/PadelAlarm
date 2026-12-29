@@ -62,6 +62,34 @@ namespace PadelAlarm.Tests.Interface
         }
 
         [Fact]
+        public void ComArquivoProtegidoABarrinhaValeSoEmMemoria()
+        {
+            _cenario.Base.Repository.ArquivoProtegido = true;
+            _cenario.Base.Repository.FalhaAoSalvar = new ConfiguracaoProtegidaException("protegido");
+            _cenario.Audio.VolumeDoChrome = 100;
+            ComTela(tela =>
+            {
+                tela.MoverVolume(40);
+                tela.TentarGravarPendencias();
+                tela.TestarSomAsync(TipoBip.Final).GetAwaiter().GetResult();
+            });
+
+            Assert.Empty(_cenario.Mensageiro.Mensagens);
+            Assert.Equal(new[] { "volume 40", "testar bip-duplo.wav" }, _cenario.Chamadas);
+            Assert.Equal(40, _cenario.Base.Configuracao.Atual.Audio.VolumeMusica);
+        }
+
+        [Fact]
+        public void ComArquivoProtegidoOTesteDevolveOVolumeQueOChromeTinha()
+        {
+            _cenario.Base.Repository.ArquivoProtegido = true;
+            _cenario.Audio.VolumeDoChrome = 25;
+            ComTela(tela => tela.TestarSomAsync(TipoBip.Final).GetAwaiter().GetResult());
+
+            Assert.Equal(25, _cenario.Base.Configuracao.Atual.Audio.VolumeMusica);
+        }
+
+        [Fact]
         public void TesteDeSomAusenteMostraMensagemClara()
         {
             _cenario.Audio.FalhaAoTestar = new FileNotFoundException("x", @"C:\PadelAlarm\sons\bip-duplo.wav");

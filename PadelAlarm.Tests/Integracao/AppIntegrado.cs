@@ -118,7 +118,7 @@ namespace PadelAlarm.Tests.Integracao
         private ServiceProvider CriarProvider()
         {
             ServiceCollection services = new ServiceCollection();
-            ConfiguradorDeServicos.Registrar(services, Pasta.Caminho);
+            ConfiguradorDeServicos.Registrar(services, Pasta.Caminhos);
             services.AddSingleton<IRelogio>(Relogio);
             services.AddSingleton(CriarAudio);
 

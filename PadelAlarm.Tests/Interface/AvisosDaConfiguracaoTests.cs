@@ -68,6 +68,17 @@ namespace PadelAlarm.Tests.Interface
                 _cenario.Configuracao.Atual, sons, "sons", _cenario.Relogio.Agora, "perdida"));
         }
 
+        [Fact]
+        public void AvisoDaPastaApareceMesmoComAGradeCheia()
+        {
+            Assert.Equal("pasta", Assert.Single(AvisosDaConfiguracao.Obter(
+                _cenario.Configuracao.Atual,
+                new[] { "bip-simples.wav", "bip-duplo.wav" },
+                "sons",
+                _cenario.Relogio.Agora,
+                avisoDaPasta: "pasta")));
+        }
+
         private IReadOnlyList<string> Obter(params string[] sons)
         {
             return AvisosDaConfiguracao.Obter(

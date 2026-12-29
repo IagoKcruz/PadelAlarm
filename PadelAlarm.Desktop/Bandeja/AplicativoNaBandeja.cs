@@ -194,6 +194,12 @@ namespace PadelAlarm.Desktop.Bandeja
             TentarOuRegistrar(
                 () =>
                 {
+                    if (_configuracaoService.ArquivoProtegido)
+                    {
+                        VolumeSemConfiguracao.AdotarDoChrome(_configuracaoService, _audioService);
+                        return;
+                    }
+
                     ConfiguracaoDeAudio audio = _configuracaoService.Atual.Audio;
                     _audioService.DefinirVolumeDaMusica(audio.DispositivoMusicaId, audio.VolumeMusica);
                 },
