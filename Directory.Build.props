@@ -7,6 +7,10 @@
     <AnalysisLevel>9.0</AnalysisLevel>
     <AnalysisMode>Recommended</AnalysisMode>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- Aviso quebra o build. Menos os de vulnerabilidade em pacote (NU190x): dependem da internet e da data,
+         e codigo que nao mudou deixaria de compilar de um dia para o outro -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1900;NU1901;NU1902;NU1903;NU1904;NU1905</WarningsNotAsErrors>
   </PropertyGroup>
 
   <!-- PrivateAssets="all": so ajudam a compilar, nao vao para a pasta do app -->
