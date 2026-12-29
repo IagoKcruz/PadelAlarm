@@ -17,8 +17,10 @@ namespace PadelAlarm.UiTests
         public const int WmLButtonUp = 0x0202;
         public const int WmRButtonUp = 0x0205;
 
-        /// <summary>WM_USER + 1024: a mensagem que o NotifyIcon do WinForms recebe da bandeja.</summary>
         private const int WmMouseWheel = 0x020A;
+        private const int MaximoDeLinhas = 30;
+
+        /// <summary>WM_USER + 1024: a mensagem que o NotifyIcon do WinForms recebe da bandeja.</summary>
         private const int MensagemDaBandeja = 0x0800;
 
         private const int EsperaMaxima = 5000;
@@ -85,8 +87,12 @@ namespace PadelAlarm.UiTests
 
         public static void RolarParaOTopo(IntPtr janela)
         {
-            SendMessageTimeout(
-                janela, WmMouseWheel, (IntPtr)(30000 << 16), IntPtr.Zero, AbortarSeTravado, EsperaMaxima, out _);
+            // A grade anda uma linha por giro, qualquer que seja a forca dele.
+            for (int giro = 0; giro < MaximoDeLinhas; giro++)
+            {
+                SendMessageTimeout(
+                    janela, WmMouseWheel, (IntPtr)(120 << 16), IntPtr.Zero, AbortarSeTravado, EsperaMaxima, out _);
+            }
         }
 
         public static void ApertarTecla(IntPtr janela, int tecla)
