@@ -91,6 +91,10 @@ Depois de **cada** agente da trilha B, antes de liberar o próximo:
 
 ### No final
 
+> **Alterado pelo Iago em 29/12/2026:** as etapas `testes` e `qa-app` abaixo não rodam
+> agora. Ele vai acrescentar mais itens e testar tudo depois. Nenhum agente roda os
+> roteiros do app aberto; ficam só o build e os testes unitários que já existem.
+
 4. `testes` — testes unitários de tudo que mudou, incluindo os casos de borda
    descritos nos itens abaixo.
 5. `qa-app` — roteiros de UI Automation no app aberto, comparando com o
