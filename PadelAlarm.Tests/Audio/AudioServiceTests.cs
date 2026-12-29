@@ -61,6 +61,18 @@ namespace PadelAlarm.Tests.Audio
         }
 
         [Fact]
+        public async Task VolumeDesconhecidoTocaSemMexerNoChrome()
+        {
+            await Tocar(ConfiguracaoDeAudio.CriarComVolumeDesconhecido());
+            SessaoFalsa aberta = CriarSessao(0.2f);
+            await Tocar(ConfiguracaoDeAudio.CriarComVolumeDesconhecido());
+
+            Assert.All(aberta.Historico, volume => Assert.Equal(0.2f, volume));
+            Assert.Equal(0.2f, aberta.Volume);
+            Assert.Equal(2, _reprodutor.ReproducoesLiberadas);
+        }
+
+        [Fact]
         public async Task FadeDesceESobeSemSaltos()
         {
             SessaoFalsa sessao = CriarSessao(1f);

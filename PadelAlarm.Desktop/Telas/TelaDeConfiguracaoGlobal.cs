@@ -231,7 +231,7 @@ namespace PadelAlarm.Desktop.Telas
 
             TentarGravarPendencias();
 
-            if (_configuracaoService.ArquivoProtegido)
+            if (!_configuracaoService.Atual.Audio.VolumeConhecido)
             {
                 // O Chrome pode ter sido aberto depois do programa, e o teste termina devolvendo o volume.
                 VolumeSemConfiguracao.AdotarDoChrome(_configuracaoService, _audioService);

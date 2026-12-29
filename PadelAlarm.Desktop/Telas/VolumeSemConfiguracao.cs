@@ -3,21 +3,21 @@ using PadelAlarm.Core.Domain;
 
 namespace PadelAlarm.Desktop.Telas
 {
-    /// <summary>
-    /// Com o config.json protegido nao se sabe o volume da musica, e o padrao e 100%: com o amplificador no maximo, ele
-    /// estouraria o som no clube. Vale entao o volume em que o Chrome ja esta. So chamar com ArquivoProtegido.
-    /// </summary>
+    /// <summary>Sem config.json legivel, vale o volume em que o Chrome ja esta.</summary>
     internal static class VolumeSemConfiguracao
     {
+        // O app que caiu no meio de um bip deixa o Chrome mudo; adotar esse valor deixaria o clube sem musica.
+        private const int QuaseMudo = 5;
+        private const int VolumeSeguro = 30;
+
+        /// <summary>Com o Chrome fechado, o volume continua desconhecido.</summary>
         public static void AdotarDoChrome(IConfiguracaoService configuracaoService, IAudioService audioService)
         {
             ConfiguracaoDeAudio audio = configuracaoService.Atual.Audio;
-
-            // Abaixo do maximo ele ja foi adotado ou escolhido na barrinha.
-            if (audio.VolumeMusica == ConfiguracaoDeAudio.VolumeMaximo)
+            int? volume = audio.VolumeConhecido ? null : audioService.ObterVolumeDaMusica(audio.DispositivoMusicaId);
+            if (volume.HasValue)
             {
-                int? volume = audioService.ObterVolumeDaMusica(audio.DispositivoMusicaId);
-                configuracaoService.ManterVolumeEmMemoria(volume ?? audio.VolumeMusica);
+                configuracaoService.ManterVolumeEmMemoria(volume.Value <= QuaseMudo ? VolumeSeguro : volume.Value);
             }
         }
     }

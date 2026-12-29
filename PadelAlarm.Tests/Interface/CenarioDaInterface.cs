@@ -61,6 +61,13 @@ namespace PadelAlarm.Tests.Interface
             return aplicativo;
         }
 
+        /// <summary>Como se o config.json fosse de uma versao mais nova.</summary>
+        public void Protegido()
+        {
+            Base.Configuracao.Alterar(atual => atual.ComAudio(ConfiguracaoDeAudio.CriarComVolumeDesconhecido()));
+            Base.Repository.Proteger();
+        }
+
         /// <summary>Fora da area visivel, para os testes nao piscarem na tela de quem os roda.</summary>
         public static void EsconderDaTela(AplicativoNaBandeja aplicativo)
         {

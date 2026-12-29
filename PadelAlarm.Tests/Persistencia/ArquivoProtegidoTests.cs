@@ -93,6 +93,7 @@ namespace PadelAlarm.Tests.Persistencia
             Assert.Empty(service.Atual.Grade.Horarios);
             Assert.Contains(motivo, service.AvisoDeLeitura);
             Assert.True(service.ArquivoProtegido);
+            Assert.False(service.Atual.Audio.VolumeConhecido);
 
             // O reset da meia-noite nao tem o que mudar e nao pode falhar a cada segundo.
             Assert.Equal(0, grade.AplicarReset());
@@ -105,6 +106,7 @@ namespace PadelAlarm.Tests.Persistencia
             Assert.Empty(service.Atual.Grade.Horarios);
             service.ManterVolumeEmMemoria(35);
             Assert.Equal(35, service.Atual.Audio.VolumeMusica);
+            Assert.True(service.Atual.Audio.VolumeConhecido);
             Assert.Equal(original, File.ReadAllBytes(_pasta.Config));
             Assert.Equal(new[] { _pasta.Config }, Directory.GetFiles(_pasta.Caminho));
             Assert.Single(_registro.Falhas);

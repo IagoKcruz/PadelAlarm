@@ -62,7 +62,7 @@ namespace PadelAlarm.Tests.Desktop
         [InlineData("")]
         public void CopiaDeAdministradorFazASegundaDesistirSemErro(string sufixo)
         {
-            string nome = InstanciaUnica.CriarNome(_pasta) + sufixo;
+            string nome = @"Local\" + InstanciaUnica.CriarNome(_pasta) + sufixo;
             SecurityIdentifier sistema = new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null);
             EventWaitHandleSecurity doEvento = new EventWaitHandleSecurity();
             doEvento.AddAccessRule(new EventWaitHandleAccessRule(

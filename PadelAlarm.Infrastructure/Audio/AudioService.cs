@@ -189,7 +189,7 @@ namespace PadelAlarm.Infrastructure.Audio
                 MaximizarSessaoDoApp(dispositivoBip);
                 try
                 {
-                    if (dispositivoMusica == dispositivoBip)
+                    if (dispositivoMusica == dispositivoBip && configuracao.VolumeConhecido)
                     {
                         await _musica.AbaixarAsync(dispositivoMusica, configuracao.VolumeMusica, cancellationToken)
                             .ConfigureAwait(false);

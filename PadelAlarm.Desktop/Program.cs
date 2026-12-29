@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Windows.Forms;
 using Microsoft.Extensions.DependencyInjection;
 using PadelAlarm.Core.Application;
@@ -11,6 +12,10 @@ namespace PadelAlarm.Desktop
 {
     internal static class Program
     {
+        private const string AvisoDeOutraCopia =
+            "O PadelAlarm já está aberto em outro usuário do Windows ou em outra pasta deste computador. Use "
+            + "\"Desligar programa\" nele antes de abrir este.";
+
         [STAThread]
         private static void Main()
         {
@@ -19,30 +24,32 @@ namespace PadelAlarm.Desktop
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
 
             string pastaDoExecutavel = AppDomain.CurrentDomain.BaseDirectory;
-            using (InstanciaUnica doExecutavel = new InstanciaUnica(pastaDoExecutavel))
+            using (InstanciaUnica instancia = new InstanciaUnica(pastaDoExecutavel))
             {
-                if (!doExecutavel.Assumir())
+                if (!instancia.Assumir())
                 {
                     return;
                 }
 
-                // Duas copias em pastas sem gravacao dividem a alternativa; a trava do executavel nao as separa.
                 PastaDeDados dados = PastaDeDados.Localizar(pastaDoExecutavel, CaminhosDoApp.PastaAlternativa);
-                using (InstanciaUnica dosDados =
-                    dados.UsaAlternativa ? new InstanciaUnica(CaminhosDoApp.PastaAlternativa) : null)
+                using (TravaDosDados dosDados =
+                    dados.UsaAlternativa ? new TravaDosDados(CaminhosDoApp.PastaAlternativa) : null)
                 {
-                    if (dosDados == null || dosDados.Assumir())
+                    if (dosDados?.Assumida == false)
                     {
-                        Executar(dados, doExecutavel, dosDados);
+                        new Mensageiro().Informar(AvisoDeOutraCopia);
+                        return;
                     }
+
+                    Executar(dados, instancia);
                 }
             }
         }
 
-        private static void Executar(PastaDeDados dados, InstanciaUnica doExecutavel, InstanciaUnica dosDados)
+        private static void Executar(PastaDeDados dados, InstanciaUnica instancia)
         {
-            using (ServiceProvider provider =
-                ConfiguradorDeServicos.Criar(dados.Preparar(PermissaoDaPasta.LiberarParaTodos)))
+            CaminhosDoApp caminhos = dados.Preparar(PermissaoDaPasta.LiberarParaTodos, out IReadOnlyList<string> avisos);
+            using (ServiceProvider provider = ConfiguradorDeServicos.Criar(caminhos))
             {
                 IRegistroDeBips registro = provider.GetRequiredService<IRegistroDeBips>();
                 IMensageiro mensageiro = provider.GetRequiredService<IMensageiro>();
@@ -56,9 +63,9 @@ namespace PadelAlarm.Desktop
                 AppDomain.CurrentDomain.UnhandledException += (remetente, argumentos) =>
                     registro.RegistrarFalha("Erro que encerrou o programa: " + argumentos.ExceptionObject);
 
-                if (dados.Aviso != null)
+                foreach (string aviso in avisos)
                 {
-                    registro.RegistrarAviso(dados.Aviso);
+                    registro.RegistrarAviso(aviso);
                 }
 
                 // Le e migra o config.json ja, antes de existir tela ou agendador que dependa dele.
@@ -68,8 +75,7 @@ namespace PadelAlarm.Desktop
                     ActivatorUtilities.CreateInstance<AplicativoNaBandeja>(provider, (Action)provider.Dispose))
                 {
                     aplicativo.Iniciar();
-                    doExecutavel.Escutar(aplicativo.AbrirAPedido);
-                    dosDados?.Escutar(aplicativo.AbrirAPedido);
+                    instancia.Escutar(aplicativo.AbrirAPedido);
                     Application.Run(aplicativo);
                 }
             }

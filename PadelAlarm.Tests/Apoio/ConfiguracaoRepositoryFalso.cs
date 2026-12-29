@@ -12,9 +12,15 @@ namespace PadelAlarm.Tests.Apoio
 
         public Exception FalhaAoSalvar { get; set; }
 
-        public bool ArquivoProtegido { get; set; }
+        public bool ArquivoProtegido { get; private set; }
 
         public string AvisoDeLeitura { get; set; }
+
+        public void Proteger()
+        {
+            ArquivoProtegido = true;
+            FalhaAoSalvar = new ConfiguracaoProtegidaException("protegido");
+        }
 
         public ConfiguracaoDoApp Carregar()
         {

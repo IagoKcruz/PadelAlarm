@@ -144,7 +144,7 @@ namespace PadelAlarm.Infrastructure.Storage
             _registro.RegistrarFalha(protecao.InnerException == null
                 ? protecao.Message
                 : string.Format(CultureInfo.CurrentCulture, FalhaDeArquivoProtegido, protecao.Message, protecao.InnerException.Message));
-            return new ConfiguracaoDoApp();
+            return new ConfiguracaoDoApp().ComAudio(ConfiguracaoDeAudio.CriarComVolumeDesconhecido());
         }
 
         private ConfiguracaoDoApp RecomecarLimpo(Exception motivo)

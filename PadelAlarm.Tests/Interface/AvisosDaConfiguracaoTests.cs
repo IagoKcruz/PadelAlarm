@@ -76,7 +76,7 @@ namespace PadelAlarm.Tests.Interface
                 new[] { "bip-simples.wav", "bip-duplo.wav" },
                 "sons",
                 _cenario.Relogio.Agora,
-                avisoDaPasta: "pasta")));
+                avisosDaPasta: new[] { "pasta" })));
         }
 
         private IReadOnlyList<string> Obter(params string[] sons)

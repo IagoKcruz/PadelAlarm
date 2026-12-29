@@ -8,8 +8,8 @@ namespace PadelAlarm.Desktop.Startup
 {
     /// <summary>
     /// Duas copias abertas da mesma pasta tocariam cada bip em dobro e gravariam o config.json uma por cima da outra.
-    /// A segunda pede para a primeira mostrar a janela e encerra. A pasta e a do executavel e, quando for outra, tambem a
-    /// dos dados.
+    /// A segunda pede para a primeira mostrar a janela e encerra. A pasta e a do executavel; ver tambem
+    /// TravaDosDados.
     /// </summary>
     internal sealed class InstanciaUnica : IDisposable
     {
@@ -31,7 +31,7 @@ namespace PadelAlarm.Desktop.Startup
 
         internal InstanciaUnica(string pasta, TimeSpan esperaPorTentativa)
         {
-            _nome = CriarNome(pasta);
+            _nome = @"Local\" + CriarNome(pasta);
             _esperaPorTentativa = esperaPorTentativa;
             try
             {
@@ -117,7 +117,7 @@ namespace PadelAlarm.Desktop.Startup
             using (SHA256 resumo = SHA256.Create())
             {
                 byte[] bytes = resumo.ComputeHash(Encoding.UTF8.GetBytes(pasta.TrimEnd('\\', '/').ToUpperInvariant()));
-                return @"Local\PadelAlarm-" + BitConverter.ToString(bytes).Replace("-", string.Empty);
+                return "PadelAlarm-" + BitConverter.ToString(bytes).Replace("-", string.Empty);
             }
         }
 

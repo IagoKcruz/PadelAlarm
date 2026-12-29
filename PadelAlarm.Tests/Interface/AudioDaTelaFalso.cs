@@ -34,6 +34,8 @@ namespace PadelAlarm.Tests.Interface
             return Sons;
         }
 
+        public ConfiguracaoDeAudio AudioDoUltimoTeste { get; private set; }
+
         /// <summary>Null e o Chrome fechado.</summary>
         public int? VolumeDoChrome { get; set; }
 
@@ -55,6 +57,7 @@ namespace PadelAlarm.Tests.Interface
 
         public Task TestarSomAsync(string som, ConfiguracaoDeAudio configuracao, CancellationToken cancellationToken)
         {
+            AudioDoUltimoTeste = configuracao;
             _chamadas.Add("testar " + som);
             return FalhaAoTestar == null ? Task.CompletedTask : Task.FromException(FalhaAoTestar);
         }

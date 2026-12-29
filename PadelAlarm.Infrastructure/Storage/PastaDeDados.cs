@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -15,42 +16,55 @@ namespace PadelAlarm.Infrastructure.Storage
     {
         private const int MidiaProtegidaContraGravacao = 19;
 
-        private const string AvisoDePastaAlternativa =
+        // Em todos os textos, {0} e a pasta do programa e {1} a alternativa.
+        private const string RegistroDaAlternativa =
             "A pasta do programa, {0}, não aceita gravação. A grade, os sons e o registro ficam em {1}.";
+
+        private const string AvisoDeGradeNaoLevada =
+            "O PadelAlarm não consegue gravar em {0} nem levar a grade para {1}. Nenhuma alteração é guardada até alguém "
+            + "liberar a gravação em uma das duas pastas.";
+
+        private const string AvisoDeAlternativaSemGravacao =
+            "O PadelAlarm não consegue gravar em {1}, onde está a grade. Nenhuma alteração é guardada até alguém liberar a "
+            + "gravação nessa pasta.";
 
         private const string AvisoDeOutraGrade =
             "A pasta do programa, {0}, não aceita gravação, e {1} já tinha outra grade. O PadelAlarm está usando a de {1}; "
             + "a que está na pasta do programa não foi alterada.";
 
-        private const string AvisoSemGravacao =
-            "O PadelAlarm não consegue gravar em {0} nem em {1}. Nenhuma alteração é guardada até alguém "
-            + " liberar a gravação em uma das duas pastas.";
+        private const string AvisoDeOrigemIlegivel =
+            "O PadelAlarm está usando a grade de {1}, mas não conseguiu conferir se ela é desta cópia do programa. Confira os "
+            + "horários.";
+
+        private const string AvisoDeMudancaIncompleta =
+            "A mudança dos dados para {1} não terminou. Desligue o PadelAlarm e abra de novo; se este aviso continuar, "
+            + "confira a permissão dessa pasta.";
 
         private readonly CaminhosDoApp _doExecutavel;
         private readonly CaminhosDoApp _alternativa;
 
-        private PastaDeDados(CaminhosDoApp doExecutavel, CaminhosDoApp alternativa, bool usaAlternativa)
+        /// <summary>Se este executavel ja mudou os dados para a alternativa; null se nao foi possivel saber.</summary>
+        private readonly bool? _jaMudou;
+
+        private PastaDeDados(CaminhosDoApp doExecutavel, CaminhosDoApp alternativa)
         {
             _doExecutavel = doExecutavel;
             _alternativa = alternativa;
-            UsaAlternativa = usaAlternativa;
+            if (!EhAMesma(doExecutavel.PastaBase, alternativa.PastaBase))
+            {
+                // Quem ja mudou continua la: aberto uma vez como administrador, o programa conseguiria gravar na propria
+                // pasta e apareceria com a grade velha.
+                _jaMudou = VerificarSeJaMudou();
+                UsaAlternativa = _jaMudou != false || !AceitaGravacao(doExecutavel.PastaBase);
+            }
         }
 
         public bool UsaAlternativa { get; }
 
-        /// <summary>O que registrar no log depois de Preparar; null quando os dados estao ao lado do executavel.</summary>
-        public string Aviso { get; private set; }
-
         /// <summary>So escolhe; nada e copiado aqui.</summary>
         public static PastaDeDados Localizar(string pastaDoExecutavel, string pastaAlternativa)
         {
-            CaminhosDoApp doExecutavel = new CaminhosDoApp(pastaDoExecutavel);
-            CaminhosDoApp alternativa = new CaminhosDoApp(pastaAlternativa);
-
-            // Quem ja foi para a alternativa continua nela: aberto uma vez como administrador, o programa conseguiria
-            // gravar na propria pasta e apareceria com a grade velha.
-            bool usaAlternativa = JaFoiUsadaPor(alternativa, pastaDoExecutavel) || !AceitaGravacao(pastaDoExecutavel);
-            return new PastaDeDados(doExecutavel, alternativa, usaAlternativa);
+            return new PastaDeDados(new CaminhosDoApp(pastaDoExecutavel), new CaminhosDoApp(pastaAlternativa));
         }
 
         /// <summary>
@@ -59,59 +73,55 @@ namespace PadelAlarm.Infrastructure.Storage
         /// <param name="liberarParaTodos">
         /// Da permissao de alterar a pasta recem-criada a todos os usuarios do Windows. Nao pode lancar excecao.
         /// </param>
-        public CaminhosDoApp Preparar(Action<string> liberarParaTodos)
+        /// <param name="registro">O que anotar no log: os avisos da tela e a pasta em uso, se nao for a do programa.</param>
+        public CaminhosDoApp Preparar(Action<string> liberarParaTodos, out IReadOnlyList<string> registro)
         {
             if (!UsaAlternativa)
             {
+                registro = Array.Empty<string>();
                 return _doExecutavel;
             }
 
-            bool haviaOutraGrade;
-            try
+            List<string> avisos = new List<string>();
+            bool aceitaGravacao = CriarAlternativa(liberarParaTodos) && AceitaGravacao(_alternativa.PastaBase);
+            if (_jaMudou == null)
             {
-                if (!Directory.Exists(_alternativa.PastaBase))
+                avisos.Add(AvisoDeOrigemIlegivel);
+            }
+            else if (_jaMudou == false)
+            {
+                if (HaOutraGrade())
                 {
-                    Directory.CreateDirectory(_alternativa.PastaBase);
-                    liberarParaTodos(_alternativa.PastaBase);
+                    avisos.Add(AvisoDeOutraGrade);
                 }
 
-                haviaOutraGrade = !JaFoiUsadaPor(_alternativa, _doExecutavel.PastaBase) && TrazerGrade();
+                if (!aceitaGravacao || !ArquivoAtomico.TentarSemLancar(TrazerDados))
+                {
+                    if (!File.Exists(_alternativa.ArquivoDeConfiguracao) && File.Exists(_doExecutavel.ArquivoDeConfiguracao))
+                    {
+                        // A do executavel ao menos pode ser lida.
+                        registro = Descrever(AvisoDeGradeNaoLevada);
+                        return new CaminhosDoApp(_doExecutavel.PastaBase, registro);
+                    }
+
+                    if (aceitaGravacao)
+                    {
+                        avisos.Add(AvisoDeMudancaIncompleta);
+                    }
+                }
             }
-            catch (Exception excecao) when (ArquivoAtomico.EhFalhaDeAcesso(excecao))
+
+            if (aceitaGravacao)
             {
-                // Sem a grade na alternativa, a do executavel ao menos pode ser lida.
-                return File.Exists(_alternativa.ArquivoDeConfiguracao)
-                    ? AvisarNaTela(_alternativa, AvisoSemGravacao)
-                    : AvisarNaTela(_doExecutavel, AvisoSemGravacao);
+                SonsDaAlternativa.Atualizar(_doExecutavel, _alternativa);
             }
-
-            SonsDaAlternativa.Atualizar(_doExecutavel, _alternativa);
-            if (haviaOutraGrade)
+            else
             {
-                return AvisarNaTela(_alternativa, AvisoDeOutraGrade);
+                avisos.Add(AvisoDeAlternativaSemGravacao);
             }
 
-            if (!AceitaGravacao(_alternativa.PastaBase))
-            {
-                return AvisarNaTela(_alternativa, AvisoSemGravacao);
-            }
-
-            Aviso = Descrever(AvisoDePastaAlternativa);
-            return _alternativa;
-        }
-
-        private static bool JaFoiUsadaPor(CaminhosDoApp alternativa, string pastaDoExecutavel)
-        {
-            if (!File.Exists(alternativa.ArquivoDeOrigem))
-            {
-                return false;
-            }
-
-            string[] origens = null;
-            bool lido = ArquivoAtomico.TentarSemLancar(() => origens = File.ReadAllLines(alternativa.ArquivoDeOrigem));
-
-            // Na duvida, ja foi: o contrario abriria a grade velha do executavel.
-            return !lido || origens.Any(origem => EhAMesma(origem, pastaDoExecutavel));
+            registro = Descrever(avisos.Concat(new[] { RegistroDaAlternativa }).ToArray());
+            return new CaminhosDoApp(_alternativa.PastaBase, Descrever(avisos.ToArray()));
         }
 
         private static bool EhAMesma(string primeira, string segunda)
@@ -150,49 +160,64 @@ namespace PadelAlarm.Infrastructure.Storage
             }
         }
 
-        /// <summary>Verdadeiro se a alternativa ja tinha uma grade diferente, que fica valendo.</summary>
-        private bool TrazerGrade()
+        private bool? VerificarSeJaMudou()
         {
-            bool haviaOutra = false;
-            if (File.Exists(_doExecutavel.ArquivoDeConfiguracao))
+            if (!File.Exists(_alternativa.ArquivoDeOrigem))
             {
-                byte[] grade = ArquivoAtomico.Ler(_doExecutavel.ArquivoDeConfiguracao);
-                if (!File.Exists(_alternativa.ArquivoDeConfiguracao))
-                {
-                    ArquivoAtomico.Gravar(_alternativa.ArquivoDeConfiguracao, grade);
-                }
-                else
-                {
-                    haviaOutra = !ArquivoAtomico.Ler(_alternativa.ArquivoDeConfiguracao).SequenceEqual(grade);
-                }
+                return false;
             }
 
-            // Sem o marcador, o app so nao sabe o que venceu enquanto estava fechado.
-            ArquivoAtomico.TentarSemLancar(() =>
+            string[] origens = null;
+            return ArquivoAtomico.TentarSemLancar(() => origens = File.ReadAllLines(_alternativa.ArquivoDeOrigem))
+                ? origens.Any(origem => EhAMesma(origem, _doExecutavel.PastaBase))
+                : (bool?)null;
+        }
+
+        private bool CriarAlternativa(Action<string> liberarParaTodos)
+        {
+            return Directory.Exists(_alternativa.PastaBase) || ArquivoAtomico.TentarSemLancar(() =>
             {
-                if (File.Exists(_doExecutavel.MarcadorDeVerificacao) && !File.Exists(_alternativa.MarcadorDeVerificacao))
-                {
-                    Directory.CreateDirectory(_alternativa.PastaLogs);
-                    File.Copy(_doExecutavel.MarcadorDeVerificacao, _alternativa.MarcadorDeVerificacao);
-                }
+                Directory.CreateDirectory(_alternativa.PastaBase);
+                liberarParaTodos(_alternativa.PastaBase);
             });
-
-            // Por ultimo: marca que a primeira vez terminou, e uma copia interrompida recomeca na proxima abertura.
-            ArquivoAtomico.TentarSemLancar(() => File.AppendAllText(
-                _alternativa.ArquivoDeOrigem, _doExecutavel.PastaBase + Environment.NewLine));
-            return haviaOutra;
         }
 
-        private CaminhosDoApp AvisarNaTela(CaminhosDoApp caminhos, string aviso)
+        private bool HaOutraGrade()
         {
-            Aviso = Descrever(aviso);
-            return new CaminhosDoApp(caminhos.PastaBase, Aviso);
+            if (!File.Exists(_alternativa.ArquivoDeConfiguracao) || !File.Exists(_doExecutavel.ArquivoDeConfiguracao))
+            {
+                return false;
+            }
+
+            bool iguais = false;
+            ArquivoAtomico.TentarSemLancar(() => iguais = File.ReadAllBytes(_alternativa.ArquivoDeConfiguracao)
+                .SequenceEqual(File.ReadAllBytes(_doExecutavel.ArquivoDeConfiguracao)));
+            return !iguais;
         }
 
-        private string Descrever(string aviso)
+        private void TrazerDados()
         {
-            return string.Format(
-                CultureInfo.CurrentCulture, aviso, _doExecutavel.PastaBase, _alternativa.PastaBase);
+            CopiarSeFaltar(_doExecutavel.ArquivoDeConfiguracao, _alternativa.ArquivoDeConfiguracao);
+            CopiarSeFaltar(_doExecutavel.MarcadorDeVerificacao, _alternativa.MarcadorDeVerificacao);
+
+            // Por ultimo: marca que a mudanca terminou. Interrompida antes daqui, ela recomeca na proxima abertura.
+            File.AppendAllText(_alternativa.ArquivoDeOrigem, _doExecutavel.PastaBase + Environment.NewLine);
+        }
+
+        private static void CopiarSeFaltar(string origem, string destino)
+        {
+            if (File.Exists(origem) && !File.Exists(destino))
+            {
+                ArquivoAtomico.Gravar(destino, ArquivoAtomico.Ler(origem));
+            }
+        }
+
+        private string[] Descrever(params string[] textos)
+        {
+            return textos
+                .Select(texto => string.Format(
+                    CultureInfo.CurrentCulture, texto, _doExecutavel.PastaBase, _alternativa.PastaBase))
+                .ToArray();
         }
     }
 }

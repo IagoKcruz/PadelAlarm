@@ -64,8 +64,7 @@ namespace PadelAlarm.Tests.Interface
         [Fact]
         public void ComArquivoProtegidoABarrinhaValeSoEmMemoria()
         {
-            _cenario.Base.Repository.ArquivoProtegido = true;
-            _cenario.Base.Repository.FalhaAoSalvar = new ConfiguracaoProtegidaException("protegido");
+            _cenario.Protegido();
             _cenario.Audio.VolumeDoChrome = 100;
             ComTela(tela =>
             {
@@ -82,11 +81,21 @@ namespace PadelAlarm.Tests.Interface
         [Fact]
         public void ComArquivoProtegidoOTesteDevolveOVolumeQueOChromeTinha()
         {
-            _cenario.Base.Repository.ArquivoProtegido = true;
+            _cenario.Protegido();
             _cenario.Audio.VolumeDoChrome = 25;
             ComTela(tela => tela.TestarSomAsync(TipoBip.Final).GetAwaiter().GetResult());
 
             Assert.Equal(25, _cenario.Base.Configuracao.Atual.Audio.VolumeMusica);
+            Assert.True(_cenario.Audio.AudioDoUltimoTeste.VolumeConhecido);
+        }
+
+        [Fact]
+        public void ComArquivoProtegidoEChromeFechadoOTesteNaoSabeOVolume()
+        {
+            _cenario.Protegido();
+            ComTela(tela => tela.TestarSomAsync(TipoBip.Final).GetAwaiter().GetResult());
+
+            Assert.False(_cenario.Audio.AudioDoUltimoTeste.VolumeConhecido);
         }
 
         [Fact]

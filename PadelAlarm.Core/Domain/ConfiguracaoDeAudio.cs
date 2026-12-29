@@ -21,6 +21,17 @@ namespace PadelAlarm.Core.Domain
             DispositivoBipId = dispositivoBipId;
         }
 
+        public static ConfiguracaoDeAudio CriarComVolumeDesconhecido()
+        {
+            return new ConfiguracaoDeAudio { VolumeConhecido = false };
+        }
+
+        /// <summary>
+        /// Falso quando o config.json nao pode ser lido. VolumeMusica e entao so o que a barrinha mostra, e aplica-lo
+        /// levaria a musica a 100%, com o amplificador no maximo.
+        /// </summary>
+        public bool VolumeConhecido { get; private set; } = true;
+
         /// <summary>Volume da sessao do Chrome, de 0 a 100.</summary>
         public int VolumeMusica { get; }
 
