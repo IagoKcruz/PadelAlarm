@@ -1,0 +1,4 @@
+# SHA-256 de todo som de fabrica ja liberado. empacotar.ps1 so troca no clube um som que esteja aqui.
+# Som novo ou melhorado: acrescente a linha dele, sem apagar as antigas. Uma linha: hash  nome
+caded2be95257acb59720acfe2ccc718846f392da210a3cfe3bb29868a0c753a  bip-duplo.wav
+d9c53d2830313940a9596c9fd7cf92bf19b7e2d1aac202f85539afd0588cfc21  bip-simples.wav
