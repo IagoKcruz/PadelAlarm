@@ -69,7 +69,7 @@ namespace PadelAlarm.Infrastructure.Storage
             }
         }
 
-        private static void Tentar(Action operacao)
+        public static void Tentar(Action operacao)
         {
             for (int tentativa = 1; ; tentativa++)
             {

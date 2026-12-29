@@ -5,6 +5,7 @@ using PadelAlarm.Core.Application;
 using PadelAlarm.Desktop.Bandeja;
 using PadelAlarm.Desktop.Mensagens;
 using PadelAlarm.Desktop.Startup;
+using PadelAlarm.Infrastructure.Storage;
 
 namespace PadelAlarm.Desktop
 {
@@ -17,15 +18,16 @@ namespace PadelAlarm.Desktop
             Application.SetCompatibleTextRenderingDefault(false);
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
 
-            string pasta = AppDomain.CurrentDomain.BaseDirectory;
-            using (InstanciaUnica instancia = new InstanciaUnica(pasta))
+            PastaDeDados dados = PastaDeDados.Localizar(
+                AppDomain.CurrentDomain.BaseDirectory, CaminhosDoApp.PastaAlternativa);
+            using (InstanciaUnica instancia = new InstanciaUnica(dados.Escolhida))
             {
                 if (!instancia.Assumir())
                 {
                     return;
                 }
 
-                using (ServiceProvider provider = ConfiguradorDeServicos.Criar(pasta))
+                using (ServiceProvider provider = ConfiguradorDeServicos.Criar(dados.Preparar()))
                 {
                     IRegistroDeBips registro = provider.GetRequiredService<IRegistroDeBips>();
                     IMensageiro mensageiro = provider.GetRequiredService<IMensageiro>();
@@ -38,6 +40,14 @@ namespace PadelAlarm.Desktop
                     };
                     AppDomain.CurrentDomain.UnhandledException += (remetente, argumentos) =>
                         registro.RegistrarFalha("Erro que encerrou o programa: " + argumentos.ExceptionObject);
+
+                    if (dados.Aviso != null)
+                    {
+                        registro.RegistrarAviso(dados.Aviso);
+                    }
+
+                    // Le e migra o config.json ja, antes de existir tela ou agendador que dependa dele.
+                    _ = provider.GetRequiredService<IConfiguracaoService>().Atual;
 
                     using (AplicativoNaBandeja aplicativo =
                         ActivatorUtilities.CreateInstance<AplicativoNaBandeja>(provider, (Action)provider.Dispose))
