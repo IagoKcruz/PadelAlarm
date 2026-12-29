@@ -1,0 +1,7 @@
+# O repositorio guarda LF; cada maquina converte ao extrair.
+* text=auto
+*.cs text diff=csharp
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.wav binary
+*.mp3 binary
