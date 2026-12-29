@@ -14,3 +14,15 @@ no commit `bf24f77` é igual) e não foi mudado.
   barrinha vale só até fechar.
 
 Decisão para o Iago: usar a mesma regra nos dois primeiros casos.
+
+## Decisões do Iago em 29/12/2026
+
+- **D4 (repintar só a célula alterada) e D5 (não atualizar abas escondidas):** autorizadas,
+  nas condições do parecer: 0 pixel de diferença, inclusive entre a repintura parcial e a
+  completa. Ficam com o `tecnologias`.
+- **Volume com `config.json` corrompido ou ilegível:** a abertura deixa de levar o Chrome a
+  100% e passa a seguir a regra do arquivo protegido. Fica com o `mudancas`.
+- **Cadeado (item 3):** célula travada não aceita nem clique direto, guarda horário e
+  minutos, e impede a remoção do horário.
+- **Replicação (item 2):** horário marcado reaplica o molde nos 7 dias e apaga os ajustes
+  próprios, menos nas células travadas, com confirmação.
