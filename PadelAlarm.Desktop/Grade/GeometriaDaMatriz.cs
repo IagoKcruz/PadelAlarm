@@ -37,7 +37,7 @@ namespace PadelAlarm.Desktop.Grade
             _escala = alturaDaFonte / AlturaDaFonteBase;
             _larguraUtil = larguraUtil;
             _deslocamento = deslocamento;
-            _linhasComFaixa = linhasComFaixa ?? new bool[0];
+            _linhasComFaixa = linhasComFaixa ?? Array.Empty<bool>();
             _larguraDosCheckBoxes = Escalar(LarguraDaCaixa) + (larguraDoRotulo ?? Escalar(LarguraDoRotuloPadrao));
         }
 

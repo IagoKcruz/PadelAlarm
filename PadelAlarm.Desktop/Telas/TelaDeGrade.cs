@@ -20,7 +20,7 @@ namespace PadelAlarm.Desktop.Telas
         private readonly MatrizDaGrade _matriz = new MatrizDaGrade { Dock = DockStyle.Fill };
         private readonly ContextMenuStrip _menuDaCelula = Aparencia.CriarMenu();
 
-        private IReadOnlyList<LinhaDaMatriz> _linhas = new LinhaDaMatriz[0];
+        private IReadOnlyList<LinhaDaMatriz> _linhas = Array.Empty<LinhaDaMatriz>();
 
         public TelaDeGrade(
             IGradeService gradeService,

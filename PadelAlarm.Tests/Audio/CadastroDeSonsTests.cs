@@ -130,7 +130,7 @@ namespace PadelAlarm.Tests.Audio
         [Fact]
         public async Task ArquivoVazioERecusado()
         {
-            await _cenario.VerificarRecusa(_cenario.Gravar("zero.wav", new byte[0]), MotivoDaRecusaDeSom.ArquivoVazio);
+            await _cenario.VerificarRecusa(_cenario.Gravar("zero.wav", Array.Empty<byte>()), MotivoDaRecusaDeSom.ArquivoVazio);
             await _cenario.VerificarRecusa(CriarWav("sem amostras.wav", Comum, 0), MotivoDaRecusaDeSom.ArquivoVazio);
         }
 

@@ -63,8 +63,8 @@ namespace PadelAlarm.Desktop.Telas
         private readonly GravacaoAdiada _gravacaoDosMinutos;
         private readonly GravacaoAdiada _gravacaoDoVolume;
 
-        private IReadOnlyList<DispositivoDeSaida> _dispositivos = new DispositivoDeSaida[0];
-        private IReadOnlyList<string> _sons = new string[0];
+        private IReadOnlyList<DispositivoDeSaida> _dispositivos = Array.Empty<DispositivoDeSaida>();
+        private IReadOnlyList<string> _sons = Array.Empty<string>();
         private bool _atualizando;
 
         public TelaDeConfiguracaoGlobal(

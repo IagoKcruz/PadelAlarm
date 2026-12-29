@@ -89,7 +89,7 @@ namespace PadelAlarm.Tests.Audio
         public async Task Mp3VazioCortadoOuEstragadoNoMeioERecusado()
         {
             await _cenario.VerificarRecusa(
-                _cenario.Gravar("vazio.mp3", new byte[0]), MotivoDaRecusaDeSom.ArquivoVazio);
+                _cenario.Gravar("vazio.mp3", Array.Empty<byte>()), MotivoDaRecusaDeSom.ArquivoVazio);
 
             byte[] cortado = CriarQuadros(50).Take((50 * BytesPorQuadro) - 100).ToArray();
             await _cenario.VerificarRecusa(

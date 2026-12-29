@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using PadelAlarm.Core.Application;
 
@@ -11,7 +12,7 @@ namespace PadelAlarm.Desktop.Grade
         {
             if (!estado.DifereDoMolde)
             {
-                return new string[0];
+                return Array.Empty<string>();
             }
 
             string minutos = estado.Configuracao.MinutosPreFinal + " min";

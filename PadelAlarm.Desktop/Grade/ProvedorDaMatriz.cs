@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -16,7 +17,7 @@ namespace PadelAlarm.Desktop.Grade
         private readonly MatrizDaGrade _matriz;
         private readonly AcessoDaMatriz _acesso;
         private AcessoDoAlvo[] _acessos;
-        private ProvedorDoAlvo[] _filhos = new ProvedorDoAlvo[0];
+        private ProvedorDoAlvo[] _filhos = Array.Empty<ProvedorDoAlvo>();
 
         public ProvedorDaMatriz(MatrizDaGrade matriz)
         {

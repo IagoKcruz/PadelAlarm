@@ -47,7 +47,7 @@ namespace PadelAlarm.Tests.Persistencia
         {
             Horario lido = GravarELer(new GradeSemanal(
                 new[] { new Horario(1, TimeSpan.FromHours(6), new TimeSpan(7, 15, 0), true, 5, finalLigado) },
-                new CelulaGrade[0])).ObterHorario(1);
+                Array.Empty<CelulaGrade>())).ObterHorario(1);
 
             Assert.Equal(finalLigado, lido.FinalLigado);
             Assert.True(lido.PreFinalLigado);

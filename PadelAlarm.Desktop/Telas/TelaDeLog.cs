@@ -22,7 +22,7 @@ namespace PadelAlarm.Desktop.Telas
         private readonly Label _vazio;
         private readonly Timer _timer = new Timer { Interval = IntervaloDeLeituraEmMilissegundos };
 
-        private IReadOnlyList<string> _linhas = new string[0];
+        private IReadOnlyList<string> _linhas = Array.Empty<string>();
 
         public TelaDeLog(IRegistroDeBips registro, IRelogio relogio, IMensageiro mensageiro, ModoEdicao modoEdicao)
             : base(mensageiro, modoEdicao)

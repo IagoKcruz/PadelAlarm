@@ -52,11 +52,11 @@ namespace PadelAlarm.Infrastructure.Registro
                 try
                 {
                     string arquivo = ObterArquivo(data);
-                    return File.Exists(arquivo) ? File.ReadAllLines(arquivo, Codificacao) : new string[0];
+                    return File.Exists(arquivo) ? File.ReadAllLines(arquivo, Codificacao) : Array.Empty<string>();
                 }
                 catch (Exception)
                 {
-                    return new string[0];
+                    return Array.Empty<string>();
                 }
             }
         }

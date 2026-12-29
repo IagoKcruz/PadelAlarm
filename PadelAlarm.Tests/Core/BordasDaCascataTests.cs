@@ -66,7 +66,7 @@ namespace PadelAlarm.Tests
                 .Where(bip => bip.Tipo == TipoBip.PreFinal)
                 .Select(bip => bip.Momento.ToString("HH:mm", CultureInfo.InvariantCulture));
 
-            Assert.Equal(esperado == null ? new string[0] : new[] { esperado }, preFinais);
+            Assert.Equal(esperado == null ? Array.Empty<string>() : new[] { esperado }, preFinais);
         }
 
         [Fact]

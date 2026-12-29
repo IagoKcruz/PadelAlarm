@@ -40,7 +40,7 @@ namespace PadelAlarm.Desktop.Grade
         private Font _fonteDoHorario;
         private int _larguraDoRotulo;
 
-        private IReadOnlyList<LinhaDaMatriz> _linhas = new LinhaDaMatriz[0];
+        private IReadOnlyList<LinhaDaMatriz> _linhas = Array.Empty<LinhaDaMatriz>();
         private DiaDaSemana _hoje;
         private HorarioNaData _atual;
         private AlvoDaMatriz _alvoSobMouse;
@@ -80,7 +80,7 @@ namespace PadelAlarm.Desktop.Grade
         }
 
         /// <summary>Tudo o que existe na matriz, na ordem de leitura.</summary>
-        internal IReadOnlyList<AlvoDaMatriz> Alvos { get; private set; } = new AlvoDaMatriz[0];
+        internal IReadOnlyList<AlvoDaMatriz> Alvos { get; private set; } = Array.Empty<AlvoDaMatriz>();
 
         internal GeometriaDaMatriz Geometria
         {

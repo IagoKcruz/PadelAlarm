@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Linq;
 using PadelAlarm.Core.Application;
@@ -108,7 +109,7 @@ namespace PadelAlarm.Tests.Interface
             Assert.Equal("Guardar como bip-duplo (2).wav", _cenario.Mensageiro.Opcoes[0]);
             Assert.Equal(AcaoParaNomeExistente.Perguntar, _cenario.CadastroDeSons.Acoes[0]);
             Assert.Equal(
-                esperada.HasValue ? new[] { esperada.Value } : new AcaoParaNomeExistente[0],
+                esperada.HasValue ? new[] { esperada.Value } : Array.Empty<AcaoParaNomeExistente>(),
                 _cenario.CadastroDeSons.Acoes.Skip(1));
         }
 

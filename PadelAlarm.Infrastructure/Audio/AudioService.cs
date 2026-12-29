@@ -58,7 +58,7 @@ namespace PadelAlarm.Infrastructure.Audio
             catch (Exception excecao)
             {
                 _registro.RegistrarFalha("Não foi possível listar os dispositivos de áudio: " + excecao.Message);
-                return new DispositivoDeSaida[0];
+                return Array.Empty<DispositivoDeSaida>();
             }
         }
 
@@ -66,7 +66,7 @@ namespace PadelAlarm.Infrastructure.Audio
         {
             if (!Directory.Exists(_caminhos.PastaSons))
             {
-                return new string[0];
+                return Array.Empty<string>();
             }
 
             return Directory.EnumerateFiles(_caminhos.PastaSons)

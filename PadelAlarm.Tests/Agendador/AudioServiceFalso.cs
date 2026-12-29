@@ -28,12 +28,12 @@ namespace PadelAlarm.Tests.Agendador
 
         public IReadOnlyList<DispositivoDeSaida> ListarDispositivos()
         {
-            return new DispositivoDeSaida[0];
+            return Array.Empty<DispositivoDeSaida>();
         }
 
         public IReadOnlyList<string> ListarSons()
         {
-            return new string[0];
+            return Array.Empty<string>();
         }
 
         public int? ObterVolumeDaMusica(string dispositivoMusicaId)

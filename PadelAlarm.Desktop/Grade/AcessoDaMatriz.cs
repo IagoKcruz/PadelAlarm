@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -10,7 +11,7 @@ namespace PadelAlarm.Desktop.Grade
     {
         private readonly MatrizDaGrade _matriz;
         private IReadOnlyList<AlvoDaMatriz> _alvos;
-        private AcessoDoAlvo[] _filhos = new AcessoDoAlvo[0];
+        private AcessoDoAlvo[] _filhos = Array.Empty<AcessoDoAlvo>();
 
         public AcessoDaMatriz(MatrizDaGrade matriz)
             : base(matriz)
