@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using PadelAlarm.Core;
 using PadelAlarm.Core.Application;
 using PadelAlarm.Core.Domain;
 
@@ -37,7 +38,7 @@ namespace PadelAlarm.Infrastructure.Registro
             Gravar(
                 _relogio.Agora,
                 "NAO TOCOU",
-                DescricaoDeBip.Descrever(bip) + ", previsto para " + previsto + ": " + motivo);
+                Modelo.Preencher(Mensagens.RegistroDeBipDescartado, DescricaoDeBip.Descrever(bip), previsto, motivo));
         }
 
         public void RegistrarFalha(string mensagem)

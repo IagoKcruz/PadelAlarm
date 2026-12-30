@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
+using PadelAlarm.Core;
+using PadelAlarm.Core.Application;
 
 namespace PadelAlarm.Infrastructure.Audio
 {
@@ -95,7 +97,7 @@ namespace PadelAlarm.Infrastructure.Audio
             if (leitor.Length == 0)
             {
                 leitor.Dispose();
-                throw new InvalidDataException("O arquivo de som está vazio: " + Path.GetFileName(arquivo));
+                throw new InvalidDataException(Modelo.Preencher(Mensagens.ArquivoDeSomVazio, Path.GetFileName(arquivo)));
             }
 
             WaveFormatEncoding codificacao = leitor.WaveFormat.Encoding;

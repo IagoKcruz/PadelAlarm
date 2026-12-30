@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.IO;
+using PadelAlarm.Core;
 using PadelAlarm.Core.Application;
 
 namespace PadelAlarm.Infrastructure.Audio
@@ -29,7 +30,7 @@ namespace PadelAlarm.Infrastructure.Audio
             {
                 throw new SomRecusadoException(
                     MotivoDaRecusaDeSom.ExtensaoNaoAceita,
-                    "O arquivo \"" + nome + "\" não é de um tipo aceito. Escolha um arquivo .wav ou .mp3.");
+                    Modelo.Preencher(Mensagens.SomComExtensaoNaoAceita, nome));
             }
         }
 
@@ -44,8 +45,7 @@ namespace PadelAlarm.Infrastructure.Audio
             {
                 throw new SomRecusadoException(
                     MotivoDaRecusaDeSom.TamanhoAcimaDoLimite,
-                    "O arquivo \"" + nome + "\" é grande demais: tem "
-                        + ArredondarParaCima(tamanho / (decimal)BytesPorMegabyte) + " MB e o limite é 10 MB.");
+                    Modelo.Preencher(Mensagens.SomGrandeDemais, nome, ArredondarParaCima(tamanho / (decimal)BytesPorMegabyte)));
             }
         }
 
@@ -78,9 +78,7 @@ namespace PadelAlarm.Infrastructure.Audio
             {
                 throw new SomRecusadoException(
                     MotivoDaRecusaDeSom.DuracaoAcimaDoLimite,
-                    "O som \"" + nome + "\" é comprido demais: tem "
-                        + ArredondarParaCima(quadros / (decimal)quadrosPorSegundo)
-                        + " segundos e o limite é 30 segundos.");
+                    Modelo.Preencher(Mensagens.SomCompridoDemais, nome, ArredondarParaCima(quadros / (decimal)quadrosPorSegundo)));
             }
         }
 
@@ -88,15 +86,14 @@ namespace PadelAlarm.Infrastructure.Audio
         {
             return new SomRecusadoException(
                 MotivoDaRecusaDeSom.ArquivoVazio,
-                "O arquivo \"" + nome + "\" está vazio, não tem nenhum som dentro.");
+                Modelo.Preencher(Mensagens.SomVazio, nome));
         }
 
         public static SomRecusadoException CriarRecusaDeCorrompido(string nome)
         {
             return new SomRecusadoException(
                 MotivoDaRecusaDeSom.ArquivoCorrompido,
-                "O arquivo \"" + nome + "\" está com defeito ou incompleto e não toca até o fim. "
-                    + "Copie ou baixe o arquivo de novo.");
+                Modelo.Preencher(Mensagens.SomComDefeito, nome));
         }
 
         private static void ValidarMp3(string arquivo, string nome)
@@ -111,7 +108,7 @@ namespace PadelAlarm.Infrastructure.Audio
             {
                 throw new SomRecusadoException(
                     MotivoDaRecusaDeSom.SemSuporteAMp3,
-                    "Este Windows não tem suporte a MP3. Use um arquivo WAV.");
+                    Mensagens.WindowsSemMp3);
             }
 
             if (decodificado > DuracaoMaximaDeMp3)
@@ -119,7 +116,7 @@ namespace PadelAlarm.Infrastructure.Audio
                 // Sem dizer quanto tem: a leitura para no limite, e a duracao escrita no MP3 pode ser so estimada.
                 throw new SomRecusadoException(
                     MotivoDaRecusaDeSom.DuracaoAcimaDoLimite,
-                    "O som \"" + nome + "\" é comprido demais: tem mais de 30 segundos, que é o limite.");
+                    Modelo.Preencher(Mensagens.SomComMaisDe30Segundos, nome));
             }
 
             if (decodificado < prometido - FolgaDoDecodificador)

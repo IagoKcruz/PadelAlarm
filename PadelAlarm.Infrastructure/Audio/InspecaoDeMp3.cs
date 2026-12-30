@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using NAudio.Wave;
+using PadelAlarm.Core;
 using PadelAlarm.Core.Application;
 
 namespace PadelAlarm.Infrastructure.Audio
@@ -31,8 +32,7 @@ namespace PadelAlarm.Infrastructure.Audio
                 {
                     throw new SomRecusadoException(
                         MotivoDaRecusaDeSom.ConteudoNaoCorrespondeAExtensao,
-                        "O arquivo \"" + nome + "\" termina em .mp3, mas o conteúdo não é um som MP3. "
-                            + "Mudar só o nome do arquivo não converte o som.");
+                        Modelo.Preencher(Mensagens.SomMp3ComOutroConteudo, nome));
                 }
 
                 // O quadro Xing/Info so descreve o arquivo, nao tem som.

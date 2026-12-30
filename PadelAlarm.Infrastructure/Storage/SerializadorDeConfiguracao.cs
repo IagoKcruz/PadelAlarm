@@ -4,6 +4,7 @@ using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json.Serialization;
+using PadelAlarm.Core;
 using PadelAlarm.Core.Application;
 using PadelAlarm.Core.Domain;
 using PadelAlarm.Infrastructure.Storage.Documentos;
@@ -66,7 +67,7 @@ namespace PadelAlarm.Infrastructure.Storage
                 {
                     if (leitor.TokenType != JsonToken.Comment)
                     {
-                        throw new InvalidDataException("Ha conteudo sobrando depois do fim do JSON.");
+                        throw new InvalidDataException(Mensagens.ConteudoSobrandoNoArquivo);
                     }
                 }
 

@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text;
 using NAudio.Wave;
+using PadelAlarm.Core;
 using PadelAlarm.Core.Application;
 
 namespace PadelAlarm.Infrastructure.Audio
@@ -48,8 +49,7 @@ namespace PadelAlarm.Infrastructure.Audio
             {
                 throw new SomRecusadoException(
                     MotivoDaRecusaDeSom.ConteudoNaoCorrespondeAExtensao,
-                    "O arquivo \"" + nome + "\" termina em .wav, mas o conteúdo não é um som WAV. "
-                        + "Mudar só o nome do arquivo não converte o som.");
+                    Modelo.Preencher(Mensagens.SomWavComOutroConteudo, nome));
             }
         }
 
@@ -59,32 +59,28 @@ namespace PadelAlarm.Infrastructure.Audio
             {
                 throw new SomRecusadoException(
                     MotivoDaRecusaDeSom.CodificacaoNaoAceita,
-                    "O arquivo \"" + nome + "\" é um WAV de um tipo que o programa não aceita. "
-                        + "Salve o som de novo como WAV PCM de 16 bits.");
+                    Modelo.Preencher(Mensagens.SomWavDeTipoNaoAceito, nome));
             }
 
             if (formato.BitsPerSample != 8 && formato.BitsPerSample != 16)
             {
                 throw new SomRecusadoException(
                     MotivoDaRecusaDeSom.BitsNaoAceitos,
-                    "O arquivo \"" + nome + "\" é um WAV de " + formato.BitsPerSample
-                        + " bits, e o programa só aceita 8 ou 16 bits. Salve o som de novo em 16 bits.");
+                    Modelo.Preencher(Mensagens.SomWavComBitsNaoAceitos, nome, formato.BitsPerSample));
             }
 
             if (formato.Channels != 1 && formato.Channels != 2)
             {
                 throw new SomRecusadoException(
                     MotivoDaRecusaDeSom.CanaisNaoAceitos,
-                    "O arquivo \"" + nome + "\" tem " + formato.Channels
-                        + " canais de som, e o programa só aceita mono ou estéreo (1 ou 2 canais).");
+                    Modelo.Preencher(Mensagens.SomWavComCanaisNaoAceitos, nome, formato.Channels));
             }
 
             if (formato.SampleRate < TaxaMinima || formato.SampleRate > TaxaMaxima)
             {
                 throw new SomRecusadoException(
                     MotivoDaRecusaDeSom.TaxaForaDoLimite,
-                    "O arquivo \"" + nome + "\" tem taxa de " + formato.SampleRate
-                        + " Hz, e o programa só aceita de 8000 a 48000 Hz. Salve o som de novo em 44100 Hz.");
+                    Modelo.Preencher(Mensagens.SomWavComTaxaNaoAceita, nome, formato.SampleRate));
             }
 
             if (formato.BlockAlign != formato.Channels * formato.BitsPerSample / 8)

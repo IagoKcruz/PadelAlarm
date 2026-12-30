@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
+using PadelAlarm.Core;
 
 namespace PadelAlarm.Infrastructure.Audio
 {
@@ -69,7 +70,7 @@ namespace PadelAlarm.Infrastructure.Audio
                 ultimaPosicao = posicao;
                 if (semProgresso >= LimiteSemProgresso)
                 {
-                    throw new TimeoutException("O dispositivo de áudio parou de responder durante o bip.");
+                    throw new TimeoutException(Mensagens.DispositivoParouDeResponder);
                 }
             }
 

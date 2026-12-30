@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using PadelAlarm.Core;
 using PadelAlarm.Core.Application;
 
 namespace PadelAlarm.Infrastructure.Audio
@@ -64,8 +65,7 @@ namespace PadelAlarm.Infrastructure.Audio
             {
                 return ResultadoDoCadastroDeSom.Recusado(
                     MotivoDaRecusaDeSom.FalhaDeAcesso,
-                    "Não foi possível copiar o arquivo para a pasta de sons. Se ele estiver aberto em outro programa, "
-                        + "feche e tente de novo. Detalhe do Windows: " + excecao.Message);
+                    Modelo.Preencher(Mensagens.SomNaoCopiado, excecao.Message));
             }
         }
 
@@ -75,8 +75,7 @@ namespace PadelAlarm.Infrastructure.Audio
             {
                 throw new SomRecusadoException(
                     MotivoDaRecusaDeSom.ArquivoNaoEncontrado,
-                    "O arquivo escolhido não foi encontrado. Se ele estava em um pendrive, confira se o pendrive "
-                        + "continua conectado.");
+                    Mensagens.SomNaoEncontrado);
             }
 
             string nome = Path.GetFileName(origem);
@@ -128,8 +127,7 @@ namespace PadelAlarm.Infrastructure.Audio
                     return ResultadoDoCadastroDeSom.NomeJaExiste(
                         existente,
                         sugerido,
-                        "Já existe um som chamado \"" + existente + "\". Você pode substituir o som atual ou guardar o "
-                            + "novo com o nome \"" + sugerido + "\".");
+                        Modelo.Preencher(Mensagens.SomComNomeRepetido, existente, sugerido));
             }
         }
 
@@ -152,8 +150,7 @@ namespace PadelAlarm.Infrastructure.Audio
             {
                 throw new SomRecusadoException(
                     MotivoDaRecusaDeSom.SomEmUso,
-                    "O som \"" + existente + "\" está em uso agora e não pôde ser substituído. O som antigo continua "
-                        + "valendo. Espere ele terminar de tocar e tente de novo.");
+                    Modelo.Preencher(Mensagens.SomEmUso, existente));
             }
             finally
             {

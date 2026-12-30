@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using PadelAlarm.Core;
+using PadelAlarm.Core.Application;
 using PadelAlarm.Core.Domain;
 using PadelAlarm.Infrastructure.Storage.Documentos;
 
@@ -167,7 +169,7 @@ namespace PadelAlarm.Infrastructure.Storage
             TimeSpan hora;
             if (!TimeSpan.TryParseExact(texto, FormatosDeHoraAceitos, CultureInfo.InvariantCulture, out hora))
             {
-                throw new FormatException("Hora invalida: \"" + texto + "\". Use o formato 07:15.");
+                throw new FormatException(Modelo.Preencher(Mensagens.HoraInvalidaNoArquivo, texto));
             }
 
             return hora;
@@ -188,7 +190,7 @@ namespace PadelAlarm.Infrastructure.Storage
                 DateTimeStyles.None,
                 out data))
             {
-                throw new FormatException("Data invalida: \"" + texto + "\". Use o formato 2027-01-31 00:00:00.");
+                throw new FormatException(Modelo.Preencher(Mensagens.DataInvalidaNoArquivo, texto));
             }
 
             return data;

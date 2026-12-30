@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using PadelAlarm.Core;
 using PadelAlarm.Core.Application;
 using PadelAlarm.Core.Domain;
 
@@ -64,7 +65,7 @@ namespace PadelAlarm.Infrastructure.Audio
                 }
                 catch (Exception excecao)
                 {
-                    RegistrarFalha("Não foi possível ler o volume da música: " + excecao.Message);
+                    RegistrarFalha(Modelo.Preencher(Mensagens.FalhaAoLerVolumeDaMusica, excecao.Message));
                     return null;
                 }
             }
@@ -91,7 +92,7 @@ namespace PadelAlarm.Infrastructure.Audio
                 }
                 catch (Exception excecao)
                 {
-                    RegistrarFalha("Não foi possível ajustar o volume da música: " + excecao.Message);
+                    RegistrarFalha(Modelo.Preencher(Mensagens.FalhaAoAjustarVolumeDaMusica, excecao.Message));
                 }
 
                 AgendarPendente(dispositivoId, volume);
@@ -123,7 +124,7 @@ namespace PadelAlarm.Infrastructure.Audio
             }
             catch (Exception excecao) when (!(excecao is OperationCanceledException))
             {
-                RegistrarFalha("Não foi possível abaixar a música: " + excecao.Message);
+                RegistrarFalha(Modelo.Preencher(Mensagens.FalhaAoAbaixarMusica, excecao.Message));
             }
         }
 
@@ -152,7 +153,7 @@ namespace PadelAlarm.Infrastructure.Audio
             }
             catch (Exception excecao)
             {
-                RegistrarFalha("Falha no fade in da música: " + excecao.Message);
+                RegistrarFalha(Modelo.Preencher(Mensagens.FalhaAoVoltarMusica, excecao.Message));
             }
 
             lock (_trava)
@@ -295,7 +296,7 @@ namespace PadelAlarm.Infrastructure.Audio
             }
             catch (Exception excecao)
             {
-                RegistrarFalha("Uma sessão do Chrome não informou o volume: " + excecao.Message);
+                RegistrarFalha(Modelo.Preencher(Mensagens.FalhaAoLerSessaoDoChrome, excecao.Message));
                 return null;
             }
         }
@@ -310,7 +311,7 @@ namespace PadelAlarm.Infrastructure.Audio
             catch (Exception excecao)
             {
                 // Uma sessao que morreu nao pode impedir o ajuste das outras.
-                RegistrarFalha("Uma sessão do Chrome não aceitou o volume: " + excecao.Message);
+                RegistrarFalha(Modelo.Preencher(Mensagens.FalhaAoAjustarSessaoDoChrome, excecao.Message));
                 return false;
             }
         }

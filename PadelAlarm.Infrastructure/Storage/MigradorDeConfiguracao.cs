@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using Newtonsoft.Json.Linq;
+using PadelAlarm.Core;
 using PadelAlarm.Core.Application;
 using PadelAlarm.Infrastructure.Storage.Documentos;
 
@@ -15,14 +15,6 @@ namespace PadelAlarm.Infrastructure.Storage
 
         /// <summary>Nome do campo nos formatos 1 e 2.</summary>
         public const string CampoAntigoDaVersao = "versao";
-
-        private const string MensagemDeVersaoMaisNova =
-            "O config.json foi gravado por uma versão mais nova do PadelAlarm (formato {0}; este programa entende até o "
-            + "{1}). O arquivo não foi alterado. Abra o programa mais novo para a grade voltar.";
-
-        private const string MensagemDeMigracaoComFalha =
-            "O config.json é de uma versão anterior (formato {0}) e não pôde ser convertido para o formato {1}. O arquivo "
-            + "não foi alterado. Volte para o PadelAlarm anterior ou chame quem instalou o programa.";
 
         private readonly int _versaoAtual;
         private readonly IReadOnlyList<IMigracao> _migracoes;
@@ -57,7 +49,7 @@ namespace PadelAlarm.Infrastructure.Storage
             if (versaoOriginal > _versaoAtual)
             {
                 throw new ConfiguracaoProtegidaException(
-                    string.Format(CultureInfo.CurrentCulture, MensagemDeVersaoMaisNova, versaoOriginal, _versaoAtual));
+                    Modelo.Preencher(Mensagens.ConfiguracaoDeVersaoMaisNova, versaoOriginal, _versaoAtual));
             }
 
             if (versaoOriginal == _versaoAtual)
@@ -76,7 +68,7 @@ namespace PadelAlarm.Infrastructure.Storage
             catch (Exception excecao)
             {
                 throw new ConfiguracaoProtegidaException(
-                    string.Format(CultureInfo.CurrentCulture, MensagemDeMigracaoComFalha, versaoOriginal, _versaoAtual), excecao);
+                    Modelo.Preencher(Mensagens.ConfiguracaoNaoConvertida, versaoOriginal, _versaoAtual), excecao);
             }
         }
 
@@ -85,7 +77,7 @@ namespace PadelAlarm.Infrastructure.Storage
             JToken versao = documento[CampoDaVersao] ?? documento[CampoAntigoDaVersao];
             if (versao == null || versao.Type != JTokenType.Integer)
             {
-                throw new InvalidDataException("Falta o campo \"" + CampoDaVersao + "\" com um numero inteiro.");
+                throw new InvalidDataException(Modelo.Preencher(Mensagens.VersaoAusenteNoArquivo, CampoDaVersao));
             }
 
             return versao.Value<int>();
@@ -102,7 +94,7 @@ namespace PadelAlarm.Infrastructure.Storage
             for (int versao = versaoOriginal; versao < _versaoAtual; versao++)
             {
                 IMigracao migracao = _migracoes.SingleOrDefault(item => item.De == versao && item.Para == versao + 1)
-                    ?? throw new InvalidDataException("Não há migração a partir da versão " + versao + ".");
+                    ?? throw new InvalidDataException(Modelo.Preencher(Mensagens.MigracaoInexistente, versao));
                 migracao.Aplicar(documento);
                 GravarVersao(documento, migracao.Para);
                 saltos.Add(migracao);

@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using PadelAlarm.Core;
 using PadelAlarm.Core.Application;
 
 namespace PadelAlarm.Infrastructure.Storage
@@ -14,14 +15,7 @@ namespace PadelAlarm.Infrastructure.Storage
     {
         private const int MidiaProtegidaContraGravacao = 19;
 
-        // {0} e a pasta do programa, {1} a alternativa e {2} a copia encontrada.
-        private const string AvisoDeOutraGrade =
-            "Esta cópia do PadelAlarm usa a grade de {0}, e há outra em {1}. Se o programa foi aberto como administrador, "
-            + "desligue e abra normalmente.";
-
-        private const string AvisoDeGradeAusente =
-            "O config.json não está em {1}, e o PadelAlarm começou com a configuração padrão. Há uma cópia da grade em {2}.";
-
+        // Nos avisos desta classe, {0} e a pasta do programa, {1} a alternativa e {2} a copia encontrada.
         private const string AvisoSemGravacao =
             "Nenhuma alteração será guardada: o PadelAlarm não consegue gravar em {0} nem usar {1}. Libere a gravação em {1} "
             + "e abra o programa de novo.";
@@ -57,7 +51,7 @@ namespace PadelAlarm.Infrastructure.Storage
         {
             if (_programaAceitaGravacao)
             {
-                return HaOutraGrade() ? Avisar(_doExecutavel, AvisoDeOutraGrade) : _doExecutavel;
+                return HaOutraGrade() ? Avisar(_doExecutavel, Mensagens.PastaComOutraGrade) : _doExecutavel;
             }
 
             string copia = null;
@@ -66,7 +60,7 @@ namespace PadelAlarm.Infrastructure.Storage
                 && ArquivoAtomico.TentarSemLancar(() => copia = TrazerDados());
             if (pronta)
             {
-                return copia == null ? _alternativa : Avisar(_alternativa, AvisoDeGradeAusente, copia);
+                return copia == null ? _alternativa : Avisar(_alternativa, Mensagens.PastaSemGrade, copia);
             }
 
             // Sem poder gravar, ao menos os bips da grade que existir tocam.
