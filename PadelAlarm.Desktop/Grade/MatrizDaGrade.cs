@@ -33,7 +33,7 @@ namespace PadelAlarm.Desktop.Grade
         private static readonly string LegendaTemporario = Textos.GradeAlteracaoTemporaria;
 
         private readonly BarraDeRolagem _rolagem = new BarraDeRolagem { Dock = DockStyle.Right };
-        private readonly ToolTip _dica = new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 };
+        private readonly RealceDaMatriz _realce;
         private readonly PinceisECanetas _tintas = new PinceisECanetas();
         private Font _fonteForte;
         private Font _fontePequena;
@@ -43,7 +43,6 @@ namespace PadelAlarm.Desktop.Grade
         private GeometriaDaMatriz _geometria;
 
         private ConteudoDaMatriz _conteudo = ConteudoDaMatriz.Vazio;
-        private AlvoDaMatriz _alvoSobMouse;
         private bool _editavel;
         private ProvedorDaMatriz _provedor;
 
@@ -58,6 +57,7 @@ namespace PadelAlarm.Desktop.Grade
             AccessibleName = Textos.LeitorGrade;
             _rolagem.AccessibleName = Textos.LeitorRolagemDaGrade;
             CriarFontes();
+            _realce = new RealceDaMatriz(this);
             _rolagem.ValorAlterado += (remetente, argumentos) => Invalidate();
             Controls.Add(_rolagem);
         }
@@ -119,10 +119,10 @@ namespace PadelAlarm.Desktop.Grade
                     AreaAlterada.Juntar(
                         AreaAlterada.Obter(_conteudo.Linhas, linhas, Geometria, ClientSize.Height),
                         AreaAlterada.Obter(_conteudo.Cabecalho, conteudo.Cabecalho, Geometria)),
-                    ObterAreaDoRealce(_alvoSobMouse));
+                    _realce.ObterArea(Geometria, _editavel));
 
             _conteudo = conteudo;
-            _alvoSobMouse = null;
+            _realce.Esquecer();
             if (mudaTudo)
             {
                 _geometria = null;
@@ -263,22 +263,14 @@ namespace PadelAlarm.Desktop.Grade
             base.OnMouseMove(e);
             AlvoDaMatriz alvo = LocalizarAlvo(e.Location);
             Cursor = alvo != null && _editavel ? Cursors.Hand : Cursors.Default;
-            if (alvo == null ? _alvoSobMouse == null : alvo.EhIgual(_alvoSobMouse))
-            {
-                return;
-            }
-
-            Rectangle area = AreaAlterada.Juntar(ObterAreaDoRealce(_alvoSobMouse), ObterAreaDoRealce(alvo));
-            _alvoSobMouse = alvo;
-            _dica.SetToolTip(this, ObterDica(alvo));
-            Repintar(area);
+            Repintar(_realce.Mover(alvo, _conteudo, Geometria, _editavel));
         }
 
         protected override void OnMouseLeave(EventArgs e)
         {
             base.OnMouseLeave(e);
-            Rectangle area = ObterAreaDoRealce(_alvoSobMouse);
-            _alvoSobMouse = null;
+            Rectangle area = _realce.ObterArea(Geometria, _editavel);
+            _realce.Esquecer();
             Repintar(area);
         }
 
@@ -316,7 +308,7 @@ namespace PadelAlarm.Desktop.Grade
         {
             if (disposing)
             {
-                _dica.Dispose();
+                _realce.Dispose();
                 _tintas.Dispose();
                 DescartarFontes();
             }
@@ -326,17 +318,8 @@ namespace PadelAlarm.Desktop.Grade
 
         private bool EstaSobMouse(ElementoDaMatriz elemento, int linha, DiaDaSemana dia)
         {
-            return _editavel && _alvoSobMouse != null
-                && _alvoSobMouse.EhIgual(new AlvoDaMatriz(elemento, linha, dia));
-        }
-
-        /// <summary>So o menu e os botoes do cabecalho mudam de cor com o mouse em cima, e so com a edicao ligada.</summary>
-        private Rectangle ObterAreaDoRealce(AlvoDaMatriz alvo)
-        {
-            bool possuiRealce = _editavel
-                && alvo != null
-                && (alvo.EhDoCabecalho || alvo.Elemento == ElementoDaMatriz.Menu);
-            return possuiRealce ? Geometria.Obter(alvo) : Rectangle.Empty;
+            return _editavel && _realce.Alvo != null
+                && _realce.Alvo.EhIgual(new AlvoDaMatriz(elemento, linha, dia));
         }
 
         /// <summary>Uma chamada por mudanca, com tudo junto: varias pequenas custam mais ao Windows.</summary>
@@ -380,52 +363,6 @@ namespace PadelAlarm.Desktop.Grade
             if (alvo.Elemento != ElementoDaMatriz.Horario)
             {
                 AlvoAcionado?.Invoke(this, new AlvoAcionadoEventArgs(alvo, posicao));
-            }
-        }
-
-        private string ObterDica(AlvoDaMatriz alvo)
-        {
-            if (alvo == null)
-            {
-                return null;
-            }
-
-            string situacao = alvo.EhDoCabecalho
-                ? string.Empty
-                : TextoDaCelula.Descrever(ObterLinha(alvo).Estados[alvo.Dia.Value]) + "\n";
-            return situacao + (_editavel ? ObterDicaDaAcao(alvo) : Textos.DicaLigarModoEdicao);
-        }
-
-        private string ObterDicaDaAcao(AlvoDaMatriz alvo)
-        {
-            switch (alvo.Elemento)
-            {
-                case ElementoDaMatriz.Dia:
-                case ElementoDaMatriz.Manha:
-                case ElementoDaMatriz.Tarde:
-                    return ObterDicaDoCabecalho(alvo);
-                case ElementoDaMatriz.Menu:
-                    return Textos.DicaMenuDaCelula;
-                case ElementoDaMatriz.Cadeado:
-                    return ObterMarcacao(alvo) == CheckState.Checked
-                        ? Textos.DicaCadeadoFechado
-                        : Textos.DicaCadeadoAberto;
-                default:
-                    return Textos.DicaCheckBox;
-            }
-        }
-
-        private string ObterDicaDoCabecalho(AlvoDaMatriz alvo)
-        {
-            bool desativado = ObterMarcacao(alvo) == CheckState.Checked;
-            switch (alvo.Elemento)
-            {
-                case ElementoDaMatriz.Dia:
-                    return desativado ? Textos.DicaReativarDia : Textos.DicaDesativarDia;
-                case ElementoDaMatriz.Manha:
-                    return desativado ? Textos.DicaReativarManha : Textos.DicaDesativarManha;
-                default:
-                    return desativado ? Textos.DicaReativarTarde : Textos.DicaDesativarTarde;
             }
         }
 
