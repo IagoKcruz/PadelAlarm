@@ -9,11 +9,11 @@ mudança sem commit é de um agente interrompido no meio da etapa. Valem, nesta 
 | Passo 0, `auditor`, `pesquisa`, `supervisor-pesquisa` | feito |
 | B1 `higiene` | feito e revisado |
 | B2 `dados` | feito; a pasta alternativa reescrita (`46a6fc1`, `d505e64`) ainda não foi revisada |
-| B3 `recursos` | retomado às 21:03 de 29/12, em andamento |
+| B3 `recursos` | feito (`0424372` a `01ce62d`) |
 | `release` (item 10) | em andamento, em paralelo |
-| `documentacao` (13.1, 12.4, 12.5) | em andamento, em paralelo |
+| `documentacao` (13.1, 12.4, 12.5) | feito; faltam os 7 pontos CONFERIR de `liberar-versao.md` e o LEIA-ME, depois do `release` |
 | `pesquisa` do item 12.3, depois `supervisor-pesquisa` | em andamento, em `pesquisa-atualizacao.md` |
-| B4 `mudancas` | falta; inclui o volume com config corrompido (`pendencias.md`) |
+| B4 `mudancas` | em andamento; inclui o volume com config corrompido (`pendencias.md`) |
 | B5 `novidades` | falta |
 | B6 `tecnologias` ∥ B7 `estrutura-core` | falta; B6 só com o desempenho (D1 a D5) |
 | B8 `estrutura-ui` | falta; comparar capturas a cada divisão |
@@ -37,5 +37,5 @@ mudança sem commit é de um agente interrompido no meio da etapa. Valem, nesta 
 - **MVP** (item 4 da ordem): aprovar ou não. Sem resposta, fica de fora.
 - **`csharp-lsp`**: ativar antes da B7. Sem ele, a B7 segue do mesmo jeito.
 
-O medidor (tempos e capturas) está em pasta temporária, com o caminho em `auditoria.md`, e tem
+O medidor que funciona desde a B2 está em `scratchpad\rec\medidor` (tempos e capturas), com o caminho em `auditoria.md`, e tem
 cópia do código em `.git/medidor-v3`.
