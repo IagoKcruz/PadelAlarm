@@ -18,17 +18,7 @@ namespace PadelAlarm.Core.Application
 
         public ConflitoDeHorario ObterConflito(TimeSpan inicio, TimeSpan fim, int? horarioIdIgnorado = null)
         {
-            GradeSemanal grade = _configuracaoService.Atual.Grade;
-            if (horarioIdIgnorado.HasValue)
-            {
-                Horario alterado = grade.ObterHorario(horarioIdIgnorado.Value).ComPeriodo(inicio, fim);
-                return SobreposicaoDaGrade.Procurar(
-                    TrocarHorario(grade, alterado), grade.Celulas, grade.Excecoes, alterado.Id);
-            }
-
-            Horario novo = new Horario(ObterProximoId(grade), inicio, fim);
-            return SobreposicaoDaGrade.Procurar(
-                IncluirHorario(grade, novo), grade.Celulas, grade.Excecoes, novo.Id);
+            return MoldeDaSemana.ProcurarConflito(_configuracaoService.Atual.Grade, inicio, fim, horarioIdIgnorado);
         }
 
         public ConflitoDeHorario ObterConflitoNoDia(int horarioId, DiaDaSemana dia, TimeSpan inicio, TimeSpan fim)
@@ -45,13 +35,7 @@ namespace PadelAlarm.Core.Application
         public Horario AdicionarHorario(TimeSpan inicio, TimeSpan fim)
         {
             Horario novo = null;
-            AlterarGrade(grade =>
-            {
-                novo = new Horario(ObterProximoId(grade), inicio, fim);
-                List<Horario> horarios = IncluirHorario(grade, novo);
-                ValidacaoDaGrade.RecusarConflito(horarios, grade.Celulas, grade.Excecoes, novo.Id);
-                return new GradeSemanal(horarios, grade.Celulas, grade.Excecoes);
-            });
+            AlterarGrade(grade => MoldeDaSemana.Adicionar(grade, inicio, fim, out novo));
             return novo;
         }
 
@@ -61,12 +45,7 @@ namespace PadelAlarm.Core.Application
             AlterarGrade(grade =>
             {
                 resultado = RegraDoCadeado.Contar(grade, celula => celula.HorarioId == horarioId);
-                Horario atualizado = grade.ObterHorario(horarioId).ComPeriodo(inicio, fim);
-                List<Horario> horarios = TrocarHorario(grade, atualizado);
-                ValidacaoDaGrade.RecusarConflito(horarios, grade.Celulas, grade.Excecoes, horarioId);
-                GradeSemanal nova = new GradeSemanal(horarios, grade.Celulas, grade.Excecoes);
-                ValidacaoDaGrade.ExigirMinutosNaDuracao(nova, horarioId);
-                return ExpiracaoDeCelula.AcompanharPeriodos(grade, nova, _relogio.Agora);
+                return MoldeDaSemana.AlterarPeriodo(grade, horarioId, inicio, fim, _relogio.Agora);
             });
             return resultado;
         }
@@ -96,14 +75,7 @@ namespace PadelAlarm.Core.Application
 
         public void RemoverHorario(int horarioId)
         {
-            AlterarGrade(grade =>
-            {
-                RegraDoCadeado.ExigirTodosAbertos(grade, horarioId);
-                return new GradeSemanal(
-                    grade.Horarios.Where(horario => horario.Id != horarioId),
-                    grade.Celulas.Where(celula => celula.HorarioId != horarioId),
-                    grade.Excecoes.Where(excecao => excecao.HorarioId != horarioId));
-            });
+            AlterarGrade(grade => MoldeDaSemana.Remover(grade, horarioId));
         }
 
         public AlcanceDaReplicacao PreverReplicacao(IReadOnlyCollection<int> horarioIds)
@@ -142,7 +114,7 @@ namespace PadelAlarm.Core.Application
                     preFinalLigado ?? horario.PreFinalLigado,
                     minutosPreFinal ?? horario.MinutosPreFinal);
                 GradeSemanal nova = new GradeSemanal(
-                    TrocarHorario(grade, configurado), grade.Celulas, grade.Excecoes);
+                    MoldeDaSemana.TrocarHorario(grade, configurado), grade.Celulas, grade.Excecoes);
                 ValidacaoDaGrade.ExigirMinutosNaDuracao(nova, horarioId);
                 return nova;
             });
@@ -193,7 +165,7 @@ namespace PadelAlarm.Core.Application
             {
                 resultado = RegraDoCadeado.Contar(grade, celula => celula.HorarioId == horarioId);
                 return new GradeSemanal(
-                    TrocarHorario(grade, grade.ObterHorario(horarioId).ComBips(null, null, null)),
+                    MoldeDaSemana.TrocarHorario(grade, grade.ObterHorario(horarioId).ComBips(null, null, null)),
                     grade.Celulas,
                     grade.Excecoes);
             });
@@ -306,21 +278,6 @@ namespace PadelAlarm.Core.Application
             {
                 throw new ArgumentOutOfRangeException(nameof(periodo), Mensagens.PeriodoNaoDesativavel);
             }
-        }
-
-        private static int ObterProximoId(GradeSemanal grade)
-        {
-            return grade.Horarios.Select(horario => horario.Id).DefaultIfEmpty(0).Max() + 1;
-        }
-
-        private static List<Horario> IncluirHorario(GradeSemanal grade, Horario novo)
-        {
-            return grade.Horarios.Concat(new[] { novo }).ToList();
-        }
-
-        private static List<Horario> TrocarHorario(GradeSemanal grade, Horario alterado)
-        {
-            return grade.Horarios.Select(horario => horario.Id == alterado.Id ? alterado : horario).ToList();
         }
 
         /// <param name="nova">Null remove a excecao.</param>
