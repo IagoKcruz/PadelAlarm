@@ -1,14 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Windows.Forms;
 using PadelAlarm.Core.Application;
 using PadelAlarm.Core.Domain;
 using PadelAlarm.Desktop.Acessibilidade;
 using PadelAlarm.Desktop.Controles;
-using PadelAlarm.Desktop.Desenho;
 
 namespace PadelAlarm.Desktop.Grade
 {
@@ -22,19 +20,11 @@ namespace PadelAlarm.Desktop.Grade
         /// <summary>Pixels em volta do que mudou, para nenhuma borda ficar pela metade.</summary>
         private const int FolgaDaRepintura = 2;
 
-        // Guardados aqui para a pintura nao ler recurso.
-        private static readonly string TextoSemHorarios = Textos.GradeSemHorarios;
-        private static readonly string TextoNaoReplicado = Textos.GradeHorarioNaoReplicado;
-        private static readonly string TextoNaoToca = Textos.GradeDiaNaoToca;
-        private static readonly string TextoEmAndamento = Textos.GradeHorarioEmAndamento;
-
         private readonly BarraDeRolagem _rolagem = new BarraDeRolagem { Dock = DockStyle.Right };
         private readonly RealceDaMatriz _realce;
         private readonly RecursosDaMatriz _recursos = new RecursosDaMatriz();
-        private readonly PintorDaCelula _pintorDaCelula;
-        private readonly PintorDoCabecalho _pintorDoCabecalho;
+        private readonly PintorDaMatriz _pintor;
         private GeometriaDaMatriz _geometria;
-
         private ConteudoDaMatriz _conteudo = ConteudoDaMatriz.Vazio;
         private bool _editavel;
         private ProvedorDaMatriz _provedor;
@@ -50,8 +40,7 @@ namespace PadelAlarm.Desktop.Grade
             AccessibleName = Textos.LeitorGrade;
             _rolagem.AccessibleName = Textos.LeitorRolagemDaGrade;
             _recursos.Usar(Font);
-            _pintorDaCelula = new PintorDaCelula(_recursos);
-            _pintorDoCabecalho = new PintorDoCabecalho(_recursos);
+            _pintor = new PintorDaMatriz(_recursos);
             _realce = new RealceDaMatriz(this);
             _rolagem.ValorAlterado += (remetente, argumentos) => Invalidate();
             Controls.Add(_rolagem);
@@ -204,36 +193,9 @@ namespace PadelAlarm.Desktop.Grade
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            GeometriaDaMatriz geometria = Geometria;
-            Rectangle recorte = e.ClipRectangle;
-            for (int linha = 0; linha < _conteudo.Linhas.Count; linha++)
-            {
-                Rectangle horario = geometria.ObterHorario(linha);
-                if (horario.Bottom > Math.Max(geometria.AlturaDoCabecalho, recorte.Y)
-                    && horario.Y < Math.Min(ClientSize.Height, recorte.Bottom))
-                {
-                    DesenharLinha(e.Graphics, geometria, linha, recorte);
-                }
-            }
-
-            if (_conteudo.Linhas.Count == 0)
-            {
-                TextRenderer.DrawText(
-                    e.Graphics,
-                    TextoSemHorarios,
-                    Font,
-                    ClientRectangle,
-                    Aparencia.TextoSecundario,
-                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak);
-            }
-
-            // Por ultimo, para cobrir a linha que estiver passando por baixo na rolagem.
-            if (recorte.Y < geometria.AlturaDoCabecalho)
-            {
-                AlvoDaMatriz realcado = _editavel ? _realce.Alvo : null;
-                _pintorDoCabecalho.Desenhar(
-                    e.Graphics, geometria, _conteudo, recorte, ClientSize.Width, _editavel, realcado);
-            }
+            AlvoDaMatriz realcado = _editavel ? _realce.Alvo : null;
+            _pintor.Pintar(
+                e.Graphics, e.ClipRectangle, Geometria, _conteudo, ClientRectangle, Font, _editavel, realcado);
         }
 
         protected override void OnMouseDown(MouseEventArgs e)
@@ -309,12 +271,6 @@ namespace PadelAlarm.Desktop.Grade
             base.Dispose(disposing);
         }
 
-        private bool EstaSobMouse(ElementoDaMatriz elemento, int linha, DiaDaSemana dia)
-        {
-            return _editavel && _realce.Alvo != null
-                && _realce.Alvo.EhIgual(new AlvoDaMatriz(elemento, linha, dia));
-        }
-
         /// <summary>Uma chamada por mudanca, com tudo junto: varias pequenas custam mais ao Windows.</summary>
         private void Repintar(Rectangle area)
         {
@@ -346,105 +302,6 @@ namespace PadelAlarm.Desktop.Grade
             GeometriaDaMatriz geometria = Geometria;
             _rolagem.Ajustar(
                 geometria.ObterAlturaTotal(_conteudo.Linhas.Count), ClientSize.Height - geometria.AlturaDoCabecalho);
-        }
-
-        private void DesenharLinha(Graphics graphics, GeometriaDaMatriz geometria, int linha, Rectangle recorte)
-        {
-            LinhaDaMatriz dados = _conteudo.Linhas[linha];
-            Rectangle faixa = new Rectangle(
-                0, geometria.ObterHorario(linha).Y, geometria.ObterSemana(linha).Right, geometria.ObterHorario(linha).Height);
-            bool emAndamento = EstaEmAndamento(linha);
-            _recursos.Preencher(
-                graphics,
-                emAndamento ? Aparencia.FundoLigado : Aparencia.FundoDeHoje,
-                emAndamento ? faixa : geometria.ObterCelula(linha, _conteudo.Hoje));
-            _recursos.DesenharDivisoria(graphics, faixa);
-            if (geometria.ObterHorario(linha).IntersectsWith(recorte))
-            {
-                DesenharHorario(graphics, geometria, linha, dados);
-            }
-
-            if (dados.NaoToca)
-            {
-                Rectangle semana = Rectangle.Inflate(
-                    geometria.ObterSemana(linha), -geometria.Escalar(3), -geometria.Escalar(6));
-                DesenharAviso(
-                    graphics,
-                    geometria,
-                    semana,
-                    TextoNaoReplicado);
-                return;
-            }
-
-            foreach (DiaDaSemana dia in Calendario.DiasDaSemana
-                .Where(dia => geometria.ObterCelula(linha, dia).IntersectsWith(recorte)))
-            {
-                EstadoDaCelula estado = dados.Estados[dia];
-                if (estado == null)
-                {
-                    DesenharAviso(graphics, geometria, geometria.ObterFundoDaCelula(linha, dia), TextoNaoToca);
-                }
-                else
-                {
-                    bool menuSobMouse = EstaSobMouse(ElementoDaMatriz.Menu, linha, dia);
-                    _pintorDaCelula.Desenhar(graphics, geometria, linha, dia, estado, Font, _editavel, menuSobMouse);
-                }
-            }
-
-            if (emAndamento)
-            {
-                // Por cima: o cadeado e a alteracao temporaria continuam com as cores deles por baixo.
-                Formas.Contornar(
-                    graphics,
-                    geometria.ObterCelula(linha, _conteudo.Atual.Dia),
-                    geometria.Escalar(8),
-                    _recursos.Tintas.ObterCaneta(Aparencia.Ligado, geometria.Escalar(3)));
-            }
-        }
-
-        private void DesenharAviso(Graphics graphics, GeometriaDaMatriz geometria, Rectangle area, string texto)
-        {
-            _recursos.Desenhar(graphics, area, geometria.Escalar(7), Aparencia.FundoDeAviso, Aparencia.BordaDeAviso);
-            RecursosDaMatriz.DesenharCentralizado(graphics, texto, _recursos.FonteForte, Aparencia.TextoDeAviso, area);
-        }
-
-        /// <summary>So identifica a linha; o cadastro fica na aba propria.</summary>
-        private void DesenharHorario(Graphics graphics, GeometriaDaMatriz geometria, int linha, LinhaDaMatriz dados)
-        {
-            Rectangle area = geometria.ObterHorario(linha);
-            if (EstaEmAndamento(linha))
-            {
-                DesenharHorarioEmAndamento(graphics, geometria, area, dados);
-                return;
-            }
-
-            TextRenderer.DrawText(
-                graphics,
-                dados.Horario.ToString(),
-                _recursos.FonteDoHorario,
-                Rectangle.FromLTRB(area.X + geometria.Escalar(6), area.Y, area.Right, area.Bottom),
-                Aparencia.Texto,
-                TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter);
-        }
-
-        private void DesenharHorarioEmAndamento(
-            Graphics graphics,
-            GeometriaDaMatriz geometria,
-            Rectangle area,
-            LinhaDaMatriz dados)
-        {
-            Rectangle fundo = Rectangle.Inflate(area, -geometria.Escalar(2), -geometria.Escalar(4));
-            _recursos.Desenhar(graphics, fundo, geometria.Escalar(7), Aparencia.Ligado, Aparencia.Ligado);
-            int meio = fundo.Y + (fundo.Height / 2);
-            int altura = geometria.Escalar(21);
-            RecursosDaMatriz.DesenharCentralizado(
-                graphics,
-                dados.Horario.ToString(),
-                _recursos.FonteDoHorario,
-                Color.White,
-                new Rectangle(fundo.X, meio - altura, fundo.Width, altura));
-            RecursosDaMatriz.DesenharCentralizado(
-                graphics, TextoEmAndamento, _recursos.FonteForte, Color.White, new Rectangle(fundo.X, meio, fundo.Width, altura));
         }
     }
 }
