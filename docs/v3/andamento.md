@@ -16,6 +16,7 @@ mudança sem commit é de um agente interrompido no meio da etapa. Valem, nesta 
 | B4 `mudancas` | feito (`105fd2b`, `d4829d1`, `a7890e1`), 592 testes; nova base de capturas em `scratchpad\capturas-b4` |
 | B5 `novidades` | feito (`95081e3`), 608 testes; nova base em `scratchpad\capturas-b5` |
 | B6 `tecnologias` ∥ B7 `estrutura-core` | em andamento, em `scratchpad\b6` e `scratchpad\b7` (branches `v3-desempenho` e `v3-nucleo`) |
+| MVP (`tecnologias`) | em andamento: `DialogoDeHorario` e `TelaDeConfiguracaoGlobal` em `scratchpad\mvp` (branch `v3-mvp`); `TelaDeGrade` depois da B6 |
 | B8 `estrutura-ui` | falta; comparar capturas a cada divisão |
 | B9 `atualizacao` | em andamento, em `scratchpad\b9` (branch `v3-atualizacao`); só o 12.1 e a versão na bandeja e no registro |
 | Fechamento do adendo | falta |
@@ -40,6 +41,8 @@ Confirmado no chat em 29/12/2026, depois das 23h:
 
 - **GitHub: sim.** Sobrescrever o commit do README e deixar o e-mail visível. A v3 é a primeira
   versão a ir para lá, só quando o trabalho terminar.
+- **MVP: volta para a v3.** Substitui a decisão das 21:30 em `DECISOES-DO-IAGO.md`. Valem as restrições do 4.4.
+  B7 e B8 mantidas.
 - **12.1: sim** à versão restrita. O início automático só se corrige quando o programa apontado não
   existir mais.
 - **Apagar a v1 e a v2 desta máquina quando a v3 terminar.** São as branches `main` (b77df83) e
