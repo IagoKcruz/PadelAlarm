@@ -13,11 +13,12 @@ Parado a pedido do Iago; retomada combinada para 30/12/2026, 2:10. Nenhum agente
   teste conferidos**, e guardada na branch `v3-desempenho-parcial` (apagar quando a D4 estiver commitada)
 - **Para retomar:** terminar a D4, fazer a D5 e `desempenho.md`, juntar na v3 com `git cherry-pick a3ffd71..v3-desempenho`,
   medir os tempos com o PC livre (`tools/PadelAlarm.Medidor/comparar-tempos.ps1`)
-- **Autonomia, pedida pelo Iago nesta parada:** fazer tudo o que der sem ele. Decisão simples e fácil de desfazer: decidir,
-  seguir e anotar em "Decidido sem o Iago", abaixo. O que precisar de autorização fica para depois, sem travar o resto:
-  envio ao GitHub, apagar as branches `main` e `v2`, comando negado pelo modo automático, mudança de regra ou de aparência
-- **Antes do envio ao GitHub:** o Iago ainda não respondeu se quer testar no PC dele primeiro. Perguntar também sobre tirar a
-  linha "É a v3, em andamento." do `CHANGELOG.md`, negada ao agente `release`, e completar o texto dessa versão
+- **Autonomia, pedida pelo Iago nesta parada:** finalizar a v3 inteira sem ele, sem parar para perguntar. Decisão simples:
+  decidir e anotar em "Decidido sem o Iago". O que não der para fazer sem ele vira pendência, e o resto continua. Comando
+  negado pelo modo automático não se contorna: anotar e seguir
+- **GitHub: enviar direto quando a revisão final passar.** Ele não quer testar no PC antes. A v3 vira a `main` do remoto, no
+  lugar do commit do README. Depois de conferir que o envio deu certo, apagar daqui as branches `main` antiga (v1) e `v2`.
+  Nunca apagar `Documents\AlarmePadel` nem o zip
 - **No fechamento:** `liberar-versao.md` e `LEIA-ME.txt` têm trechos velhos sobre a versão na tela e o início automático;
   `resumo.md`, com as ideias para a próxima versão (duas trilhas, plano no Opus e execução no Sonnet, uma conversa por
   assunto, `TelaDeCadastro` em MVP)
@@ -26,13 +27,16 @@ Parado a pedido do Iago; retomada combinada para 30/12/2026, 2:10. Nenhum agente
 
 - (nada ainda)
 
-### Esperando o Iago
+### Respondido pelo Iago antes de dormir
 
-- testar no PC dele antes do envio ao GitHub, ou enviar direto
-- tirar a linha "É a v3, em andamento." do `CHANGELOG.md`
-- replicação com sobreposição num dia: hoje recusa tudo; a alternativa é pular só aquele dia
-- Cadastro em branco quando não há horário: corrigir faz aparecer um texto novo
-- acentos que faltam em alguns textos da tela ("terca", "sabado" e seis mensagens do Core)
+- **`CHANGELOG.md`:** pode tirar a linha "É a v3, em andamento."
+- **Replicação com sobreposição num dia:** fica como está, recusa tudo
+- **Cadastro em branco sem horários:** corrigir, mostrando o texto que já existe para isso
+- **Acentos que faltam nos textos da tela** ("terca", "sabado", seis mensagens do Core): corrigir nos `.resx`, nunca no código
+
+### Pendências para o Iago
+
+- (nada ainda)
 
 | Etapa | Situação |
 |---|---|
