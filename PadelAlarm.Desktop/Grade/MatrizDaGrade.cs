@@ -34,12 +34,7 @@ namespace PadelAlarm.Desktop.Grade
 
         private readonly BarraDeRolagem _rolagem = new BarraDeRolagem { Dock = DockStyle.Right };
         private readonly RealceDaMatriz _realce;
-        private readonly PinceisECanetas _tintas = new PinceisECanetas();
-        private Font _fonteForte;
-        private Font _fontePequena;
-        private Font _fonteDoHorario;
-        private int _alturaDaFonte;
-        private int _larguraDoRotulo;
+        private readonly RecursosDaMatriz _recursos = new RecursosDaMatriz();
         private GeometriaDaMatriz _geometria;
 
         private ConteudoDaMatriz _conteudo = ConteudoDaMatriz.Vazio;
@@ -56,7 +51,7 @@ namespace PadelAlarm.Desktop.Grade
             Name = "Matriz";
             AccessibleName = Textos.LeitorGrade;
             _rolagem.AccessibleName = Textos.LeitorRolagemDaGrade;
-            CriarFontes();
+            _recursos.Usar(Font);
             _realce = new RealceDaMatriz(this);
             _rolagem.ValorAlterado += (remetente, argumentos) => Invalidate();
             Controls.Add(_rolagem);
@@ -94,11 +89,11 @@ namespace PadelAlarm.Desktop.Grade
                 if (_geometria == null || _geometria.LarguraUtil != largura || _geometria.Deslocamento != _rolagem.Valor)
                 {
                     _geometria = new GeometriaDaMatriz(
-                        _alturaDaFonte,
+                        _recursos.AlturaDaFonte,
                         largura,
                         _rolagem.Valor,
                         _conteudo.Linhas.Select(linha => linha.PossuiHorarioProprio).ToList(),
-                        _larguraDoRotulo);
+                        _recursos.LarguraDoRotulo);
                 }
 
                 return _geometria;
@@ -296,11 +291,8 @@ namespace PadelAlarm.Desktop.Grade
         protected override void OnFontChanged(EventArgs e)
         {
             base.OnFontChanged(e);
-            DescartarFontes();
-            CriarFontes();
-
-            // A espessura das canetas acompanha a fonte: as do tamanho antigo nao servem mais.
-            _tintas.Limpar();
+            _recursos.Usar(Font);
+            _geometria = null;
             AjustarRolagem();
         }
 
@@ -309,8 +301,7 @@ namespace PadelAlarm.Desktop.Grade
             if (disposing)
             {
                 _realce.Dispose();
-                _tintas.Dispose();
-                DescartarFontes();
+                _recursos.Dispose();
             }
 
             base.Dispose(disposing);
@@ -329,24 +320,6 @@ namespace PadelAlarm.Desktop.Grade
             {
                 Invalidate(Rectangle.Inflate(area, FolgaDaRepintura, FolgaDaRepintura));
             }
-        }
-
-        private void CriarFontes()
-        {
-            _fonteForte = Aparencia.CriarFonteForte(Font.SizeInPoints);
-            _fontePequena = new Font(Font.FontFamily, Font.SizeInPoints * 0.85F);
-            _fonteDoHorario = Aparencia.CriarFonteForte(Font.SizeInPoints * 1.15F);
-            _larguraDoRotulo = MarcacaoDaCelula.CheckBoxes.Max(elemento => TextRenderer.MeasureText(
-                MarcacaoDaCelula.ObterRotulo(elemento), Font, Size.Empty, TextFormatFlags.NoPadding).Width);
-            _alturaDaFonte = Font.Height;
-            _geometria = null;
-        }
-
-        private void DescartarFontes()
-        {
-            _fonteForte?.Dispose();
-            _fontePequena?.Dispose();
-            _fonteDoHorario?.Dispose();
         }
 
         private void Acionar(MouseEventArgs e)
@@ -376,13 +349,13 @@ namespace PadelAlarm.Desktop.Grade
         private void DesenharCabecalho(Graphics graphics, GeometriaDaMatriz geometria, Rectangle recorte)
         {
             Rectangle faixa = new Rectangle(0, 0, ClientSize.Width, geometria.AlturaDoCabecalho);
-            Preencher(graphics, Color.White, faixa);
+            _recursos.Preencher(graphics, Color.White, faixa);
             Rectangle canto = new Rectangle(
                 geometria.Escalar(6), 0, geometria.LarguraDosHorarios, geometria.AlturaDoCabecalho);
             TextRenderer.DrawText(
                 graphics,
                 TituloDosHorarios,
-                _fonteForte,
+                _recursos.FonteForte,
                 canto,
                 Aparencia.TextoSecundario,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
@@ -393,7 +366,7 @@ namespace PadelAlarm.Desktop.Grade
                 DesenharCabecalhoDoDia(graphics, geometria, dia);
             }
 
-            DesenharDivisoria(graphics, faixa);
+            _recursos.DesenharDivisoria(graphics, faixa);
         }
 
         private void DesenharCabecalhoDoDia(Graphics graphics, GeometriaDaMatriz geometria, DiaDaSemana dia)
@@ -406,14 +379,14 @@ namespace PadelAlarm.Desktop.Grade
                 Rectangle fundo = Rectangle.FromLTRB(
                     area.X + geometria.Escalar(1), 0, area.Right - geometria.Escalar(1), area.Bottom - geometria.Escalar(2));
                 Color cor = diaDesativado ? Aparencia.Linha : Aparencia.FundoLigado;
-                Desenhar(graphics, fundo, geometria.Escalar(7), cor, cor);
+                _recursos.Desenhar(graphics, fundo, geometria.Escalar(7), cor, cor);
             }
 
             Color corAtiva = hoje ? Aparencia.LigadoSobMouse : Aparencia.Texto;
-            DesenharCentralizado(
+            RecursosDaMatriz.DesenharCentralizado(
                 graphics,
                 hoje ? Modelo.Preencher(ModeloDoDiaDeHoje, NomesDeDias.Obter(dia)) : NomesDeDias.Obter(dia),
-                _fonteForte,
+                _recursos.FonteForte,
                 diaDesativado ? Aparencia.TextoSecundario : corAtiva,
                 geometria.ObterNomeDoDia(dia));
 
@@ -434,7 +407,7 @@ namespace PadelAlarm.Desktop.Grade
             if (_editavel || desativado)
             {
                 Color fundoAtivo = EstaSobMouse(elemento, -1, dia) ? Aparencia.FundoSuave : Color.White;
-                Desenhar(
+                _recursos.Desenhar(
                     graphics,
                     area,
                     geometria.Escalar(5),
@@ -443,10 +416,10 @@ namespace PadelAlarm.Desktop.Grade
             }
 
             Color textoAtivo = _editavel ? Aparencia.Texto : Aparencia.TextoSecundario;
-            DesenharCentralizado(
+            RecursosDaMatriz.DesenharCentralizado(
                 graphics,
                 BotaoDoCabecalho.ObterTexto(elemento, desativado, _editavel),
-                _fontePequena,
+                _recursos.FontePequena,
                 desativado ? Aparencia.Travado : textoAtivo,
                 area);
         }
@@ -457,11 +430,11 @@ namespace PadelAlarm.Desktop.Grade
             Rectangle faixa = new Rectangle(
                 0, geometria.ObterHorario(linha).Y, geometria.ObterSemana(linha).Right, geometria.ObterHorario(linha).Height);
             bool emAndamento = EstaEmAndamento(linha);
-            Preencher(
+            _recursos.Preencher(
                 graphics,
                 emAndamento ? Aparencia.FundoLigado : Aparencia.FundoDeHoje,
                 emAndamento ? faixa : geometria.ObterCelula(linha, _conteudo.Hoje));
-            DesenharDivisoria(graphics, faixa);
+            _recursos.DesenharDivisoria(graphics, faixa);
             if (geometria.ObterHorario(linha).IntersectsWith(recorte))
             {
                 DesenharHorario(graphics, geometria, linha, dados);
@@ -500,14 +473,14 @@ namespace PadelAlarm.Desktop.Grade
                     graphics,
                     geometria.ObterCelula(linha, _conteudo.Atual.Dia),
                     geometria.Escalar(8),
-                    _tintas.ObterCaneta(Aparencia.Ligado, geometria.Escalar(3)));
+                    _recursos.Tintas.ObterCaneta(Aparencia.Ligado, geometria.Escalar(3)));
             }
         }
 
         private void DesenharAviso(Graphics graphics, GeometriaDaMatriz geometria, Rectangle area, string texto)
         {
-            Desenhar(graphics, area, geometria.Escalar(7), Aparencia.FundoDeAviso, Aparencia.BordaDeAviso);
-            DesenharCentralizado(graphics, texto, _fonteForte, Aparencia.TextoDeAviso, area);
+            _recursos.Desenhar(graphics, area, geometria.Escalar(7), Aparencia.FundoDeAviso, Aparencia.BordaDeAviso);
+            RecursosDaMatriz.DesenharCentralizado(graphics, texto, _recursos.FonteForte, Aparencia.TextoDeAviso, area);
         }
 
         /// <summary>So identifica a linha; o cadastro fica na aba propria.</summary>
@@ -523,7 +496,7 @@ namespace PadelAlarm.Desktop.Grade
             TextRenderer.DrawText(
                 graphics,
                 dados.Horario.ToString(),
-                _fonteDoHorario,
+                _recursos.FonteDoHorario,
                 Rectangle.FromLTRB(area.X + geometria.Escalar(6), area.Y, area.Right, area.Bottom),
                 Aparencia.Texto,
                 TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter);
@@ -536,17 +509,17 @@ namespace PadelAlarm.Desktop.Grade
             LinhaDaMatriz dados)
         {
             Rectangle fundo = Rectangle.Inflate(area, -geometria.Escalar(2), -geometria.Escalar(4));
-            Desenhar(graphics, fundo, geometria.Escalar(7), Aparencia.Ligado, Aparencia.Ligado);
+            _recursos.Desenhar(graphics, fundo, geometria.Escalar(7), Aparencia.Ligado, Aparencia.Ligado);
             int meio = fundo.Y + (fundo.Height / 2);
             int altura = geometria.Escalar(21);
-            DesenharCentralizado(
+            RecursosDaMatriz.DesenharCentralizado(
                 graphics,
                 dados.Horario.ToString(),
-                _fonteDoHorario,
+                _recursos.FonteDoHorario,
                 Color.White,
                 new Rectangle(fundo.X, meio - altura, fundo.Width, altura));
-            DesenharCentralizado(
-                graphics, TextoEmAndamento, _fonteForte, Color.White, new Rectangle(fundo.X, meio, fundo.Width, altura));
+            RecursosDaMatriz.DesenharCentralizado(
+                graphics, TextoEmAndamento, _recursos.FonteForte, Color.White, new Rectangle(fundo.X, meio, fundo.Width, altura));
         }
 
         private void DesenharMenu(Graphics graphics, GeometriaDaMatriz geometria, int linha, DiaDaSemana dia)
@@ -554,13 +527,13 @@ namespace PadelAlarm.Desktop.Grade
             Rectangle area = geometria.ObterMenu(linha, dia);
             if (EstaSobMouse(ElementoDaMatriz.Menu, linha, dia))
             {
-                Desenhar(graphics, area, geometria.Escalar(6), Aparencia.Linha, Aparencia.Contorno);
+                _recursos.Desenhar(graphics, area, geometria.Escalar(6), Aparencia.Linha, Aparencia.Contorno);
             }
 
             SmoothingMode anterior = graphics.SmoothingMode;
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
             float ponto = geometria.Escalar(4);
-            SolidBrush pincel = _tintas.ObterPincel(_editavel ? Aparencia.Texto : Aparencia.Destravado);
+            SolidBrush pincel = _recursos.Tintas.ObterPincel(_editavel ? Aparencia.Texto : Aparencia.Destravado);
             for (int indice = -1; indice <= 1; indice++)
             {
                 graphics.FillEllipse(
@@ -585,7 +558,7 @@ namespace PadelAlarm.Desktop.Grade
             {
                 Color fundoAberto = estado.PossuiAlteracao ? Aparencia.FundoTemporario : Color.White;
                 Color bordaDoCadeado = estado.CadeadoFechado ? Aparencia.BordaTravada : Aparencia.BordaTemporaria;
-                Desenhar(
+                _recursos.Desenhar(
                     graphics,
                     geometria.ObterFundoDaCelula(linha, dia),
                     geometria.Escalar(7),
@@ -613,13 +586,13 @@ namespace PadelAlarm.Desktop.Grade
             Rectangle area,
             EstadoDaCelula estado)
         {
-            Desenhar(graphics, area, geometria.Escalar(7), Aparencia.Proprio, Aparencia.Proprio);
+            _recursos.Desenhar(graphics, area, geometria.Escalar(7), Aparencia.Proprio, Aparencia.Proprio);
             IReadOnlyList<string> textos = TextoDaCelula.ObterFaixa(estado);
             string texto = textos.FirstOrDefault(candidato =>
-                    TextRenderer.MeasureText(candidato, _fonteForte, Size.Empty, TextFormatFlags.NoPadding).Width
+                    TextRenderer.MeasureText(candidato, _recursos.FonteForte, Size.Empty, TextFormatFlags.NoPadding).Width
                         <= area.Width - geometria.Escalar(8))
                 ?? textos.Last();
-            DesenharCentralizado(graphics, texto, _fonteForte, Color.White, area);
+            RecursosDaMatriz.DesenharCentralizado(graphics, texto, _recursos.FonteForte, Color.White, area);
         }
 
         private void DesenharCheckBox(
@@ -632,7 +605,7 @@ namespace PadelAlarm.Desktop.Grade
             CheckState marcacao = MarcacaoDaCelula.Obter(elemento, estado.Configuracao);
             int lado = geometria.Escalar(14);
             Rectangle caixa = new Rectangle(area.X + 2, area.Y + ((area.Height - lado) / 2), lado, lado);
-            DesenhoDeCheckBox.Desenhar(graphics, caixa, marcacao, _tintas);
+            DesenhoDeCheckBox.Desenhar(graphics, caixa, marcacao, _recursos.Tintas);
 
             bool naoToca = elemento == ElementoDaMatriz.BipPreFinal
                 && AvisosDaConfiguracao.PreFinalNaoCabe(estado.Horario, estado.Configuracao);
@@ -661,7 +634,7 @@ namespace PadelAlarm.Desktop.Grade
             altura = Math.Min(altura, area.Width * 20 / (estado.CadeadoFechado ? 15 : 23));
             int topo = comLegenda ? geometria.Escalar(10) : (area.Height - altura) / 2;
             Rectangle simbolo = new Rectangle(area.X, area.Y + topo, area.Width, altura);
-            DesenhoDeCadeado.Desenhar(graphics, simbolo, estado.CadeadoFechado, _tintas);
+            DesenhoDeCadeado.Desenhar(graphics, simbolo, estado.CadeadoFechado, _recursos.Tintas);
 
             if (!comLegenda)
             {
@@ -672,40 +645,12 @@ namespace PadelAlarm.Desktop.Grade
             int folga = geometria.Escalar(6);
             Rectangle texto = Rectangle.FromLTRB(
                 area.X - folga, simbolo.Bottom, area.Right + geometria.Escalar(3), area.Bottom - geometria.Escalar(5));
-            DesenharCentralizado(
+            RecursosDaMatriz.DesenharCentralizado(
                 graphics,
                 estado.CadeadoFechado ? LegendaFechado : LegendaTemporario,
-                _fontePequena,
+                _recursos.FontePequena,
                 estado.CadeadoFechado ? Aparencia.Travado : Aparencia.TextoTemporario,
                 texto);
-        }
-
-        private void Desenhar(Graphics graphics, Rectangle area, float raio, Color fundo, Color borda)
-        {
-            Formas.Desenhar(graphics, area, raio, _tintas.ObterPincel(fundo), _tintas.ObterCaneta(borda));
-        }
-
-        private void Preencher(Graphics graphics, Color cor, Rectangle area)
-        {
-            graphics.FillRectangle(_tintas.ObterPincel(cor), area);
-        }
-
-        private void DesenharDivisoria(Graphics graphics, Rectangle area)
-        {
-            graphics.DrawLine(
-                _tintas.ObterCaneta(Aparencia.Linha), area.X, area.Bottom - 1, area.Right - 1, area.Bottom - 1);
-        }
-
-        private static void DesenharCentralizado(Graphics graphics, string texto, Font fonte, Color cor, Rectangle area)
-        {
-            TextRenderer.DrawText(
-                graphics,
-                texto,
-                fonte,
-                area,
-                cor,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding
-                    | TextFormatFlags.EndEllipsis);
         }
     }
 }
