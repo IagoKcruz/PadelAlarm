@@ -18,8 +18,8 @@ mudança sem commit é de um agente interrompido no meio da etapa. Valem, nesta 
 | B6 `tecnologias` | em andamento, em `scratchpad\b6` (branch `v3-desempenho`) |
 | B7 `estrutura-core` | feito (`827d7f0` a `a73c800`); `GradeService` de 677 para 310 linhas; acertar a linha 25 do `MAPA.md` no fechamento |
 | Revisão final, parte 1 (Core, Infrastructure, `release`, abertura) | feita sobre `a73c800` e corrigida (`c751560`, `079e613` a `0fb7f7d`), 656 testes; a parte 2 é o Desktop, depois da B8, e inclui a leitura dessas correções |
-| MVP (`tecnologias`) | em andamento: `DialogoDeHorario` e `TelaDeConfiguracaoGlobal` em `scratchpad\mvp` (branch `v3-mvp`); `TelaDeGrade` depois da B6 |
-| B8 `estrutura-ui` | falta; comparar capturas a cada divisão |
+| MVP (`tecnologias`) | `DialogoDeHorario` e `TelaDeConfiguracaoGlobal` feitos (`ae6020d`, `6b8a3d0`), 719 testes; falta `TelaDeGrade`, depois da B6. `TelaDeCadastro` fica de fora: passa por pouco da régua (42%, ou 39% sem 5 linhas discutíveis) |
+| B8 `estrutura-ui` | `TelaDeConfiguracaoGlobal` em andamento, em `scratchpad\b8` (branch `v3-telas`); `MatrizDaGrade` e `JanelaPrincipal` depois da B6 e do MVP da Grade |
 | B9 `atualizacao` | feito (`7b3feee`), 631 testes; falta o T5 no PC do clube (roteiro vai para `docs/testes.md` no fechamento) |
 | Fechamento do adendo | falta |
 
