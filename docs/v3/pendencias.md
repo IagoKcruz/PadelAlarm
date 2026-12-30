@@ -151,3 +151,7 @@ Anotado por `novidades`. Nada disto foi mexido, por estar fora do escopo dele.
   marcar.
 - **Já existia antes da v3:** com a grade vazia, a aba Cadastro abre em branco. O texto "Nenhum horário cadastrado..." só
   aparece depois de remover o último horário, porque `TelaDeCadastro.Atualizar` compara duas listas vazias e não monta nada.
+
+## Tamanho do AgendadorService
+
+Tem 405 linhas, acima do limite de cerca de 300 (11.2). Ficou fora da B7, que o adendo limita ao `GradeService`.

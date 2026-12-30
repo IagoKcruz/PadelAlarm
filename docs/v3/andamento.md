@@ -15,7 +15,9 @@ mudança sem commit é de um agente interrompido no meio da etapa. Valem, nesta 
 | `pesquisa` do item 12.3, `supervisor-pesquisa` | feito: 12.1 aprovado com condições, 12.2 reprovado na v3 (`parecer-atualizacao.md`) |
 | B4 `mudancas` | feito (`105fd2b`, `d4829d1`, `a7890e1`), 592 testes; nova base de capturas em `scratchpad\capturas-b4` |
 | B5 `novidades` | feito (`95081e3`), 608 testes; nova base em `scratchpad\capturas-b5` |
-| B6 `tecnologias` ∥ B7 `estrutura-core` | em andamento, em `scratchpad\b6` e `scratchpad\b7` (branches `v3-desempenho` e `v3-nucleo`) |
+| B6 `tecnologias` | em andamento, em `scratchpad\b6` (branch `v3-desempenho`) |
+| B7 `estrutura-core` | feito (`827d7f0` a `a73c800`); `GradeService` de 677 para 310 linhas; acertar a linha 25 do `MAPA.md` no fechamento |
+| Revisão final, parte 1 (Core, Infrastructure, `release`, abertura) | em andamento, sobre `a73c800`; a parte 2 é o Desktop, depois da B8 |
 | MVP (`tecnologias`) | em andamento: `DialogoDeHorario` e `TelaDeConfiguracaoGlobal` em `scratchpad\mvp` (branch `v3-mvp`); `TelaDeGrade` depois da B6 |
 | B8 `estrutura-ui` | falta; comparar capturas a cada divisão |
 | B9 `atualizacao` | feito (`7b3feee`), 631 testes; falta o T5 no PC do clube (roteiro vai para `docs/testes.md` no fechamento) |
