@@ -89,6 +89,10 @@ namespace PadelAlarm.Medidor
             Clicar("Terça 09:45-11:00, bip final", true);
             Clicar("Terça 09:45-11:00, bip pré-final", true);
             Clicar("Terça 09:45-11:00, todos os bips", true);
+
+            // Em celula ja alterada, para mudar um bip e nada mais.
+            Clicar("Terça 09:45-11:00, bip pré-final", true);
+            Clicar("Terça 09:45-11:00, bip pré-final", true);
             Clicar("Terça 09:45-11:00, cadeado", true);
             Clicar("Terça 09:45-11:00, cadeado", true);
             Clicar("Segunda 09:45-11:00, bip final", true);
@@ -142,6 +146,14 @@ namespace PadelAlarm.Medidor
             Fazer("padrao global", false, () => _app.Configuracao.Alterar(atual => atual.ComPadraoGlobal(new ConfiguracaoBip(false, true, 12))));
             Fazer("padrao global: pre-final que nao cabe", false, () => _app.Configuracao.Alterar(atual => atual.ComPadraoGlobal(new ConfiguracaoBip(true, true, 75))));
 
+            Fazer("padrao global: so os minutos", false, () => _app.Configuracao.Alterar(atual => atual.ComPadraoGlobal(new ConfiguracaoBip(true, true, 74))));
+            Fazer("servico: horario volta ao padrao global", false, () => grade.RestaurarPadraoDoHorario(5));
+            Fazer("servico: uma celula desligada", false, () => grade.DefinirTodosOsBipsDaCelula(5, DiaDaSemana.Quinta, false));
+            Fazer("padrao global: tudo desligado", false, () => _app.Configuracao.Alterar(atual => atual.ComPadraoGlobal(new ConfiguracaoBip(false, false, 10))));
+
+            // Desligar o que o padrao ja desliga tira a marca de alteracao sem mudar nenhum bip.
+            Fazer("servico: so a marca de alteracao", false, () => grade.DefinirTodosOsBipsDaCelula(5, DiaDaSemana.Quinta, false));
+
             Rolagem(13);
             ClicarNaLinhaCortada(true);
             ClicarNaLinhaCortada(false);
@@ -162,6 +174,11 @@ namespace PadelAlarm.Medidor
             Fazer("intervalo da noite", false, () =>
             {
                 _app.Relogio.Agora = Cenario.Agora.Date.AddDays(1).AddHours(23.8);
+                AppMedido.Chamar(_app.Janela, "Atualizar");
+            });
+            Fazer("virada de dia no intervalo", false, () =>
+            {
+                _app.Relogio.Agora = Cenario.Agora.Date.AddDays(2).AddHours(3);
                 AppMedido.Chamar(_app.Janela, "Atualizar");
             });
             Fazer("horario novo", false, () => grade.AdicionarHorario(Hora(4, 0), Hora(5, 0)));

@@ -66,11 +66,16 @@ namespace PadelAlarm.Desktop.Controles
 
         public void Ajustar(int conteudo, int visivel)
         {
+            int novoVisivel = Math.Max(1, visivel);
+            bool mudou = conteudo != Conteudo || novoVisivel != Visivel;
             Conteudo = conteudo;
-            Visivel = Math.Max(1, visivel);
+            Visivel = novoVisivel;
             Enabled = Limite > 0;
             Valor = _valor;
-            Invalidate();
+            if (mudou)
+            {
+                Invalidate();
+            }
         }
 
         protected override void OnPaint(PaintEventArgs e)

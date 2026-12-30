@@ -83,6 +83,81 @@ namespace PadelAlarm.Tests.Interface
             });
         }
 
+        [Fact]
+        public void SemMudancaNaoRepintaNemTrocaOsAlvos()
+        {
+            Executar((matriz, areas) =>
+            {
+                IReadOnlyList<AlvoDaMatriz> alvos = matriz.Alvos;
+                Mostrar(matriz);
+                Assert.Empty(areas);
+                Assert.Same(alvos, matriz.Alvos);
+
+                // O realce some ao atualizar, ate o mouse andar de novo.
+                matriz.Editavel = true;
+                Mover(matriz, ElementoDaMatriz.Menu, 0, DiaDaSemana.Terca);
+                areas.Clear();
+                Mostrar(matriz);
+                Rectangle menu = matriz.Geometria.ObterMenu(0, DiaDaSemana.Terca);
+                Assert.Equal(Rectangle.Inflate(menu, 2, 2), Assert.Single(areas));
+            });
+        }
+
+        [Fact]
+        public void MudancaEmUmDiaRepintaSoAColunaDeleDeUmaVez()
+        {
+            Executar((matriz, areas) =>
+            {
+                _cenario.Base.Grade.DefinirCadeado(_cenario.Base.Primeiro, DiaDaSemana.Terca, true);
+                Mostrar(matriz);
+                Rectangle celula = matriz.Geometria.ObterCelula(0, DiaDaSemana.Terca);
+                Assert.Equal(Rectangle.Inflate(celula, 2, 2), Assert.Single(areas));
+
+                areas.Clear();
+                _cenario.Base.Grade.DesativarDia(DiaDaSemana.Quinta);
+                Mostrar(matriz);
+                Rectangle coluna = Rectangle.Union(
+                    matriz.Geometria.ObterCabecalho(DiaDaSemana.Quinta), matriz.Geometria.ObterCelula(1, DiaDaSemana.Quinta));
+                Rectangle pintada = Assert.Single(areas);
+                Assert.Equal(coluna.X - 2, pintada.X);
+                Assert.Equal(coluna.Right + 2, pintada.Right);
+                Assert.True(pintada.Contains(coluna));
+            });
+        }
+
+        [Fact]
+        public void ViradaDeHorarioDeDiaEDeAlturaRepintamTudo()
+        {
+            Executar((matriz, areas) =>
+            {
+                HorarioNaData primeiro = Ocorrencia(DiaDaSemana.Segunda);
+                ConferirTudo(matriz, areas, () => Mostrar(matriz, DiaDaSemana.Segunda, primeiro));
+                Mostrar(matriz, DiaDaSemana.Segunda, Ocorrencia(DiaDaSemana.Segunda));
+                Assert.Empty(areas);
+                ConferirTudo(matriz, areas, () => Mostrar(matriz, DiaDaSemana.Terca, primeiro));
+                ConferirTudo(matriz, areas, () => Mostrar(matriz, DiaDaSemana.Terca, Ocorrencia(DiaDaSemana.Terca)));
+                ConferirTudo(matriz, areas, () => Mostrar(matriz, DiaDaSemana.Terca, null));
+
+                _cenario.Base.Grade.AplicarBip(
+                    _cenario.Base.Primeiro, DiaDaSemana.Quarta, new AlteracaoDeBip(minutosPreFinal: 15));
+                ConferirTudo(matriz, areas, () => Mostrar(matriz, DiaDaSemana.Terca, null));
+            });
+        }
+
+        private static void ConferirTudo(MatrizDaGrade matriz, List<Rectangle> areas, Action mudar)
+        {
+            areas.Clear();
+            mudar();
+            Assert.Contains(areas, area => area.Contains(matriz.ClientRectangle));
+            areas.Clear();
+        }
+
+        private HorarioNaData Ocorrencia(DiaDaSemana dia)
+        {
+            return new HorarioNaData(
+                _cenario.Base.Primeiro, dia, CenarioDeGrade.Segunda.AddHours(6), CenarioDeGrade.Segunda.AddHours(7.25));
+        }
+
         private static CheckState Marcacao(MatrizDaGrade matriz, ElementoDaMatriz elemento, DiaDaSemana dia)
         {
             return matriz.ObterMarcacao(new AlvoDaMatriz(elemento, -1, dia));
@@ -122,10 +197,10 @@ namespace PadelAlarm.Tests.Interface
             });
         }
 
-        private void Mostrar(MatrizDaGrade matriz)
+        private void Mostrar(MatrizDaGrade matriz, DiaDaSemana hoje = DiaDaSemana.Segunda, HorarioNaData atual = null)
         {
             matriz.Mostrar(
-                new MontadorDaMatriz(_cenario.Base.Configuracao, _cenario.Base.Grade).Montar(), DiaDaSemana.Segunda, null);
+                new MontadorDaMatriz(_cenario.Base.Configuracao, _cenario.Base.Grade).Montar(), hoje, atual);
         }
 
         private static void Mover(MatrizDaGrade matriz, ElementoDaMatriz elemento, int linha, DiaDaSemana dia)
