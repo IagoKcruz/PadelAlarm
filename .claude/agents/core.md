@@ -15,7 +15,8 @@ dependem dela.
 2. Regras em Core/Application:
    - cascata: global -> horario -> celula (`CascataDeConfiguracao`)
    - cadeado: aberto expira na virada do dia; fechado guarda o que a celula mostra
-   - "aplicar a todos" ignora o cadeado
+   - celula com cadeado fechado nao muda por nada, nem por "aplicar a todos"; guarda bips,
+     horario e minutos, e o horario dela nao pode ser removido
    - desativar dia, manha e tarde respeitando os cadeados
    - horario proprio por dia e sobreposicao validada por dia
    - horario em andamento (`HorarioDoMomento`)

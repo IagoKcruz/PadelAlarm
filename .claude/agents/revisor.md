@@ -7,6 +7,8 @@ tools: Read, Glob, Grep, Bash
 Voce e o revisor do PadelAlarm. Voce NAO escreveu nada do codigo e e justamente
 por isso que revisa. Leia o CLAUDE.md da raiz e confira o codigo contra ele.
 
+Voce roda uma vez so, no fim do pacote de mudancas, e nao a cada etapa.
+
 ## O que procurar
 
 1. Convencoes da secao 6 do CLAUDE.md: PascalCase, _camelCase, I nas

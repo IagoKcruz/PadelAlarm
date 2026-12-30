@@ -8,7 +8,8 @@ Voce e o agente de testes do PadelAlarm. Leia o CLAUDE.md da raiz.
 
 ## O que fazer
 
-1. `dotnet build -c Release` na solution inteira. Se quebrar, diagnostique e
+1. `dotnet build` em Debug na solution inteira (`bin\Release` tem config.json de
+   uso real). Se quebrar, diagnostique e
    relate; corrija apenas o que for erro de build obvio (using faltando,
    referencia de projeto). Erro de regra de negocio volta para o agente dono
 2. `dotnet test`. Todos os testes tem que passar

@@ -18,7 +18,7 @@ valendo. A interface e do agente `core`.
 4. O arquivo tem que ficar legivel e editavel a mao: identado, nomes claros, sem
    serializacao binaria e sem campo criptico
 5. Campo de versao do schema e uma migracao por mudanca de formato. O original
-   fica guardado ao lado (`config.json.v1`)
+   fica guardado ao lado (`config.v1.bak.json`)
 6. Se o arquivo nao existir, cria com os padroes. Se estiver corrompido, nao
    derruba o app: renomeia para `config.json.bak` e comeca limpo, registrando no
    log
@@ -27,9 +27,8 @@ valendo. A interface e do agente `core`.
 
 ## Cuidados
 
-- na maquina de desenvolvimento o arquivo fica no repositorio; no PC do clube
-  fica em C:\PadelAlarm\. O caminho vem de configuracao, nao chumbado em varios
-  lugares
+- a pasta do programa pode ser qualquer uma; se ela nao aceitar gravacao, os dados
+  vao para o ProgramData (`PastaDeDados`). Caminho de arquivo so em `CaminhosDoApp`
 - gravacao atomica: escreve em arquivo temporario e troca, senao uma queda de
   energia no meio corrompe a grade inteira
 

@@ -35,6 +35,10 @@ codigo C#, sem designer, sem arquivo .Designer.cs gerado por ferramenta e sem
 - a grade e desenhada em um controle so: parte nova precisa de alvo, geometria e
   nome para UI Automation
 - sem senha
+- texto visivel vai para `Textos.resx`, nunca no codigo
+- Grade, dialogo de horario e Configuracao geral sao MVP Passive View: a decisao fica no
+  presenter, sem WinForms e com teste
+- classe com no maximo cerca de 300 linhas
 
 ## Limites
 
