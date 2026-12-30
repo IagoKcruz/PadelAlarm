@@ -168,3 +168,9 @@ Tem 405 linhas, acima do limite de cerca de 300 (11.2). Ficou fora da B7, que o 
 `ToastTests.ApareceNoCantoSemFocoNemRepintarAGradeInteira` falhou uma vez na B6 (a grade mudou de 599 para 585 pixels de
 altura no meio do teste) e passou em mais de 50 repetições depois. Causa desconhecida. Se voltar, investigar a barra de
 rolagem ou a fonte mudando durante o teste.
+
+## Mensagem ao abrir o cadeado
+
+Abrir o cadeado de uma célula que não tinha alteração diz "voltou à configuração do horário", mesmo sem nada ter mudado. O
+texto próprio para esse caso (`CadeadoAbertoSemMudanca`) existe, mas nunca aparece, porque toda célula travada guarda os bips
+(`RegraDoCadeado.CompletarTravadas`). Achado no MVP da Grade; mudar altera um texto na tela.
