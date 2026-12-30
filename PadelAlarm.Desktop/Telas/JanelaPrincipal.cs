@@ -7,7 +7,6 @@ using PadelAlarm.Core.Application;
 using PadelAlarm.Core.Domain;
 using PadelAlarm.Desktop.Controles;
 using PadelAlarm.Desktop.Desenho;
-using PadelAlarm.Desktop.Grade;
 using PadelAlarm.Desktop.Mensagens;
 
 namespace PadelAlarm.Desktop.Telas
@@ -22,9 +21,7 @@ namespace PadelAlarm.Desktop.Telas
 
         private readonly IConfiguracaoService _configuracaoService;
         private readonly IAgendador _agendador;
-        private readonly IAudioService _audioService;
-        private readonly IRelogio _relogio;
-        private readonly CaminhosDoApp _caminhos;
+        private readonly FonteDosAvisos _fonteDosAvisos;
 
         private readonly ModoEdicao _modoEdicao = new ModoEdicao();
         private readonly AbasDaJanela _abas;
@@ -54,9 +51,7 @@ namespace PadelAlarm.Desktop.Telas
         {
             _configuracaoService = configuracaoService;
             _agendador = agendador;
-            _audioService = audioService;
-            _relogio = relogio;
-            _caminhos = caminhos;
+            _fonteDosAvisos = new FonteDosAvisos(configuracaoService, audioService, relogio, caminhos);
 
             _abas = new AbasDaJanela(MostrarTela, _toast.Mostrar);
             _telas = new TelasDaJanela(
@@ -279,7 +274,7 @@ namespace PadelAlarm.Desktop.Telas
 
         private void MostrarAvisos()
         {
-            _avisos.Mostrar(ObterAvisos());
+            _avisos.Mostrar(_fonteDosAvisos.Obter());
             OrdenarPaineis();
         }
 
@@ -317,27 +312,6 @@ namespace PadelAlarm.Desktop.Telas
                 // Adiado: so depois deste evento a grade tem o tamanho final.
                 BeginInvoke((Action)_telas.CentralizarGrade);
             }
-        }
-
-        private IReadOnlyList<string> ObterAvisos()
-        {
-            IReadOnlyList<string> sons;
-            try
-            {
-                sons = _audioService.ListarSons();
-            }
-            catch (Exception falha)
-            {
-                return new[] { Modelo.Preencher(Textos.AvisoPastaDeSonsIlegivel, DescricaoDeErro.Descrever(falha)) };
-            }
-
-            return AvisosDaConfiguracao.Obter(
-                _configuracaoService.Atual,
-                sons,
-                _caminhos.PastaSons,
-                _relogio.Agora,
-                _configuracaoService.AvisoDeLeitura,
-                _caminhos.Avisos);
         }
 
         private void AoAlterarConfiguracao(object remetente, EventArgs argumentos)
