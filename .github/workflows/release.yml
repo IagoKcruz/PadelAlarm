@@ -1,0 +1,50 @@
+# Tag v3.0.0 enviada: confere tudo e publica o PadelAlarm-3.0.0.zip e o versao.json. Se algo falhar, nada e publicado.
+name: Lancamento
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  conferir:
+    uses: ./.github/workflows/ci.yml
+
+  publicar:
+    needs: conferir
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      # So para criar o lancamento.
+      contents: write
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Tirar a versao da tag e as notas do CHANGELOG.md
+        run: |
+          if ($env:GITHUB_REF_NAME -notmatch '^v(\d+\.\d+\.\d+)$') { "A tag tem de ser como v3.0.0: $env:GITHUB_REF_NAME"; exit 1 }
+          $versao = $Matches[1]
+          "VERSAO=$versao" | Out-File $env:GITHUB_ENV -Append -Encoding ascii
+          .\tools\notas-da-versao.ps1 -Versao $versao -Saida "$env:RUNNER_TEMP\notas.md"
+
+      - name: Montar o pacote
+        run: .\tools\empacotar.ps1 -Versao $env:VERSAO -Lancamento "$env:RUNNER_TEMP\lancamento"
+
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          $pasta = "$env:RUNNER_TEMP\lancamento"
+          gh release create $env:GITHUB_REF_NAME "$pasta\PadelAlarm-$env:VERSAO.zip" "$pasta\versao.json" --verify-tag --title "PadelAlarm $env:VERSAO" --notes-file "$env:RUNNER_TEMP\notas.md"

@@ -1,0 +1,48 @@
+# A cada envio: compila com os analisadores, roda os testes e experimenta o atualizar.cmd. Nao publica nada.
+name: Conferencia
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  # O lancamento (release.yml) passa por esta mesma conferencia antes de publicar.
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  conferir:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        # O Windows PowerShell 5.1, o mesmo da maquina do Iago.
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          global-json-file: global.json
+
+      # Os testes de MP3 e de audio usam pecas que o Windows Server traz desligadas. Ligar aqui evita pular teste.
+      - name: Deixar o Windows parecido com um PC comum
+        run: |
+          Install-WindowsFeature Server-Media-Foundation
+          Start-Service Audiosrv
+          Set-Culture pt-BR
+
+      - name: Compilar, com aviso valendo como erro
+        run: dotnet build PadelAlarm.sln -c Release
+
+      - name: Testes
+        run: dotnet test PadelAlarm.sln -c Release --no-build
+
+      - name: Montar um pacote de experiencia
+        run: .\tools\empacotar.ps1 -Versao 0.0.1 -Lancamento "$env:RUNNER_TEMP\pacote"
+
+      - name: Experimentar o atualizar.cmd
+        run: .\tools\testar-atualizar.ps1 -Zip "$env:RUNNER_TEMP\pacote\PadelAlarm-0.0.1.zip"
