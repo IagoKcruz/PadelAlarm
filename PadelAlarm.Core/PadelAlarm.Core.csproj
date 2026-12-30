@@ -2,7 +2,21 @@
 
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
+    <!-- Textos so neste idioma: sem pasta de idioma e sem depender do idioma do Windows -->
+    <NeutralLanguage>pt-BR</NeutralLanguage>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Gera a classe Mensagens em obj. So com o Generator, o dotnet build nao cria a classe -->
+    <EmbeddedResource Update="Mensagens.resx">
+      <Generator>MSBuild:Compile</Generator>
+      <StronglyTypedFileName>$(IntermediateOutputPath)Mensagens.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>PadelAlarm.Core</StronglyTypedNamespace>
+      <StronglyTypedClassName>Mensagens</StronglyTypedClassName>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+  </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="PadelAlarm.Tests" />

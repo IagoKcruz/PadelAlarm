@@ -44,7 +44,7 @@ namespace PadelAlarm.Core.Domain
             {
                 throw new ArgumentOutOfRangeException(
                     nameof(minutos),
-                    "Os minutos do pre-final devem estar entre 1 e 1439.");
+                    Mensagens.MinutosForaDoLimite);
             }
         }
     }

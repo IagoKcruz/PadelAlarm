@@ -13,7 +13,7 @@ namespace PadelAlarm.Core.Domain
         {
             if (volumeMusica < 0 || volumeMusica > VolumeMaximo)
             {
-                throw new ArgumentOutOfRangeException(nameof(volumeMusica), "O volume deve estar entre 0 e 100.");
+                throw new ArgumentOutOfRangeException(nameof(volumeMusica), Mensagens.VolumeForaDoLimite);
             }
 
             VolumeMusica = volumeMusica;

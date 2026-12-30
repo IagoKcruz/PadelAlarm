@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using PadelAlarm.Core.Application;
 
 namespace PadelAlarm.Core.Domain
 {
@@ -43,7 +44,7 @@ namespace PadelAlarm.Core.Domain
                 if (!ordemPorId.ContainsKey(celula.HorarioId))
                 {
                     throw new ArgumentException(
-                        "Existe célula para o horário inexistente " + celula.HorarioId + ".",
+                        Modelo.Preencher(Mensagens.CelulaDeHorarioInexistente, celula.HorarioId),
                         nameof(celulas));
                 }
 
@@ -63,8 +64,7 @@ namespace PadelAlarm.Core.Domain
                 if (!_celulas.ContainsKey(chave))
                 {
                     throw new ArgumentException(
-                        "Existe horário próprio de " + excecao.Dia + " para o horário " + excecao.HorarioId
-                            + ", que não está nesse dia.",
+                        Modelo.Preencher(Mensagens.HorarioDoDiaForaDoDia, excecao.Dia, excecao.HorarioId),
                         nameof(excecoes));
                 }
 
@@ -97,7 +97,7 @@ namespace PadelAlarm.Core.Domain
         public Horario ObterHorario(int horarioId)
         {
             return Horarios.FirstOrDefault(horario => horario.Id == horarioId)
-                ?? throw new KeyNotFoundException("Horário " + horarioId + " não encontrado.");
+                ?? throw new KeyNotFoundException(Modelo.Preencher(Mensagens.HorarioNaoEncontrado, horarioId));
         }
 
         /// <summary>Devolve null quando o horario nao foi replicado para o dia.</summary>
@@ -136,7 +136,7 @@ namespace PadelAlarm.Core.Domain
                 .FirstOrDefault(grupo => grupo.Count() > 1);
             if (repetido != null)
             {
-                throw new ArgumentException("Id de horário repetido: " + repetido.Key + ".", nameof(horarios));
+                throw new ArgumentException(Modelo.Preencher(Mensagens.IdDeHorarioRepetido, repetido.Key), nameof(horarios));
             }
         }
     }

@@ -258,7 +258,7 @@ namespace PadelAlarm.Core.Application
         {
             if (periodo != PeriodoDoDia.Manha && periodo != PeriodoDoDia.Tarde)
             {
-                throw new ArgumentOutOfRangeException(nameof(periodo), "So a manha e a tarde podem ser desativadas.");
+                throw new ArgumentOutOfRangeException(nameof(periodo), Mensagens.PeriodoNaoDesativavel);
             }
         }
 
@@ -339,7 +339,7 @@ namespace PadelAlarm.Core.Application
             Horario horario = grade.ObterHorario(horarioId);
             if (grade.ObterCelula(horarioId, dia) == null)
             {
-                throw new InvalidOperationException("O horário " + horario + " ainda não foi replicado para a semana.");
+                throw new InvalidOperationException(Modelo.Preencher(Mensagens.HorarioNaoReplicado, horario));
             }
         }
 

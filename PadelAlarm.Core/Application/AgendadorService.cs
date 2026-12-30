@@ -276,10 +276,7 @@ namespace PadelAlarm.Core.Application
             if (saltoLongo)
             {
                 _registro.RegistrarFalha(
-                    (abertoEm.HasValue
-                        ? "O PadelAlarm ficou fechado por mais de 24 horas. "
-                        : "O PC ficou suspenso ou o relógio mudou por mais de 24 horas. ")
-                    + "Os bips anteriores às últimas 24 horas não tocaram e não estão listados.");
+                    abertoEm.HasValue ? Mensagens.SaltoLongoComAppFechado : Mensagens.SaltoLongoComAppAberto);
             }
 
             List<Task> reproducoes = new List<Task>();
@@ -318,12 +315,12 @@ namespace PadelAlarm.Core.Application
         {
             if (_tocados.Contains(Tuple.Create(bip.Tipo, bip.Momento)))
             {
-                return "já tinha tocado antes de o relógio do PC ser atrasado";
+                return Mensagens.DescarteJaTinhaTocado;
             }
 
             if (venceuNaPausa)
             {
-                return "o PadelAlarm estava pausado";
+                return Mensagens.DescartePausado;
             }
 
             if (agora - bip.Momento <= ToleranciaDeAtraso)
@@ -332,8 +329,8 @@ namespace PadelAlarm.Core.Application
             }
 
             return venceuComAppFechado
-                ? "o PadelAlarm estava fechado"
-                : "passou da hora; o PC estava suspenso ou o relógio foi adiantado";
+                ? Mensagens.DescarteAppFechado
+                : Mensagens.DescartePassouDaHora;
         }
 
         private async Task TocarAsync(Bip bip, DateTime tocadoEm)
@@ -350,7 +347,7 @@ namespace PadelAlarm.Core.Application
             }
             catch (Exception falha)
             {
-                _registro.RegistrarFalha("A tela não foi avisada do bip: " + falha.Message);
+                _registro.RegistrarFalha(Modelo.Preencher(Mensagens.FalhaAoAvisarATela, falha.Message));
             }
         }
 
@@ -375,7 +372,7 @@ namespace PadelAlarm.Core.Application
                     if (primeira != reproducao && !_desligamento.IsCancellationRequested)
                     {
                         cancelamento.Cancel();
-                        throw new TimeoutException("o áudio não terminou dentro do limite de tempo");
+                        throw new TimeoutException(Mensagens.AudioNaoTerminou);
                     }
 
                     await reproducao.ConfigureAwait(false);
@@ -384,12 +381,12 @@ namespace PadelAlarm.Core.Application
             }
             catch (OperationCanceledException) when (_desligamento.IsCancellationRequested)
             {
-                _registro.RegistrarBipDescartado(bip, "interrompido porque o programa foi desligado");
+                _registro.RegistrarBipDescartado(bip, Mensagens.DescarteProgramaDesligado);
             }
             catch (Exception falha)
             {
                 _registro.RegistrarFalha(
-                    "Não tocou o " + DescricaoDeBip.Descrever(bip) + " (" + bip.Som + "): " + falha.Message);
+                    Modelo.Preencher(Mensagens.FalhaAoTocarBip, DescricaoDeBip.Descrever(bip), bip.Som, falha.Message));
             }
 
             return false;
@@ -401,7 +398,7 @@ namespace PadelAlarm.Core.Application
             if (_ultimaFalha != falha.GetType())
             {
                 _ultimaFalha = falha.GetType();
-                _registro.RegistrarFalha("Erro ao verificar os bips: " + falha.Message);
+                _registro.RegistrarFalha(Modelo.Preencher(Mensagens.FalhaAoVerificarBips, falha.Message));
             }
         }
     }

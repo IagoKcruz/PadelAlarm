@@ -1,3 +1,5 @@
+using PadelAlarm.Core.Application;
+
 namespace PadelAlarm.Core.Domain
 {
     /// <summary>Dois horarios que se sobrepoem, no molde da semana ou em dias especificos.</summary>
@@ -29,13 +31,10 @@ namespace PadelAlarm.Core.Domain
 
         public override string ToString()
         {
-            return "O horário " + Horario + DescreverDia(Dia)
-                + " se sobrepõe ao horário " + Conflito + DescreverDia(DiaDoConflito) + ".";
-        }
-
-        private static string DescreverDia(DiaDaSemana? dia)
-        {
-            return dia.HasValue ? " de " + dia.Value.ToString().ToLowerInvariant() : string.Empty;
+            return Modelo.Preencher(
+                Mensagens.ConflitoEntreHorarios,
+                DescricaoDeHorario.Descrever(Horario, Dia),
+                DescricaoDeHorario.Descrever(Conflito, DiaDoConflito));
         }
     }
 }

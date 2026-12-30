@@ -73,17 +73,17 @@ namespace PadelAlarm.Core.Domain
         {
             if (inicio < TimeSpan.Zero || inicio >= UmDia)
             {
-                throw new ArgumentOutOfRangeException(nameof(inicio), "O início deve estar entre 00:00 e 23:59.");
+                throw new ArgumentOutOfRangeException(nameof(inicio), Mensagens.InicioForaDoLimite);
             }
 
             if (fim < TimeSpan.Zero || fim >= UmDia)
             {
-                throw new ArgumentOutOfRangeException(nameof(fim), "O fim deve estar entre 00:00 e 23:59.");
+                throw new ArgumentOutOfRangeException(nameof(fim), Mensagens.FimForaDoLimite);
             }
 
             if (inicio == fim)
             {
-                throw new ArgumentException("O início e o fim do horário não podem ser iguais.", nameof(fim));
+                throw new ArgumentException(Mensagens.InicioIgualAoFim, nameof(fim));
             }
         }
 

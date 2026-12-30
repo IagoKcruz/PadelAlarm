@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AlteracaoNaoGravada" xml:space="preserve">
+    <value>A alteração não foi gravada, para não apagar a grade guardada. {0}</value>
+  </data>
+  <data name="ArquivoDeSomVazio" xml:space="preserve">
+    <value>O arquivo de som está vazio: {0}</value>
+  </data>
+  <data name="AudioNaoTerminou" xml:space="preserve">
+    <value>o áudio não terminou dentro do limite de tempo</value>
+  </data>
+  <data name="BipFinalDoHorario" xml:space="preserve">
+    <value>final de quadra do horário {0}</value>
+  </data>
+  <data name="BipPreFinalDoHorario" xml:space="preserve">
+    <value>pré-final de quadra do horário {0}</value>
+  </data>
+  <data name="CelulaDeHorarioInexistente" xml:space="preserve">
+    <value>Existe célula para o horário inexistente {0}.</value>
+  </data>
+  <data name="ConfiguracaoDeVersaoMaisNova" xml:space="preserve">
+    <value>O config.json foi gravado por uma versão mais nova do PadelAlarm (formato {0}; este programa entende até o {1}). O arquivo não foi alterado. Abra o programa mais novo para a grade voltar.</value>
+  </data>
+  <data name="ConfiguracaoMigrada" xml:space="preserve">
+    <value>O formato do config.json passou da versão {0} para a {1}. O arquivo anterior está em {2}.</value>
+  </data>
+  <data name="ConfiguracaoNaoConvertida" xml:space="preserve">
+    <value>O config.json é de uma versão anterior (formato {0}) e não pôde ser convertido para o formato {1}. O arquivo não foi alterado. Volte para o PadelAlarm anterior ou chame quem instalou o programa.</value>
+  </data>
+  <data name="ConfiguracaoPreservada" xml:space="preserve">
+    <value>O arquivo de configuração anterior foi preservado em {0}.</value>
+  </data>
+  <data name="ConflitoEntreHorarios" xml:space="preserve">
+    <value>O horário {0} se sobrepõe ao horário {1}.</value>
+  </data>
+  <data name="ConteudoSobrandoNoArquivo" xml:space="preserve">
+    <value>Ha conteudo sobrando depois do fim do JSON.</value>
+  </data>
+  <data name="DataInvalidaNoArquivo" xml:space="preserve">
+    <value>Data invalida: "{0}". Use o formato 2027-01-31 00:00:00.</value>
+  </data>
+  <data name="DescarteAppFechado" xml:space="preserve">
+    <value>o PadelAlarm estava fechado</value>
+  </data>
+  <data name="DescarteJaTinhaTocado" xml:space="preserve">
+    <value>já tinha tocado antes de o relógio do PC ser atrasado</value>
+  </data>
+  <data name="DescartePassouDaHora" xml:space="preserve">
+    <value>passou da hora; o PC estava suspenso ou o relógio foi adiantado</value>
+  </data>
+  <data name="DescartePausado" xml:space="preserve">
+    <value>o PadelAlarm estava pausado</value>
+  </data>
+  <data name="DescarteProgramaDesligado" xml:space="preserve">
+    <value>interrompido porque o programa foi desligado</value>
+  </data>
+  <data name="DispositivoDaMusicaIndisponivel" xml:space="preserve">
+    <value>O dispositivo da música não está disponível; usando o padrão do Windows. Id: {0}</value>
+  </data>
+  <data name="DispositivoDosBipsIndisponivel" xml:space="preserve">
+    <value>O dispositivo dos bips não está disponível; usando o padrão do Windows. Id: {0}</value>
+  </data>
+  <data name="DispositivoDosBipsSumiu" xml:space="preserve">
+    <value>O dispositivo dos bips sumiu durante o toque; tocando de novo no dispositivo padrão.</value>
+  </data>
+  <data name="DispositivoParouDeResponder" xml:space="preserve">
+    <value>O dispositivo de áudio parou de responder durante o bip.</value>
+  </data>
+  <data name="ExcecaoDoDiaVazia" xml:space="preserve">
+    <value>A exceção do dia precisa mudar o período ou os minutos do pré-final.</value>
+  </data>
+  <data name="FalhaAoAbaixarMusica" xml:space="preserve">
+    <value>Não foi possível abaixar a música: {0}</value>
+  </data>
+  <data name="FalhaAoAjustarSessaoDoChrome" xml:space="preserve">
+    <value>Uma sessão do Chrome não aceitou o volume: {0}</value>
+  </data>
+  <data name="FalhaAoAjustarVolumeDaMusica" xml:space="preserve">
+    <value>Não foi possível ajustar o volume da música: {0}</value>
+  </data>
+  <data name="FalhaAoApagarBackup" xml:space="preserve">
+    <value>Não foi possível apagar um backup antigo: {0}</value>
+  </data>
+  <data name="FalhaAoAvisarATela" xml:space="preserve">
+    <value>A tela não foi avisada do bip: {0}</value>
+  </data>
+  <data name="FalhaAoCriarConfiguracao" xml:space="preserve">
+    <value>Não foi possível criar {0}: {1}</value>
+  </data>
+  <data name="FalhaAoGravarMigracao" xml:space="preserve">
+    <value>Não foi possível gravar a configuração migrada: {0}</value>
+  </data>
+  <data name="FalhaAoLerConfiguracao" xml:space="preserve">
+    <value>Não foi possível ler {0} ({1}). O app está com a configuração padrão, sem a grade.</value>
+  </data>
+  <data name="FalhaAoLerSessaoDoChrome" xml:space="preserve">
+    <value>Uma sessão do Chrome não informou o volume: {0}</value>
+  </data>
+  <data name="FalhaAoLerVolumeDaMusica" xml:space="preserve">
+    <value>Não foi possível ler o volume da música: {0}</value>
+  </data>
+  <data name="FalhaAoListarDispositivos" xml:space="preserve">
+    <value>Não foi possível listar os dispositivos de áudio: {0}</value>
+  </data>
+  <data name="FalhaAoRenomearConfiguracao" xml:space="preserve">
+    <value>Não foi possível renomear o arquivo inválido: {0}</value>
+  </data>
+  <data name="FalhaAoTocarBip" xml:space="preserve">
+    <value>Não tocou o {0} ({1}): {2}</value>
+  </data>
+  <data name="FalhaAoVerificarBips" xml:space="preserve">
+    <value>Erro ao verificar os bips: {0}</value>
+  </data>
+  <data name="FalhaAoVoltarMusica" xml:space="preserve">
+    <value>Falha no fade in da música: {0}</value>
+  </data>
+  <data name="FalhaConfiguracaoComDefeito" xml:space="preserve">
+    <value>O config.json está com defeito e a grade não foi carregada. O app começou com a configuração padrão. Detalhe: {0}</value>
+  </data>
+  <data name="FalhaNoVolumeDoBip" xml:space="preserve">
+    <value>Não foi possível pôr o bip em 100%: {0}</value>
+  </data>
+  <data name="FimForaDoLimite" xml:space="preserve">
+    <value>O fim deve estar entre 00:00 e 23:59.</value>
+  </data>
+  <data name="GradeComDefeito" xml:space="preserve">
+    <value>A grade não foi carregada: o config.json está com defeito. Nenhum bip toca até os horários serem cadastrados de novo.</value>
+  </data>
+  <data name="GradeComDefeitoGuardada" xml:space="preserve">
+    <value>A grade não foi carregada: o config.json está com defeito. Nenhum bip toca até os horários serem cadastrados de novo. O arquivo antigo foi guardado em {0}.</value>
+  </data>
+  <data name="GradeInacessivel" xml:space="preserve">
+    <value>A grade não foi carregada: outro programa está usando o config.json ou ele não pode ser lido. Desligue o PadelAlarm e abra de novo antes de mudar qualquer coisa.</value>
+  </data>
+  <data name="GradeNaoCarregada" xml:space="preserve">
+    <value>A grade não foi carregada e nenhum bip toca. {0}</value>
+  </data>
+  <data name="GradeNaoCarregadaComDetalhe" xml:space="preserve">
+    <value>{0} Detalhe: {1}</value>
+  </data>
+  <data name="GradeVaziaComCopia" xml:space="preserve">
+    <value>A grade está vazia, e existe uma cópia anterior em {0}. Cadastre os horários de novo ou recupere essa cópia.</value>
+  </data>
+  <data name="HoraInvalidaNoArquivo" xml:space="preserve">
+    <value>Hora invalida: "{0}". Use o formato 07:15.</value>
+  </data>
+  <data name="HorarioDeUmDia" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="HorarioDoDiaForaDoDia" xml:space="preserve">
+    <value>Existe horário próprio de {0} para o horário {1}, que não está nesse dia.</value>
+  </data>
+  <data name="HorarioDoDiaIncompleto" xml:space="preserve">
+    <value>O horário próprio de um dia precisa ter início e fim.</value>
+  </data>
+  <data name="HorarioNaoEncontrado" xml:space="preserve">
+    <value>Horário {0} não encontrado.</value>
+  </data>
+  <data name="HorarioNaoReplicado" xml:space="preserve">
+    <value>O horário {0} ainda não foi replicado para a semana.</value>
+  </data>
+  <data name="IdDeHorarioRepetido" xml:space="preserve">
+    <value>Id de horário repetido: {0}.</value>
+  </data>
+  <data name="InicioForaDoLimite" xml:space="preserve">
+    <value>O início deve estar entre 00:00 e 23:59.</value>
+  </data>
+  <data name="InicioIgualAoFim" xml:space="preserve">
+    <value>O início e o fim do horário não podem ser iguais.</value>
+  </data>
+  <data name="MigracaoInexistente" xml:space="preserve">
+    <value>Não há migração a partir da versão {0}.</value>
+  </data>
+  <data name="MinutosForaDoLimite" xml:space="preserve">
+    <value>Os minutos do pre-final devem estar entre 1 e 1439.</value>
+  </data>
+  <data name="MinutosNaoCabemNoHorario" xml:space="preserve">
+    <value>Os minutos do pré-final devem ser menores que a duração do horário {0}.</value>
+  </data>
+  <data name="NenhumDispositivoDeAudio" xml:space="preserve">
+    <value>O Windows não tem nenhum dispositivo de saída de áudio ativo.</value>
+  </data>
+  <data name="NenhumSomEscolhido" xml:space="preserve">
+    <value>Nenhum som foi escolhido.</value>
+  </data>
+  <data name="PastaComOutraGrade" xml:space="preserve">
+    <value>Esta cópia do PadelAlarm usa a grade de {0}, e há outra em {1}. Se o programa foi aberto como administrador, desligue e abra normalmente.</value>
+  </data>
+  <data name="PastaSemGrade" xml:space="preserve">
+    <value>O config.json não está em {1}, e o PadelAlarm começou com a configuração padrão. Há uma cópia da grade em {2}.</value>
+  </data>
+  <data name="PeriodoNaoDesativavel" xml:space="preserve">
+    <value>So a manha e a tarde podem ser desativadas.</value>
+  </data>
+  <data name="RegistroDeBipDescartado" xml:space="preserve">
+    <value>{0}, previsto para {1}: {2}</value>
+  </data>
+  <data name="SaltoLongoComAppAberto" xml:space="preserve">
+    <value>O PC ficou suspenso ou o relógio mudou por mais de 24 horas. Os bips anteriores às últimas 24 horas não tocaram e não estão listados.</value>
+  </data>
+  <data name="SaltoLongoComAppFechado" xml:space="preserve">
+    <value>O PadelAlarm ficou fechado por mais de 24 horas. Os bips anteriores às últimas 24 horas não tocaram e não estão listados.</value>
+  </data>
+  <data name="SomComDefeito" xml:space="preserve">
+    <value>O arquivo "{0}" está com defeito ou incompleto e não toca até o fim. Copie ou baixe o arquivo de novo.</value>
+  </data>
+  <data name="SomComExtensaoNaoAceita" xml:space="preserve">
+    <value>O arquivo "{0}" não é de um tipo aceito. Escolha um arquivo .wav ou .mp3.</value>
+  </data>
+  <data name="SomComMaisDe30Segundos" xml:space="preserve">
+    <value>O som "{0}" é comprido demais: tem mais de 30 segundos, que é o limite.</value>
+  </data>
+  <data name="SomComNomeRepetido" xml:space="preserve">
+    <value>Já existe um som chamado "{0}". Você pode substituir o som atual ou guardar o novo com o nome "{1}".</value>
+  </data>
+  <data name="SomCompridoDemais" xml:space="preserve">
+    <value>O som "{0}" é comprido demais: tem {1} segundos e o limite é 30 segundos.</value>
+  </data>
+  <data name="SomEmUso" xml:space="preserve">
+    <value>O som "{0}" está em uso agora e não pôde ser substituído. O som antigo continua valendo. Espere ele terminar de tocar e tente de novo.</value>
+  </data>
+  <data name="SomForaDaPasta" xml:space="preserve">
+    <value>O som deve ser um arquivo da pasta de sons: {0}</value>
+  </data>
+  <data name="SomGrandeDemais" xml:space="preserve">
+    <value>O arquivo "{0}" é grande demais: tem {1} MB e o limite é 10 MB.</value>
+  </data>
+  <data name="SomInexistente" xml:space="preserve">
+    <value>O arquivo de som não existe: {0}</value>
+  </data>
+  <data name="SomMp3ComOutroConteudo" xml:space="preserve">
+    <value>O arquivo "{0}" termina em .mp3, mas o conteúdo não é um som MP3. Mudar só o nome do arquivo não converte o som.</value>
+  </data>
+  <data name="SomNaoCopiado" xml:space="preserve">
+    <value>Não foi possível copiar o arquivo para a pasta de sons. Se ele estiver aberto em outro programa, feche e tente de novo. Detalhe do Windows: {0}</value>
+  </data>
+  <data name="SomNaoEncontrado" xml:space="preserve">
+    <value>O arquivo escolhido não foi encontrado. Se ele estava em um pendrive, confira se o pendrive continua conectado.</value>
+  </data>
+  <data name="SomVazio" xml:space="preserve">
+    <value>O arquivo "{0}" está vazio, não tem nenhum som dentro.</value>
+  </data>
+  <data name="SomWavComBitsNaoAceitos" xml:space="preserve">
+    <value>O arquivo "{0}" é um WAV de {1} bits, e o programa só aceita 8 ou 16 bits. Salve o som de novo em 16 bits.</value>
+  </data>
+  <data name="SomWavComCanaisNaoAceitos" xml:space="preserve">
+    <value>O arquivo "{0}" tem {1} canais de som, e o programa só aceita mono ou estéreo (1 ou 2 canais).</value>
+  </data>
+  <data name="SomWavComOutroConteudo" xml:space="preserve">
+    <value>O arquivo "{0}" termina em .wav, mas o conteúdo não é um som WAV. Mudar só o nome do arquivo não converte o som.</value>
+  </data>
+  <data name="SomWavComTaxaNaoAceita" xml:space="preserve">
+    <value>O arquivo "{0}" tem taxa de {1} Hz, e o programa só aceita de 8000 a 48000 Hz. Salve o som de novo em 44100 Hz.</value>
+  </data>
+  <data name="SomWavDeTipoNaoAceito" xml:space="preserve">
+    <value>O arquivo "{0}" é um WAV de um tipo que o programa não aceita. Salve o som de novo como WAV PCM de 16 bits.</value>
+  </data>
+  <data name="VersaoAusenteNoArquivo" xml:space="preserve">
+    <value>Falta o campo "{0}" com um numero inteiro.</value>
+  </data>
+  <data name="VolumeForaDoLimite" xml:space="preserve">
+    <value>O volume deve estar entre 0 e 100.</value>
+  </data>
+  <data name="WindowsSemMp3" xml:space="preserve">
+    <value>Este Windows não tem suporte a MP3. Use um arquivo WAV.</value>
+  </data>
+</root>
