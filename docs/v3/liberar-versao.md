@@ -34,7 +34,7 @@ Há duas rotas, e a diferença é só como o `.zip` chega ao clube. A parte 3, n
 4. **Rode os testes.** Se algum falhar, pare aqui.
 
    ```powershell
-   dotnet test PadelAlarm.sln -c Release
+   dotnet test PadelAlarm.sln -c Debug
    ```
 
 O número da tag é a versão **do app**. O `versaoDoEsquema`, dentro do `config.json`, é outro número: conta as mudanças de
