@@ -5,6 +5,8 @@ vira a descrição da versão. Sem texto, a versão não é publicada.
 
 ## Ainda não lançada
 
+## 3.0.0 - 30/12/2026
+
 **Cadeado**
 
 - Cadeado fechado agora é a regra máxima: nada muda a célula. Nem um clique nela, nem a virada do dia, nem os botões de
