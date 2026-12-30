@@ -68,6 +68,19 @@ function Confirm-NadaMudou([string]$aviso) {
     Confirm-Que (@(Get-Mudancas $antes (Get-Retrato $clube)).Count -eq 0) 'nenhum arquivo do clube mudou'
 }
 
+function Get-Sobras {
+    @(Get-ChildItem -LiteralPath $clube -Recurse -Force | Where-Object { $_.Name -like '*.novo' -or $_.Name -eq 'atualizacao-pela-metade.txt' })
+}
+
+# Falha antes das trocas: o programa e a grade continuam como estavam, so a copia do config.json pode aparecer.
+function Confirm-ParouAntesDaTroca([string]$arquivo) {
+    $mudancas = @(Get-Mudancas $antes (Get-Retrato $clube) | Where-Object { $_ -notlike 'config.antes-de-atualizar-*.json' })
+    Confirm-Que ($codigo -eq 1) "termina com codigo 1 (veio $codigo)"
+    Confirm-Que ($texto.Contains('NADA FOI MUDADO') -and $texto.Contains($arquivo)) "avisa que nada mudou e em que arquivo parou: $arquivo"
+    Confirm-Que ($mudancas.Count -eq 0) "nenhum arquivo do clube mudou $mudancas"
+    Confirm-Que ((Get-Sobras).Count -eq 0) 'nao deixa .novo nem marca de troca'
+}
+
 function Confirm-Atualizado {
     $depois = Get-Retrato $clube
     $novos = Get-Retrato $pacote
@@ -193,15 +206,63 @@ try {
     Set-Acl $clube $acesso
     Confirm-NadaMudou 'administrador'
 
-    'Falha no meio da copia, e depois de novo'
+    'Falha antes das trocas'
+    New-Cenario 'antes'
+    # Um .novo preso no meio da lista: o .exe e as primeiras DLLs ja foram copiados ao lado quando a copia falha.
+    $sobra = Join-Path $clube 'NAudio.Core.dll.novo'
+    Set-Content $sobra 'preso'
+    $preso = [IO.File]::Open($sobra, 'Open', 'Read', 'None')
+    try { Invoke-Atualizar $clube, 'S' } finally { $preso.Close() }
+    Remove-Item -LiteralPath $sobra
+    Confirm-ParouAntesDaTroca 'NAudio.Core.dll'
+
+    'Falha antes das trocas, ja sem a pasta de sons'
+    New-Cenario 'semsons'
+    Remove-Item -LiteralPath (Join-Path $clube 'sons') -Recurse
+    $antes = Get-Retrato $clube
+    $sobra = Join-Path $clube 'PadelAlarm.Infrastructure.dll.novo'
+    Set-Content $sobra 'preso'
+    $preso = [IO.File]::Open($sobra, 'Open', 'Read', 'None')
+    try { Invoke-Atualizar $clube, 'S' } finally { $preso.Close() }
+    Remove-Item -LiteralPath $sobra
+    Confirm-ParouAntesDaTroca 'PadelAlarm.Infrastructure.dll'
+    Confirm-Que (-not (Test-Path (Join-Path $clube 'sons'))) 'desfaz a pasta de sons que criou'
+
+    'Sobra de .novo de uma tentativa anterior'
+    New-Cenario 'sobra'
+    foreach ($nome in "$programa.novo", 'PadelAlarm.Core.dll.novo', 'sons\bip-duplo.wav.novo') {
+        Set-Content (Join-Path $clube $nome) 'copia cortada'
+    }
+    (Get-Item (Join-Path $clube 'PadelAlarm.Core.dll.novo')).IsReadOnly = $true
+    $antes = Get-Retrato $clube
+    foreach ($nome in "$programa.novo", 'PadelAlarm.Core.dll.novo', 'sons\bip-duplo.wav.novo') { $antes.Remove($nome) }
+    Invoke-Atualizar $clube, 'S'
+    Confirm-Atualizado
+    Confirm-Que ((Get-Sobras).Count -eq 0) 'as sobras sumiram'
+
+    'Falha durante as trocas, e depois de novo'
     New-Cenario 'meio'
     $preso = [IO.File]::Open((Join-Path $clube 'PadelAlarm.Core.dll'), 'Open', 'Read', 'Read')
     try { Invoke-Atualizar $clube, 'S' } finally { $preso.Close() }
     Confirm-Que ($codigo -eq 2) "termina com codigo 2 (veio $codigo)"
     Confirm-Que ($texto.Contains('FICOU INCOMPLETA') -and $texto.Contains('PadelAlarm.Core.dll')) 'avisa que ficou incompleta e em que arquivo'
     Confirm-Que (-not $texto.Contains('PRONTO')) 'nao diz que deu certo'
+    $depois = Get-Retrato $clube
+    $novos = Get-Retrato $pacote
+    Confirm-Que ($depois[$programa] -eq $novos[$programa] -and $depois['PadelAlarm.Core.dll'] -eq $antes['PadelAlarm.Core.dll']) 'parou no meio: .exe novo, DLL antiga'
+    Confirm-Que ($depois['config.json'] -eq $antes['config.json'] -and $depois['logs\bips-2026-12-28.txt'] -eq $antes['logs\bips-2026-12-28.txt']) 'config e registro identicos'
+
+    'Rodar de novo e falhar antes das trocas nao diz que nada mudou'
+    $sobra = Join-Path $clube 'NAudio.Core.dll.novo'
+    $preso = [IO.File]::Open($sobra, 'OpenOrCreate', 'Read', 'None')
+    try { Invoke-Atualizar $clube, 'S' } finally { $preso.Close() }
+    Confirm-Que ($codigo -eq 2) "termina com codigo 2 (veio $codigo)"
+    Confirm-Que ($texto.Contains('FICOU INCOMPLETA') -and -not $texto.Contains('NADA FOI MUDADO')) 'continua avisando que ficou incompleta'
+
+    'Rodar de novo resolve'
     Invoke-Atualizar $clube, 'S'
     Confirm-Atualizado
+    Confirm-Que ((Get-Sobras).Count -eq 0) 'nao sobra .novo nem marca de troca'
 
     'Pacote extraido pela metade'
     New-Cenario 'metade'

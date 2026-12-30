@@ -1,12 +1,15 @@
 @echo off
 rem Troca o programa do PC do clube por este do pacote, sem encostar na grade, nos sons e no registro.
-rem So usa o que ja vem no Windows 7. Nao apaga nada. Saida: 0 atualizou, 1 nada mudou, 2 ficou incompleto.
+rem So usa o que ja vem no Windows 7. So apaga o que ele mesmo criou (os .novo e a marca de troca).
+rem Saida: 0 atualizou, 1 nada mudou, 2 ficou incompleto.
 rem Texto sem acento: a janela preta do Windows usa outra tabela de letras.
 setlocal EnableExtensions DisableDelayedExpansion
 title Atualizar o PadelAlarm
 
 set "PROGRAMA=PadelAlarm.Desktop.exe"
 set "PADRAO=C:\PadelAlarm"
+rem Existe so enquanto o programa esta sendo trocado: se sobrar, a pasta pode estar com metade nova e metade antiga.
+set "MARCA_DA_TROCA=atualizacao-pela-metade.txt"
 set "SISTEMA=%SystemRoot%\System32"
 for %%I in ("%~dp0.") do set "ORIGEM=%%~fI"
 
@@ -74,12 +77,18 @@ if /i not "%DESTINO%"=="%ProgramData%\PadelAlarm" call :guardar_configuracao "%P
 if "%COPIAS%"=="0" echo  Nao ha config.json para guardar: o programa ainda nao tem grade.
 
 echo  Trocando o programa. Nao feche esta janela.
-rem O .exe vai primeiro: se ele nao puder ser trocado, as DLLs antigas ainda estao todas la.
-call :trocar "%ORIGEM%\%PROGRAMA%" "%DESTINO%\%PROGRAMA%" || goto :incompleto
-for %%F in ("%ORIGEM%\*.dll" "%ORIGEM%\*.config" "%ORIGEM%\*.exe") do call :trocar "%%~fF" "%DESTINO%\%%~nxF" || goto :incompleto
+rem Primeiro tudo e copiado ao lado, como .novo, e conferido. So depois o que esta em uso e trocado:
+rem queda de energia ou disco cheio durante a copia nao deixa o clube sem programa.
+set "PELA_METADE="
+if exist "%DESTINO%\%MARCA_DA_TROCA%" set "PELA_METADE=1"
+set "CRIOU_SONS="
+if not exist "%DESTINO%\sons\" set "CRIOU_SONS=1"
+if defined CRIOU_SONS mkdir "%DESTINO%\sons" || goto :sem_preparo
+call :para_cada preparar || goto :sem_preparo
 
-if not exist "%DESTINO%\sons\" mkdir "%DESTINO%\sons" || goto :incompleto
-for %%F in ("%ORIGEM%\sons\*.wav" "%ORIGEM%\sons\*.mp3") do if not exist "%DESTINO%\sons\%%~nxF" call :som_novo "%%~fF" "%DESTINO%\sons\%%~nxF" || goto :incompleto
+2>nul (>"%DESTINO%\%MARCA_DA_TROCA%" echo Rode o atualizar.cmd de novo antes de abrir o PadelAlarm.) || goto :sem_preparo
+call :para_cada trocar || goto :incompleto
+del "%DESTINO%\%MARCA_DA_TROCA%" >nul 2>&1
 
 call :ler_versao "%DESTINO%\%PROGRAMA%" INSTALADA
 echo.
@@ -138,7 +147,20 @@ echo  Clique com o botao direito no atualizar.cmd e escolha "Executar como admin
 call :esperar
 exit /b 1
 
+:sem_preparo
+call :para_cada descartar
+if defined CRIOU_SONS rmdir "%DESTINO%\sons" >nul 2>&1
+rem Uma atualizacao anterior parou no meio das trocas: dizer que nada mudou faria abrir o programa misturado.
+if defined PELA_METADE goto :incompleto
+if exist "%DESTINO%\%MARCA_DA_TROCA%" del "%DESTINO%\%MARCA_DA_TROCA%" >nul 2>&1
+echo.
+echo  NADA FOI MUDADO. Nao consegui copiar a versao nova para esta pasta.
+echo  Veja se ha espaco no disco e se o pendrive continua no lugar, e rode este arquivo de novo.
+call :esperar
+exit /b 1
+
 :sem_copia
+if exist "%DESTINO%\%MARCA_DA_TROCA%" goto :incompleto
 echo.
 echo  O PROGRAMA NAO FOI MUDADO. Nao consegui guardar a copia do config.json, que e a grade.
 echo  Veja se ha espaco no disco e rode este arquivo de novo.
@@ -178,20 +200,38 @@ set "COPIAS=1"
 echo  Copia da grade guardada em "%~1\%COPIA%"
 exit /b 0
 
-rem O "+nul" copia so o conteudo: a marca "veio da internet" ficaria nos arquivos e o Windows bloquearia o programa.
+rem %1 o que fazer com cada arquivo do pacote: preparar, trocar ou descartar. O .exe vai primeiro: se ele
+rem nao puder ser trocado, as DLLs antigas ainda estao todas la. Dos sons, so os que faltam no clube.
+:para_cada
+call :%1 "%ORIGEM%\%PROGRAMA%" "%DESTINO%\%PROGRAMA%" || goto :parou
+for %%F in ("%ORIGEM%\*.dll" "%ORIGEM%\*.config" "%ORIGEM%\*.exe") do if /i not "%%~nxF"=="%PROGRAMA%" call :%1 "%%~fF" "%DESTINO%\%%~nxF" || goto :parou
+for %%F in ("%ORIGEM%\sons\*.wav" "%ORIGEM%\sons\*.mp3") do if not exist "%DESTINO%\sons\%%~nxF" call :%1 "%%~fF" "%DESTINO%\sons\%%~nxF" || goto :parou
+exit /b 0
+:parou
+exit /b 1
+
+rem O "+nul" faz o copy criar um arquivo novo so com o conteudo. Sem ele iria junto a marca "veio da internet"
+rem do pacote baixado, e o Windows bloquearia o programa.
+:preparar
+if exist "%~2.novo" "%SISTEMA%\attrib.exe" -r "%~2.novo" >nul 2>&1
+copy /y /b "%~1"+nul "%~2.novo" >nul 2>&1 || goto :falhou
+"%SISTEMA%\fc.exe" /b "%~1" "%~2.novo" >nul 2>&1 || goto :falhou
+exit /b 0
+
 :trocar
 if exist "%~2" "%SISTEMA%\attrib.exe" -r "%~2" >nul 2>&1
-copy /y /b "%~1"+nul "%~2" >nul 2>&1 || goto :falhou
-"%SISTEMA%\fc.exe" /b "%~1" "%~2" >nul 2>&1 || goto :falhou
+move /y "%~2.novo" "%~2" >nul 2>&1 || goto :falhou
+if /i "%~x2"==".wav" echo  Som novo: "%~nx2"
+if /i "%~x2"==".mp3" echo  Som novo: "%~nx2"
 exit /b 0
+
+:descartar
+if exist "%~2.novo" del /f /q "%~2.novo" >nul 2>&1
+exit /b 0
+
 :falhou
 echo  Nao consegui gravar "%~2"
 exit /b 1
-
-:som_novo
-call :trocar "%~1" "%~2" || exit /b 1
-echo  Som novo: "%~nx2"
-exit /b 0
 
 :esperar
 echo.
