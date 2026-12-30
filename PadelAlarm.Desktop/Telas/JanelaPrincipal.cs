@@ -37,7 +37,7 @@ namespace PadelAlarm.Desktop.Telas
         private readonly PainelDeAvisos _avisos = new PainelDeAvisos { Dock = DockStyle.Top };
         private readonly TableLayoutPanel _cabecalho;
         private readonly Etiqueta _estado = new Etiqueta { Anchor = AnchorStyles.Right };
-        private readonly FaixaDeEdicao _faixaDeEdicao = new FaixaDeEdicao { Dock = DockStyle.Top, Visible = false };
+        private readonly Toast _toast = new Toast();
         private readonly List<Panel> _moldura = new List<Panel>();
         private readonly FlowLayoutPanel _abas;
         private readonly Botao _pausa =
@@ -112,7 +112,7 @@ namespace PadelAlarm.Desktop.Telas
             AdicionarMoldura(DockStyle.Left);
             AdicionarMoldura(DockStyle.Right);
             AdicionarMoldura(DockStyle.Bottom);
-            Controls.Add(_faixaDeEdicao);
+            Controls.Add(_toast);
             Controls.Add(_cabecalho);
             ResumeLayout(true);
 
@@ -202,7 +202,6 @@ namespace PadelAlarm.Desktop.Telas
         internal void MostrarTela(int indice)
         {
             _telaAtual = indice;
-            _faixaDeEdicao.Mostrar(_telas[indice].Resultado);
             for (int posicao = 0; posicao < _telas.Count; posicao++)
             {
                 _telas[posicao].Visible = posicao == indice;
@@ -392,7 +391,7 @@ namespace PadelAlarm.Desktop.Telas
             {
                 if (_telaAtual == indice)
                 {
-                    _faixaDeEdicao.Mostrar(tela.Resultado);
+                    _toast.Mostrar(tela.Resultado);
                 }
             };
             _abas.Controls.Add(botao);
@@ -415,8 +414,7 @@ namespace PadelAlarm.Desktop.Telas
             _edicao.Estilo = ligado ? EstiloDeBotao.Edicao : EstiloDeBotao.Secundario;
             _edicao.Selecionado = ligado;
             _pausa.Travado = !ligado;
-            _faixaDeEdicao.Mostrar(string.Empty);
-            _faixaDeEdicao.Visible = ligado;
+            _toast.Esconder();
             _moldura.ForEach(barra => barra.Visible = ligado);
             DescontarMoldura(ligado ? _moldura[0].Width : 0);
             OrdenarPaineis();
@@ -441,13 +439,12 @@ namespace PadelAlarm.Desktop.Telas
 
         /// <summary>
         /// O Windows Forms muda a ordem dos controles quando um deles aparece pela primeira vez, e o Dock segue essa
-        /// ordem: o aviso ia parar em cima da faixa de edicao.
+        /// ordem: o aviso ia parar em cima do cabecalho.
         /// </summary>
         private void OrdenarPaineis()
         {
-            List<Control> ordem = new List<Control> { _conteudo, _avisos };
+            List<Control> ordem = new List<Control> { _toast, _conteudo, _avisos };
             ordem.AddRange(_moldura);
-            ordem.Add(_faixaDeEdicao);
             ordem.Add(_cabecalho);
             for (int posicao = 0; posicao < ordem.Count; posicao++)
             {

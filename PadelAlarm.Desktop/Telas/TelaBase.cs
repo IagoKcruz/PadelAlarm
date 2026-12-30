@@ -19,7 +19,7 @@ namespace PadelAlarm.Desktop.Telas
 
         public event EventHandler ResultadoAlterado;
 
-        /// <summary>O que a ultima acao fez, para a janela mostrar na faixa do Modo Edicao.</summary>
+        /// <summary>O que a ultima acao fez, para a janela mostrar por alguns segundos.</summary>
         public string Resultado { get; private set; } = string.Empty;
 
         protected IMensageiro Mensageiro { get; }

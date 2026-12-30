@@ -55,7 +55,7 @@ namespace PadelAlarm.Tests.Interface
         }
 
         [Fact]
-        public void ModoEdicaoNaoEstreitaAGradeEOAvisoFicaAbaixoDaFaixa()
+        public void ModoEdicaoNaoEstreitaAGradeEOAvisoFicaAbaixoDoCabecalho()
         {
             ComAplicativo(aplicativo =>
             {
@@ -67,10 +67,10 @@ namespace PadelAlarm.Tests.Interface
 
                 _cenario.Base.Grade.AdicionarHorario(CenarioDeGrade.Hora("08:30"), CenarioDeGrade.Hora("09:45"));
                 Application.DoEvents();
-                Control faixa = aplicativo.Janela.Controls["FaixaDeEdicao"];
+                Control cabecalho = aplicativo.Janela.Controls.Find("ModoEdicao", true).Single().Parent;
                 Control avisos = aplicativo.Janela.Controls["Avisos"];
-                Assert.True(avisos.Visible && faixa.Visible);
-                Assert.True(avisos.Top >= faixa.Bottom, "aviso em " + avisos.Top + ", faixa ate " + faixa.Bottom);
+                Assert.True(avisos.Visible);
+                Assert.Equal(cabecalho.Bottom, avisos.Top);
 
                 aplicativo.Janela.ModoEdicao.Desligar();
                 Assert.Equal(desligado.Width, grade.Width);

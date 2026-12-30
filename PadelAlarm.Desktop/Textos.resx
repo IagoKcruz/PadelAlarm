@@ -323,12 +323,6 @@ Clique para abrir: a alteração é desfeita na hora.</value>
   <data name="DuracaoDosMinutos" xml:space="preserve">
     <value>Os minutos valem toda semana, até "Voltar ao molde".</value>
   </data>
-  <data name="EdicaoLigada" xml:space="preserve">
-    <value>MODO EDIÇÃO LIGADO</value>
-  </data>
-  <data name="EdicaoSemResultado" xml:space="preserve">
-    <value>Cada clique muda a configuração. Desligue quando terminar.</value>
-  </data>
   <data name="ErroArquivoForaDaPasta" xml:space="preserve">
     <value>O arquivo "{0}" não está na pasta de sons ({1}). Copie o arquivo para lá ou escolha outro som.</value>
   </data>
@@ -466,9 +460,6 @@ Clique para abrir: a alteração é desfeita na hora.</value>
   </data>
   <data name="LeitorAlterarHorario" xml:space="preserve">
     <value>{0}, alterar</value>
-  </data>
-  <data name="LeitorAvisoDeEdicao" xml:space="preserve">
-    <value>Aviso do Modo Edição</value>
   </data>
   <data name="LeitorAvisos" xml:space="preserve">
     <value>Avisos</value>
@@ -741,7 +732,7 @@ Clique para abrir: a alteração é desfeita na hora.</value>
 •  Tudo o que for aplicado com "Sim" em "aplicar a todos".</value>
   </data>
   <data name="RegraModoEdicaoTexto" xml:space="preserve">
-    <value>Desligado, nenhum clique muda nada. O programa sempre abre com ele desligado, e ele se desliga quando a janela é fechada. Ligado, uma faixa amarela aparece em todas as abas.</value>
+    <value>Desligado, nenhum clique muda nada. O programa sempre abre com ele desligado, e ele se desliga quando a janela é fechada. Ligado, o botão no alto da janela fica amarelo em todas as abas.</value>
   </data>
   <data name="RegraPeriodos" xml:space="preserve">
     <value>Manhã, tarde e noite</value>

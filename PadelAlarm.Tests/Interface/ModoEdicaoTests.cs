@@ -163,21 +163,26 @@ namespace PadelAlarm.Tests.Interface
         }
 
         [Fact]
-        public void AvisoDeLigadoApareceEmTodasAsAbas()
+        public void SoOBotaoDoCabecalhoDizEmTodasAsAbasQueOModoEstaLigado()
         {
             ComAplicativo(aplicativo =>
             {
-                Control aviso = Descendentes(aplicativo.Janela).OfType<FaixaDeEdicao>().Single();
-                Assert.False(aviso.Visible);
+                Botao botao = (Botao)aplicativo.Janela.Controls.Find("ModoEdicao", true).Single();
+                Control conteudo = aplicativo.Janela.Controls.Find("Matriz", true).Single();
+                int altura = conteudo.Height;
+                Assert.Equal(EstiloDeBotao.Secundario, botao.Estilo);
                 aplicativo.Janela.ModoEdicao.Ligar();
+                Assert.InRange(altura - conteudo.Height, 0, 5);
                 for (int aba = 0; aba < 5; aba++)
                 {
                     aplicativo.Janela.MostrarTela(aba);
-                    Assert.True(aviso.Visible);
+                    Assert.True(botao.Visible);
+                    Assert.Equal(EstiloDeBotao.Edicao, botao.Estilo);
+                    Assert.Empty(aplicativo.Janela.Controls.Find("FaixaDeEdicao", true));
                 }
 
                 aplicativo.Janela.ModoEdicao.Desligar();
-                Assert.False(aviso.Visible);
+                Assert.Equal(EstiloDeBotao.Secundario, botao.Estilo);
             });
         }
 
