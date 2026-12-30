@@ -32,12 +32,11 @@ namespace PadelAlarm.Desktop.Telas
         private readonly PainelDeAvisos _avisos = new PainelDeAvisos { Dock = DockStyle.Top };
         private readonly CabecalhoDaJanela _cabecalho;
         private readonly Toast _toast = new Toast();
-        private readonly List<Panel> _moldura = new List<Panel>();
+        private readonly MolduraDaEdicao _moldura;
         private readonly Timer _timer = new Timer { Interval = IntervaloDeAtualizacaoEmMilissegundos };
         private readonly Icon _icone = IconeDoApp.Criar(32, false);
         private readonly Bitmap _logotipo;
 
-        private int _recuoDaMoldura;
         private bool _minimizada;
         private string _horaDoUltimoBip;
 
@@ -77,13 +76,12 @@ namespace PadelAlarm.Desktop.Telas
             MinimumSize = new Size(960, 480);
 
             _telas.AdicionarAsAbas();
+            _moldura = new MolduraDaEdicao(_abas.Conteudo);
             _logotipo = _icone.ToBitmap();
             _cabecalho = new CabecalhoDaJanela(_logotipo, _abas.Botoes);
             Controls.Add(_abas.Conteudo);
             Controls.Add(_avisos);
-            AdicionarMoldura(DockStyle.Left);
-            AdicionarMoldura(DockStyle.Right);
-            AdicionarMoldura(DockStyle.Bottom);
+            _moldura.AdicionarEm(Controls);
             Controls.Add(_toast);
             Controls.Add(_cabecalho);
             ResumeLayout(true);
@@ -268,34 +266,15 @@ namespace PadelAlarm.Desktop.Telas
             base.Dispose(disposing);
         }
 
-        /// <summary>Barra amarela em volta de tudo enquanto o Modo Edicao estiver ligado.</summary>
-        private void AdicionarMoldura(DockStyle lado)
-        {
-            Panel barra = new Panel { Dock = lado, Size = new Size(5, 5), BackColor = Aparencia.Edicao, Visible = false };
-            _moldura.Add(barra);
-            Controls.Add(barra);
-        }
-
         private void MostrarModo()
         {
             bool ligado = _modoEdicao.Ligado;
             SuspendLayout();
             _cabecalho.MostrarModo(ligado);
             _toast.Esconder();
-            _moldura.ForEach(barra => barra.Visible = ligado);
-            DescontarMoldura(ligado ? _moldura[0].Width : 0);
+            _moldura.Mostrar(ligado);
             OrdenarPaineis();
             ResumeLayout(true);
-        }
-
-        /// <summary>A moldura ocupa a margem do conteudo: se a grade estreitasse, perderia as legendas.</summary>
-        private void DescontarMoldura(int recuo)
-        {
-            int diferenca = recuo - _recuoDaMoldura;
-            Padding margem = _abas.Conteudo.Padding;
-            _abas.Conteudo.Padding = new Padding(
-                margem.Left - diferenca, margem.Top, margem.Right - diferenca, margem.Bottom - diferenca);
-            _recuoDaMoldura = recuo;
         }
 
         private void MostrarAvisos()
@@ -311,7 +290,7 @@ namespace PadelAlarm.Desktop.Telas
         private void OrdenarPaineis()
         {
             List<Control> ordem = new List<Control> { _toast, _abas.Conteudo, _avisos };
-            ordem.AddRange(_moldura);
+            ordem.AddRange(_moldura.Barras);
             ordem.Add(_cabecalho);
             for (int posicao = 0; posicao < ordem.Count; posicao++)
             {
