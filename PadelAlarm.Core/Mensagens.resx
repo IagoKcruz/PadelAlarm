@@ -177,6 +177,18 @@
   <data name="IdDeHorarioRepetido" xml:space="preserve">
     <value>Id de horário repetido: {0}.</value>
   </data>
+  <data name="InicioAutomaticoCorrigido" xml:space="preserve">
+    <value>Início automático com o Windows corrigido: apontava para {0}, que não existe mais, e agora aponta para {1}.</value>
+  </data>
+  <data name="InicioAutomaticoDeOutraCopia" xml:space="preserve">
+    <value>O início automático com o Windows abre outra cópia do programa, em {0}, e não foi mudado. Para usar esta, rode o "Iniciar com o Windows.cmd" da pasta dela.</value>
+  </data>
+  <data name="InicioAutomaticoNaoConferido" xml:space="preserve">
+    <value>Não foi possível conferir o início automático com o Windows: {0}</value>
+  </data>
+  <data name="InicioAutomaticoNaoReconhecido" xml:space="preserve">
+    <value>O início automático com o Windows tem um valor que o programa não reconhece, e não foi mudado: {0}</value>
+  </data>
   <data name="InicioForaDoLimite" xml:space="preserve">
     <value>O início deve estar entre 00:00 e 23:59.</value>
   </data>

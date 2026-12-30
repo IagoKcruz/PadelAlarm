@@ -5,6 +5,7 @@ using PadelAlarm.Core.Application;
 using PadelAlarm.Core.Domain;
 using PadelAlarm.Desktop.Desenho;
 using PadelAlarm.Desktop.Mensagens;
+using PadelAlarm.Desktop.Startup;
 using PadelAlarm.Desktop.Telas;
 
 namespace PadelAlarm.Desktop.Bandeja
@@ -61,7 +62,10 @@ namespace PadelAlarm.Desktop.Bandeja
             _janela.PausaSolicitada += (remetente, argumentos) => AlternarPausa();
             _janela.SessaoEncerrada += (remetente, argumentos) => Encerrar();
 
-            ToolStripItem abrir = _menu.Items.Add(Textos.Abrir, null, (remetente, argumentos) => _janela.Abrir());
+            ToolStripItem abrir = _menu.Items.Add(
+                Modelo.Preencher(Textos.AbrirComVersao, VersaoDoPrograma.Numero),
+                null,
+                (remetente, argumentos) => _janela.Abrir());
             abrir.Font = new Font(abrir.Font, FontStyle.Bold);
             _itemDePausa = new ToolStripMenuItem(
                 string.Empty, null, (remetente, argumentos) => AlternarPausaPelaBandeja());
@@ -82,6 +86,11 @@ namespace PadelAlarm.Desktop.Bandeja
         internal JanelaPrincipal Janela
         {
             get { return _janela; }
+        }
+
+        internal string TextoDeAbrir
+        {
+            get { return _menu.Items[0].Text; }
         }
 
         internal string TextoDaPausa

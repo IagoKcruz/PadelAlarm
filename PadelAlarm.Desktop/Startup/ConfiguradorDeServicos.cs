@@ -23,6 +23,7 @@ namespace PadelAlarm.Desktop.Startup
             RegistroDePersistencia.Registrar(services);
             RegistroDoAgendador.Registrar(services);
             RegistroDaInterface.Registrar(services);
+            RegistroDaAtualizacao.Registrar(services);
         }
     }
 }

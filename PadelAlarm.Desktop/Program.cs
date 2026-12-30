@@ -1,10 +1,12 @@
 using System;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Extensions.DependencyInjection;
 using PadelAlarm.Core.Application;
 using PadelAlarm.Desktop.Bandeja;
 using PadelAlarm.Desktop.Mensagens;
 using PadelAlarm.Desktop.Startup;
+using PadelAlarm.Infrastructure.Atualizacao;
 using PadelAlarm.Infrastructure.Storage;
 
 namespace PadelAlarm.Desktop
@@ -68,6 +70,8 @@ namespace PadelAlarm.Desktop
                 AppDomain.CurrentDomain.UnhandledException += (remetente, argumentos) =>
                     registro.RegistrarFalha(Modelo.Preencher(Textos.RegistroErroFatal, argumentos.ExceptionObject));
 
+                registro.RegistrarAviso(Modelo.Preencher(Textos.RegistroDeAbertura, VersaoDoPrograma.Numero));
+
                 // Na instalacao comum esta linha so encheria a aba "Registro de bips".
                 if (caminhos.PastaBase != AppDomain.CurrentDomain.BaseDirectory)
                 {
@@ -87,6 +91,9 @@ namespace PadelAlarm.Desktop
                 {
                     aplicativo.Iniciar();
                     instancia.Escutar(aplicativo.AbrirAPedido);
+
+                    // Fora desta thread: um caminho de rede fora do ar pode levar varios segundos para responder.
+                    _ = Task.Run(() => provider.GetRequiredService<CorretorDoInicioAutomatico>().Conferir());
                     Application.Run(aplicativo);
                 }
             }

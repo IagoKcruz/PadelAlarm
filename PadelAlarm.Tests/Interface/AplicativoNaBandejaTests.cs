@@ -171,6 +171,12 @@ namespace PadelAlarm.Tests.Interface
         }
 
         [Fact]
+        public void MenuMostraAVersaoEmTresNumeros()
+        {
+            ComAplicativo(aplicativo => Assert.Matches(@"^Abrir \(versão \d+\.\d+\.\d+\)$", aplicativo.TextoDeAbrir));
+        }
+
+        [Fact]
         public void PausaAlternaEAparece()
         {
             ComAplicativo(aplicativo =>

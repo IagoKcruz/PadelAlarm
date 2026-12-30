@@ -30,6 +30,9 @@
   <data name="Abrir" xml:space="preserve">
     <value>Abrir</value>
   </data>
+  <data name="AbrirComVersao" xml:space="preserve">
+    <value>Abrir (versão {0})</value>
+  </data>
   <data name="Adicionar" xml:space="preserve">
     <value>Adicionar</value>
   </data>
@@ -685,6 +688,9 @@ Clique para abrir: a alteração é desfeita na hora.</value>
   </data>
   <data name="RegistroDaPastaEmUso" xml:space="preserve">
     <value>Programa aberto. A grade, os sons e o registro ficam em {0}.</value>
+  </data>
+  <data name="RegistroDeAbertura" xml:space="preserve">
+    <value>PadelAlarm {0} aberto</value>
   </data>
   <data name="RegistroDiaAnterior" xml:space="preserve">
     <value>Dia anterior</value>

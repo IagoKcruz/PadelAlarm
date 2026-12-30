@@ -51,17 +51,19 @@ sobrescrever o README remoto, manter o e-mail já configurado), MVP fora da v3
 
 Anotado por `release`.
 
-### Falta no código do app (10.1)
+### Versão no app (10.1) e início automático (12.1)
 
-A versão já chega ao assembly: `empacotar.ps1` e o workflow passam `-p:Version=3.0.0`, tirado da tag. Sem tag nem
-`-Versao`, fica `1.0.0`, o padrão do .NET, igual à instalação de hoje.
+Feito pelo `atualizacao`. A versão aparece no menu da bandeja, `Abrir (versão 3.0.0)`, e no registro, `PadelAlarm 3.0.0
+aberto`, a cada abertura. Sem tag nem `-Versao`, o número é `1.0.0`, o padrão do .NET.
 
-- **Ler:** `typeof(Program).Assembly.GetName().Version.ToString(3)` devolve `3.0.0`. Não usar
-  `AssemblyInformationalVersion`, que traz o código do commit junto (`3.0.0+d505e64...`).
-- **Mostrar sem mudar o visual:** no menu da bandeja, no texto do item que já existe (`Abrir` vira
-  `Abrir (versão 3.0.0)`). Texto em `Textos.resx`, com `{0}`. Os roteiros do `qa-app` podem usar esse nome: conferir.
-- **Registro:** uma linha na abertura, `PadelAlarm 3.0.0 aberto`, junto da linha da migração do config.
-- Dono sugerido: `atualizacao`, que já vai mexer na abertura.
+- **Roteiros do `qa-app`:** nenhum procura o item `Abrir` da bandeja; usam "Pausar os bips" e "Desligar programa". Nada
+  a mudar. Toda abertura agora grava uma linha `AVISO` no registro.
+- **Para o `documentacao`:**
+  - `docs/funcionamento.md`, linha 38, cita o item "Abrir": passou a ter a versão.
+  - `LEIA-ME.txt`: se a pasta **mudar de lugar**, basta abrir o programa uma vez pela pasta nova. Se ela foi **copiada** e
+    a antiga continua no disco, ainda é preciso rodar o `Iniciar com o Windows.cmd` da pasta nova.
+  - `MAPA.md`: `PadelAlarm.Infrastructure/Atualizacao/` e `PadelAlarm.Desktop/Startup/ChaveDeInicioDoWindows.cs`.
+- **Falta no PC do clube:** o teste T5 de `parecer-atualizacao.md`.
 
 ### Para o `atualizacao` (item 12)
 
