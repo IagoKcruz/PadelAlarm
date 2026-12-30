@@ -41,9 +41,11 @@ namespace PadelAlarm.Desktop.Telas
                 .Any(dia => configuracao.Grade.ObterCelula(horario.Id, dia) == null);
             return new ItemDoCadastro(
                 horario,
-                DescreverPreFinal(efetiva, naoCabe) + "  ·  final " + (efetiva.FinalLigado ? "ligado" : "desligado"),
+                Modelo.Preencher(
+                    efetiva.FinalLigado ? Textos.CadastroBipsComFinalLigado : Textos.CadastroBipsComFinalDesligado,
+                    DescreverPreFinal(efetiva, naoCabe)),
                 faltaReplicar
-                    ? "Ainda não toca: clique em \"Configurar para os dias da semana\"."
+                    ? Textos.CadastroNaoReplicado
                     : DescreverDiasProprios(configuracao.Grade, horario.Id),
                 naoCabe || faltaReplicar);
         }
@@ -52,12 +54,12 @@ namespace PadelAlarm.Desktop.Telas
         {
             if (!efetiva.PreFinalLigado)
             {
-                return "pré-final desligado";
+                return Textos.CadastroPreFinalDesligado;
             }
 
             return naoCabe
-                ? "pré-final não toca (os minutos não cabem)"
-                : "pré-final " + efetiva.MinutosPreFinal + " min antes";
+                ? Textos.CadastroPreFinalNaoCabe
+                : Modelo.Preencher(Textos.CadastroPreFinal, efetiva.MinutosPreFinal);
         }
 
         private static string DescreverDiasProprios(GradeSemanal grade, int horarioId)
@@ -67,8 +69,8 @@ namespace PadelAlarm.Desktop.Telas
                 .Select(excecao => DescreverDia(grade, excecao))
                 .ToList();
             return proprios.Count == 0
-                ? "Igual de segunda a domingo."
-                : "Dias diferentes: " + string.Join(", ", proprios) + ".";
+                ? Textos.CadastroDiasIguais
+                : Modelo.Preencher(Textos.CadastroDiasDiferentes, string.Join(", ", proprios));
         }
 
         private static string DescreverDia(GradeSemanal grade, ExcecaoDeHorario excecao)
@@ -80,7 +82,7 @@ namespace PadelAlarm.Desktop.Telas
             }
 
             return excecao.MinutosPreFinal.HasValue
-                ? texto + " (pré-final " + excecao.MinutosPreFinal + " min antes)"
+                ? Modelo.Preencher(Textos.CadastroDiaComMinutos, texto, excecao.MinutosPreFinal)
                 : texto;
         }
     }

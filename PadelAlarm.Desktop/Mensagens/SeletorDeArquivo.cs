@@ -8,8 +8,8 @@ namespace PadelAlarm.Desktop.Mensagens
         {
             using (OpenFileDialog dialogo = new OpenFileDialog
             {
-                Title = "Adicionar som",
-                Filter = "Sons (*.wav; *.mp3)|*.wav;*.mp3|Todos os arquivos|*.*",
+                Title = Textos.AdicionarSom,
+                Filter = Textos.FiltroDeSons,
                 CheckFileExists = true,
 
                 // Sem isto a pasta atual do programa passaria a ser o pendrive, que nao poderia ser ejetado.

@@ -1,0 +1,886 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AbaCadastro" xml:space="preserve">
+    <value>Cadastro de horários</value>
+  </data>
+  <data name="AbaConfiguracao" xml:space="preserve">
+    <value>Configuração geral</value>
+  </data>
+  <data name="AbaGrade" xml:space="preserve">
+    <value>Grade</value>
+  </data>
+  <data name="AbaRegistro" xml:space="preserve">
+    <value>Registro de bips</value>
+  </data>
+  <data name="AbaRegras" xml:space="preserve">
+    <value>Regras</value>
+  </data>
+  <data name="Abrir" xml:space="preserve">
+    <value>Abrir</value>
+  </data>
+  <data name="Adicionar" xml:space="preserve">
+    <value>Adicionar</value>
+  </data>
+  <data name="AdicionarHorario" xml:space="preserve">
+    <value>Adicionar horário</value>
+  </data>
+  <data name="AdicionarSom" xml:space="preserve">
+    <value>Adicionar som</value>
+  </data>
+  <data name="Alterar" xml:space="preserve">
+    <value>Alterar</value>
+  </data>
+  <data name="AtencaoTravados" xml:space="preserve">
+    <value>ATENÇÃO: {0} horários com cadeado fechado não mudaram.</value>
+  </data>
+  <data name="AtencaoUmTravado" xml:space="preserve">
+    <value>ATENÇÃO: 1 horário com cadeado fechado não mudou.</value>
+  </data>
+  <data name="AvisoComMarcador" xml:space="preserve">
+    <value>•  {0}</value>
+  </data>
+  <data name="AvisoFinalSemSom" xml:space="preserve">
+    <value>O bip final não vai tocar: nenhum som foi escolhido.</value>
+  </data>
+  <data name="AvisoHorariosNaoReplicados" xml:space="preserve">
+    <value>{0} horários ainda não tocam: clique em "Configurar para os dias da semana", na aba Cadastro de horários.</value>
+  </data>
+  <data name="AvisoPastaDeSonsIlegivel" xml:space="preserve">
+    <value>Não foi possível ler a pasta de sons: {0}</value>
+  </data>
+  <data name="AvisoPreFinalNaoCabe" xml:space="preserve">
+    <value>O pré-final não toca em {0}: os minutos de antecedência são iguais ou maiores que a duração do horário.</value>
+  </data>
+  <data name="AvisoPreFinalNaoCabeEmVarios" xml:space="preserve">
+    <value>O pré-final não toca em {0} horários: os minutos de antecedência são iguais ou maiores que a duração do horário.</value>
+  </data>
+  <data name="AvisoPreFinalSemSom" xml:space="preserve">
+    <value>O bip pré-final não vai tocar: nenhum som foi escolhido.</value>
+  </data>
+  <data name="AvisoSomDoFinalAusente" xml:space="preserve">
+    <value>O bip final não vai tocar: o arquivo {0} não está em {1}.</value>
+  </data>
+  <data name="AvisoSomDoPreFinalAusente" xml:space="preserve">
+    <value>O bip pré-final não vai tocar: o arquivo {0} não está em {1}.</value>
+  </data>
+  <data name="AvisoUmHorarioNaoReplicado" xml:space="preserve">
+    <value>1 horário ainda não toca: clique em "Configurar para os dias da semana", na aba Cadastro de horários.</value>
+  </data>
+  <data name="BandejaPausado" xml:space="preserve">
+    <value>PadelAlarm: PAUSADO, nenhum bip toca</value>
+  </data>
+  <data name="BandejaRodando" xml:space="preserve">
+    <value>PadelAlarm: rodando</value>
+  </data>
+  <data name="BipsGravados" xml:space="preserve">
+    <value>Bips gravados. {0}</value>
+  </data>
+  <data name="BlocoDesativado" xml:space="preserve">
+    <value>{0}: desativado até o dia acabar.</value>
+  </data>
+  <data name="BlocoDiaInteiro" xml:space="preserve">
+    <value>{0}, dia inteiro</value>
+  </data>
+  <data name="BlocoManha" xml:space="preserve">
+    <value>{0} de manhã</value>
+  </data>
+  <data name="BlocoReativado" xml:space="preserve">
+    <value>{0}: reativado.</value>
+  </data>
+  <data name="BlocoReativadoComDesligados" xml:space="preserve">
+    <value>{0}: não está mais desativado, mas {1} horários continuam com bip desligado no próprio horário ou na configuração geral.</value>
+  </data>
+  <data name="BlocoReativadoComUmDesligado" xml:space="preserve">
+    <value>{0}: não está mais desativado, mas 1 horário continua com bip desligado no próprio horário ou na configuração geral.</value>
+  </data>
+  <data name="BlocoSemHorario" xml:space="preserve">
+    <value>{0}: não há horário para desativar.</value>
+  </data>
+  <data name="BlocoTarde" xml:space="preserve">
+    <value>{0} de tarde</value>
+  </data>
+  <data name="BotaoDesativarDia" xml:space="preserve">
+    <value>Desativar dia</value>
+  </data>
+  <data name="BotaoDesativarManha" xml:space="preserve">
+    <value>Desativar manhã</value>
+  </data>
+  <data name="BotaoDesativarTarde" xml:space="preserve">
+    <value>Desativar tarde</value>
+  </data>
+  <data name="BotaoReativarDia" xml:space="preserve">
+    <value>Reativar dia</value>
+  </data>
+  <data name="BotaoReativarManha" xml:space="preserve">
+    <value>Reativar manhã</value>
+  </data>
+  <data name="BotaoReativarTarde" xml:space="preserve">
+    <value>Reativar tarde</value>
+  </data>
+  <data name="CadastreHorariosPrimeiro" xml:space="preserve">
+    <value>Cadastre os horários primeiro.</value>
+  </data>
+  <data name="CadastroBipsComFinalDesligado" xml:space="preserve">
+    <value>{0}  ·  final desligado</value>
+  </data>
+  <data name="CadastroBipsComFinalLigado" xml:space="preserve">
+    <value>{0}  ·  final ligado</value>
+  </data>
+  <data name="CadastroDiaComMinutos" xml:space="preserve">
+    <value>{0} (pré-final {1} min antes)</value>
+  </data>
+  <data name="CadastroDiasDiferentes" xml:space="preserve">
+    <value>Dias diferentes: {0}.</value>
+  </data>
+  <data name="CadastroDiasIguais" xml:space="preserve">
+    <value>Igual de segunda a domingo.</value>
+  </data>
+  <data name="CadastroExplicacao" xml:space="preserve">
+    <value>Esta lista é o molde da semana. Para mudar um dia só, use os 3 pontinhos na aba Grade.</value>
+  </data>
+  <data name="CadastroNaoReplicado" xml:space="preserve">
+    <value>Ainda não toca: clique em "Configurar para os dias da semana".</value>
+  </data>
+  <data name="CadastroPreFinal" xml:space="preserve">
+    <value>pré-final {0} min antes</value>
+  </data>
+  <data name="CadastroPreFinalDesligado" xml:space="preserve">
+    <value>pré-final desligado</value>
+  </data>
+  <data name="CadastroPreFinalNaoCabe" xml:space="preserve">
+    <value>pré-final não toca (os minutos não cabem)</value>
+  </data>
+  <data name="CadastroVazio" xml:space="preserve">
+    <value>Nenhum horário cadastrado. Ligue o Modo Edição e clique em "Adicionar horário".</value>
+  </data>
+  <data name="CadeadoAbertoDesfez" xml:space="preserve">
+    <value>Cadeado aberto: {0} voltou à configuração do horário.</value>
+  </data>
+  <data name="CadeadoAbertoSemMudanca" xml:space="preserve">
+    <value>Cadeado aberto: {0} segue a configuração do horário.</value>
+  </data>
+  <data name="CadeadoFechou" xml:space="preserve">
+    <value>Cadeado fechado: {0} fica assim até você abrir.</value>
+  </data>
+  <data name="Cancelar" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="CelulaBipsMudados" xml:space="preserve">
+    <value>Bips mudados só até este dia acabar.</value>
+  </data>
+  <data name="CelulaCadeadoAberto" xml:space="preserve">
+    <value>Cadeado aberto.</value>
+  </data>
+  <data name="CelulaCadeadoFechado" xml:space="preserve">
+    <value>Cadeado fechado.</value>
+  </data>
+  <data name="CelulaHorario" xml:space="preserve">
+    <value>Horário: {0}.</value>
+  </data>
+  <data name="CelulaHorarioProprio" xml:space="preserve">
+    <value>Horário próprio deste dia: {0}.</value>
+  </data>
+  <data name="CelulaMinutos" xml:space="preserve">
+    <value>Pré-final {0} min antes.</value>
+  </data>
+  <data name="CelulaMinutosSoNesteDia" xml:space="preserve">
+    <value>Pré-final {0} min antes, só neste dia.</value>
+  </data>
+  <data name="CelulaPreFinalNaoToca" xml:space="preserve">
+    <value>O pré-final NÃO toca: os minutos não cabem na duração do horário.</value>
+  </data>
+  <data name="CheckBoxFinal" xml:space="preserve">
+    <value>Final</value>
+  </data>
+  <data name="CheckBoxPreFinal" xml:space="preserve">
+    <value>Pré-final</value>
+  </data>
+  <data name="CheckBoxTodos" xml:space="preserve">
+    <value>Todos</value>
+  </data>
+  <data name="Concluir" xml:space="preserve">
+    <value>Concluir</value>
+  </data>
+  <data name="ConferindoArquivo" xml:space="preserve">
+    <value>Conferindo o arquivo...</value>
+  </data>
+  <data name="ConfiguracaoExplicacao" xml:space="preserve">
+    <value>O teste de som abaixa a música e toca de verdade, igual ao bip. As alterações desta tela são salvas sozinhas.</value>
+  </data>
+  <data name="ConfigurarParaOsDias" xml:space="preserve">
+    <value>Configurar para os dias da semana</value>
+  </data>
+  <data name="DesligarModoEdicao" xml:space="preserve">
+    <value>Desligar Modo Edição</value>
+  </data>
+  <data name="DesligarPrograma" xml:space="preserve">
+    <value>Desligar programa</value>
+  </data>
+  <data name="DiaDomingo" xml:space="preserve">
+    <value>Domingo</value>
+  </data>
+  <data name="DiaNaQuarta" xml:space="preserve">
+    <value>na quarta</value>
+  </data>
+  <data name="DiaNaQuinta" xml:space="preserve">
+    <value>na quinta</value>
+  </data>
+  <data name="DiaNaSegunda" xml:space="preserve">
+    <value>na segunda</value>
+  </data>
+  <data name="DiaNaSexta" xml:space="preserve">
+    <value>na sexta</value>
+  </data>
+  <data name="DiaNaTerca" xml:space="preserve">
+    <value>na terça</value>
+  </data>
+  <data name="DiaNoDomingo" xml:space="preserve">
+    <value>no domingo</value>
+  </data>
+  <data name="DiaNoSabado" xml:space="preserve">
+    <value>no sábado</value>
+  </data>
+  <data name="DiaQuarta" xml:space="preserve">
+    <value>Quarta</value>
+  </data>
+  <data name="DiaQuinta" xml:space="preserve">
+    <value>Quinta</value>
+  </data>
+  <data name="DiaSabado" xml:space="preserve">
+    <value>Sábado</value>
+  </data>
+  <data name="DiaSegunda" xml:space="preserve">
+    <value>Segunda</value>
+  </data>
+  <data name="DiaSexta" xml:space="preserve">
+    <value>Sexta</value>
+  </data>
+  <data name="DiaTerca" xml:space="preserve">
+    <value>Terça</value>
+  </data>
+  <data name="DiaVoltouAoMolde" xml:space="preserve">
+    <value>{0} voltou ao molde: {1}. Os bips ligados e desligados não mudaram.</value>
+  </data>
+  <data name="DicaCadeadoAberto" xml:space="preserve">
+    <value>ABERTO: o que você mudar volta ao normal quando o dia acabar.
+Clique para fechar e manter.</value>
+  </data>
+  <data name="DicaCadeadoFechado" xml:space="preserve">
+    <value>FECHADO: fica assim toda semana.
+Clique para abrir: a alteração é desfeita na hora.</value>
+  </data>
+  <data name="DicaCheckBox" xml:space="preserve">
+    <value>Marcado: o bip toca. Desmarcado: não toca.</value>
+  </data>
+  <data name="DicaDesativarDia" xml:space="preserve">
+    <value>Clique para desativar o dia inteiro. Horários com cadeado fechado não mudam.</value>
+  </data>
+  <data name="DicaDesativarManha" xml:space="preserve">
+    <value>Clique para desativar os horários que começam antes das 12:00. Horários com cadeado fechado não mudam.</value>
+  </data>
+  <data name="DicaDesativarTarde" xml:space="preserve">
+    <value>Clique para desativar os horários que começam das 12:00 até antes das 18:00. Horários com cadeado fechado não mudam.</value>
+  </data>
+  <data name="DicaLigarModoEdicao" xml:space="preserve">
+    <value>Para mudar, ligue o Modo Edição.</value>
+  </data>
+  <data name="DicaMenuDaCelula" xml:space="preserve">
+    <value>Clique para mudar este horário só neste dia ou configurar os bips.</value>
+  </data>
+  <data name="DicaReativarDia" xml:space="preserve">
+    <value>Clique para reativar o dia inteiro.</value>
+  </data>
+  <data name="DicaReativarManha" xml:space="preserve">
+    <value>Clique para reativar os horários que começam antes das 12:00.</value>
+  </data>
+  <data name="DicaReativarTarde" xml:space="preserve">
+    <value>Clique para reativar os horários que começam das 12:00 até antes das 18:00.</value>
+  </data>
+  <data name="DuracaoComCadeadoAberto" xml:space="preserve">
+    <value>Os bips voltam ao normal quando o dia acabar (cadeado aberto).</value>
+  </data>
+  <data name="DuracaoComCadeadoFechado" xml:space="preserve">
+    <value>Os bips ficam assim até você abrir o cadeado.</value>
+  </data>
+  <data name="DuracaoDosMinutos" xml:space="preserve">
+    <value>Os minutos valem toda semana, até "Voltar ao molde".</value>
+  </data>
+  <data name="EdicaoLigada" xml:space="preserve">
+    <value>MODO EDIÇÃO LIGADO</value>
+  </data>
+  <data name="EdicaoSemResultado" xml:space="preserve">
+    <value>Cada clique muda a configuração. Desligue quando terminar.</value>
+  </data>
+  <data name="ErroArquivoForaDaPasta" xml:space="preserve">
+    <value>O arquivo "{0}" não está na pasta de sons ({1}). Copie o arquivo para lá ou escolha outro som.</value>
+  </data>
+  <data name="ErroArquivoInacessivel" xml:space="preserve">
+    <value>Não foi possível acessar o arquivo. Se ele estiver aberto em outro programa, feche e tente de novo.</value>
+  </data>
+  <data name="ErroHorarioSobreposto" xml:space="preserve">
+    <value>O horário {0} bate com o horário {1}, que já está cadastrado. Os horários não podem se sobrepor.</value>
+  </data>
+  <data name="ErroMinutosNaoCabem" xml:space="preserve">
+    <value>Os minutos do pré-final devem ser menores que a duração do horário {0}.</value>
+  </data>
+  <data name="EscolhaUmSom" xml:space="preserve">
+    <value>(escolha um som)</value>
+  </data>
+  <data name="EscopoDosDiasJaIncluido" xml:space="preserve">
+    <value>"Todos os dias e horários" manda: a grade inteira já inclui os dias deste horário.</value>
+  </data>
+  <data name="EstadoPausado" xml:space="preserve">
+    <value>PAUSADO: nenhum bip toca</value>
+  </data>
+  <data name="EstadoRodando" xml:space="preserve">
+    <value>Rodando</value>
+  </data>
+  <data name="EstadoRodandoComUltimoBip" xml:space="preserve">
+    <value>Rodando  ·  último bip {0}</value>
+  </data>
+  <data name="FaixaMinutos" xml:space="preserve">
+    <value>pré-final {0} min</value>
+  </data>
+  <data name="FaixaMinutosCurta" xml:space="preserve">
+    <value>pré {0} min</value>
+  </data>
+  <data name="FaixaPeriodoComMinutos" xml:space="preserve">
+    <value>{0} · pré {1} min</value>
+  </data>
+  <data name="FalhaAoDesligarOAudio" xml:space="preserve">
+    <value>Falha ao desligar o áudio: {0}</value>
+  </data>
+  <data name="FalhaAoGravarNoDesligamento" xml:space="preserve">
+    <value>Não foi possível gravar a configuração ao desligar: {0}</value>
+  </data>
+  <data name="FalhaAoRecuperarOVolume" xml:space="preserve">
+    <value>Não foi possível recuperar o volume da música na abertura: {0}</value>
+  </data>
+  <data name="FiltroDeSons" xml:space="preserve">
+    <value>Sons (*.wav; *.mp3)|*.wav;*.mp3|Todos os arquivos|*.*</value>
+  </data>
+  <data name="Fim" xml:space="preserve">
+    <value>Fim</value>
+  </data>
+  <data name="GradeAlteracaoTemporaria" xml:space="preserve">
+    <value>só 1 dia</value>
+  </data>
+  <data name="GradeCadeadoFechado" xml:space="preserve">
+    <value>Fechado</value>
+  </data>
+  <data name="GradeColunaHorario" xml:space="preserve">
+    <value>Horário</value>
+  </data>
+  <data name="GradeDiaDeHoje" xml:space="preserve">
+    <value>{0} · hoje</value>
+  </data>
+  <data name="GradeDiaNaoToca" xml:space="preserve">
+    <value>não toca</value>
+  </data>
+  <data name="GradeHorarioEmAndamento" xml:space="preserve">
+    <value>AGORA</value>
+  </data>
+  <data name="GradeHorarioNaoReplicado" xml:space="preserve">
+    <value>Ainda não toca: falta "Configurar para os dias da semana", na aba Cadastro de horários</value>
+  </data>
+  <data name="GradeSemHorarios" xml:space="preserve">
+    <value>Nenhum horário cadastrado. Comece pela aba "Cadastro de horários".</value>
+  </data>
+  <data name="GuardarSomComo" xml:space="preserve">
+    <value>Guardar como {0}</value>
+  </data>
+  <data name="HabilitarBipFinal" xml:space="preserve">
+    <value>Habilitar bip final de quadra</value>
+  </data>
+  <data name="HabilitarBipPreFinal" xml:space="preserve">
+    <value>Habilitar bip pré-final de quadra</value>
+  </data>
+  <data name="HorarioAdicionado" xml:space="preserve">
+    <value>Horário {0} adicionado.</value>
+  </data>
+  <data name="HorarioAlterado" xml:space="preserve">
+    <value>Horário alterado.</value>
+  </data>
+  <data name="HorarioDeUmDia" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="HorarioDoDiaAlterado" xml:space="preserve">
+    <value>{0}: horário alterado só neste dia, toda semana, até você clicar em "Voltar ao molde".</value>
+  </data>
+  <data name="HorarioDoDiaContinua" xml:space="preserve">
+    <value>{0}: o horário continua {1}.</value>
+  </data>
+  <data name="HorarioDoDiaIgualAoMolde" xml:space="preserve">
+    <value>{0}: o horário voltou a ser o do molde, {1}.</value>
+  </data>
+  <data name="HorarioForaDoPadrao" xml:space="preserve">
+    <value>{0} de {1} horário tem ajuste próprio deste bip e não seguem tudo o que está aqui. Para seguir, clique em "Voltar ao padrão global" na aba Cadastro de horários.</value>
+  </data>
+  <data name="HorarioRemovido" xml:space="preserve">
+    <value>Horário {0} removido.</value>
+  </data>
+  <data name="HorarioSeguePadraoGlobal" xml:space="preserve">
+    <value>Horário {0} segue o padrão global.</value>
+  </data>
+  <data name="HorariosAdicionados" xml:space="preserve">
+    <value>Horários adicionados. Falta clicar em "Configurar para os dias da semana".</value>
+  </data>
+  <data name="HorariosConfigurados" xml:space="preserve">
+    <value>Horários configurados de segunda a domingo.</value>
+  </data>
+  <data name="HorariosForaDoPadrao" xml:space="preserve">
+    <value>{0} de {1} horários têm ajuste próprio deste bip e não seguem tudo o que está aqui. Para seguir, clique em "Voltar ao padrão global" na aba Cadastro de horários.</value>
+  </data>
+  <data name="Inicio" xml:space="preserve">
+    <value>Início</value>
+  </data>
+  <data name="LeitorAbas" xml:space="preserve">
+    <value>Abas</value>
+  </data>
+  <data name="LeitorAcaoAlternar" xml:space="preserve">
+    <value>Alternar</value>
+  </data>
+  <data name="LeitorAcontecendoAgora" xml:space="preserve">
+    <value>Acontecendo agora.</value>
+  </data>
+  <data name="LeitorAlterarHorario" xml:space="preserve">
+    <value>{0}, alterar</value>
+  </data>
+  <data name="LeitorAvisoDeEdicao" xml:space="preserve">
+    <value>Aviso do Modo Edição</value>
+  </data>
+  <data name="LeitorAvisos" xml:space="preserve">
+    <value>Avisos</value>
+  </data>
+  <data name="LeitorCelulaBipFinal" xml:space="preserve">
+    <value>{0} {1}, bip final</value>
+  </data>
+  <data name="LeitorCelulaBipPreFinal" xml:space="preserve">
+    <value>{0} {1}, bip pré-final</value>
+  </data>
+  <data name="LeitorCelulaCadeado" xml:space="preserve">
+    <value>{0} {1}, cadeado</value>
+  </data>
+  <data name="LeitorCelulaOpcoes" xml:space="preserve">
+    <value>{0} {1}, opções</value>
+  </data>
+  <data name="LeitorCelulaTodosOsBips" xml:space="preserve">
+    <value>{0} {1}, todos os bips</value>
+  </data>
+  <data name="LeitorConfigurarBips" xml:space="preserve">
+    <value>Configurar os bips</value>
+  </data>
+  <data name="LeitorConteudoDaAba" xml:space="preserve">
+    <value>{0}, conteúdo</value>
+  </data>
+  <data name="LeitorDataDoRegistro" xml:space="preserve">
+    <value>Data do registro</value>
+  </data>
+  <data name="LeitorDesativarDia" xml:space="preserve">
+    <value>{0}, desativar dia</value>
+  </data>
+  <data name="LeitorDesativarManha" xml:space="preserve">
+    <value>{0}, desativar manhã</value>
+  </data>
+  <data name="LeitorDesativarTarde" xml:space="preserve">
+    <value>{0}, desativar tarde</value>
+  </data>
+  <data name="LeitorGrade" xml:space="preserve">
+    <value>Grade da semana</value>
+  </data>
+  <data name="LeitorHorario" xml:space="preserve">
+    <value>Horário {0}</value>
+  </data>
+  <data name="LeitorHorariosCadastrados" xml:space="preserve">
+    <value>Horários cadastrados</value>
+  </data>
+  <data name="LeitorMinutosDoPreFinal" xml:space="preserve">
+    <value>Minutos do pré-final</value>
+  </data>
+  <data name="LeitorMudarPeriodo" xml:space="preserve">
+    <value>Mudar início e fim neste dia</value>
+  </data>
+  <data name="LeitorOpcoesDaCelula" xml:space="preserve">
+    <value>Opções da célula</value>
+  </data>
+  <data name="LeitorPausarOuRetomar" xml:space="preserve">
+    <value>Pausar ou retomar os bips</value>
+  </data>
+  <data name="LeitorRegistroDoDia" xml:space="preserve">
+    <value>Registro de bips do dia</value>
+  </data>
+  <data name="LeitorRemoverHorario" xml:space="preserve">
+    <value>{0}, remover</value>
+  </data>
+  <data name="LeitorRespostaNao" xml:space="preserve">
+    <value>{0} Não</value>
+  </data>
+  <data name="LeitorRespostaSim" xml:space="preserve">
+    <value>{0} Sim</value>
+  </data>
+  <data name="LeitorResumoDaAlteracao" xml:space="preserve">
+    <value>O que será aplicado</value>
+  </data>
+  <data name="LeitorRolagemDaGrade" xml:space="preserve">
+    <value>Rolagem da grade</value>
+  </data>
+  <data name="LeitorSaidaDaMusica" xml:space="preserve">
+    <value>Saída da música</value>
+  </data>
+  <data name="LeitorSaidaDosBips" xml:space="preserve">
+    <value>Saída dos bips</value>
+  </data>
+  <data name="LeitorSomDoFinal" xml:space="preserve">
+    <value>Som do final</value>
+  </data>
+  <data name="LeitorSomDoPreFinal" xml:space="preserve">
+    <value>Som do pré-final</value>
+  </data>
+  <data name="LeitorTestarFinal" xml:space="preserve">
+    <value>Testar som do final</value>
+  </data>
+  <data name="LeitorTestarPreFinal" xml:space="preserve">
+    <value>Testar som do pré-final</value>
+  </data>
+  <data name="LeitorTocarFinal" xml:space="preserve">
+    <value>Tocar o bip final</value>
+  </data>
+  <data name="LeitorTocarPreFinal" xml:space="preserve">
+    <value>Tocar o bip pré-final</value>
+  </data>
+  <data name="LeitorVoltarAoPadrao" xml:space="preserve">
+    <value>{0}, voltar ao padrão global</value>
+  </data>
+  <data name="MenuConfigurarBips" xml:space="preserve">
+    <value>Configurar os bips e os minutos...</value>
+  </data>
+  <data name="MenuMudarPeriodo" xml:space="preserve">
+    <value>Mudar início e fim só {0}...</value>
+  </data>
+  <data name="MenuVoltarAoMolde" xml:space="preserve">
+    <value>Voltar ao molde ({0})</value>
+  </data>
+  <data name="MinutosAntesDoCampo" xml:space="preserve">
+    <value>Tocar</value>
+  </data>
+  <data name="MinutosDepoisDoCampo" xml:space="preserve">
+    <value>minutos antes do fim</value>
+  </data>
+  <data name="ModoEdicao" xml:space="preserve">
+    <value>Modo Edição</value>
+  </data>
+  <data name="ModoEdicaoDesligado" xml:space="preserve">
+    <value>Modo Edição: desligado</value>
+  </data>
+  <data name="MudancaFinalDesligado" xml:space="preserve">
+    <value>bip final desligado</value>
+  </data>
+  <data name="MudancaFinalLigado" xml:space="preserve">
+    <value>bip final ligado</value>
+  </data>
+  <data name="MudancaMinutos" xml:space="preserve">
+    <value>pré-final {0} minutos antes do fim</value>
+  </data>
+  <data name="MudancaNenhuma" xml:space="preserve">
+    <value>Nada foi mudado ainda.</value>
+  </data>
+  <data name="MudancaPreFinalDesligado" xml:space="preserve">
+    <value>bip pré-final desligado</value>
+  </data>
+  <data name="MudancaPreFinalLigado" xml:space="preserve">
+    <value>bip pré-final ligado</value>
+  </data>
+  <data name="MudancaUmMinuto" xml:space="preserve">
+    <value>pré-final 1 minuto antes do fim</value>
+  </data>
+  <data name="MudancasComAUltima" xml:space="preserve">
+    <value>{0} e {1}</value>
+  </data>
+  <data name="Nao" xml:space="preserve">
+    <value>Não</value>
+  </data>
+  <data name="NomeDoApp" xml:space="preserve">
+    <value>PadelAlarm</value>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="OndeEmTodaAGrade" xml:space="preserve">
+    <value>Onde: em TODOS os horários, de segunda a domingo, inclusive nas células com cadeado fechado.</value>
+  </data>
+  <data name="OndeNaLinha" xml:space="preserve">
+    <value>Onde: no horário {0}, de segunda a domingo, inclusive nas células com cadeado fechado.</value>
+  </data>
+  <data name="OndeSoNaCelula" xml:space="preserve">
+    <value>Onde: só {0}, {1}.</value>
+  </data>
+  <data name="OutraCopiaAberta" xml:space="preserve">
+    <value>O PadelAlarm já está aberto em outro usuário do Windows ou em outra pasta deste computador. Use "Desligar programa" nele antes de abrir este.</value>
+  </data>
+  <data name="PausarOsBips" xml:space="preserve">
+    <value>Pausar os bips</value>
+  </data>
+  <data name="PerguntaDesligar" xml:space="preserve">
+    <value>Desligar o PadelAlarm? Nenhum bip toca até o programa ser aberto de novo.</value>
+  </data>
+  <data name="PerguntaPausar" xml:space="preserve">
+    <value>Pausar os bips? Nenhum bip toca, em nenhuma quadra, até alguém clicar em "Retomar os bips".</value>
+  </data>
+  <data name="PerguntaRemoverHorario" xml:space="preserve">
+    <value>Remover o horário {0} de todos os dias? Os bips dele deixam de tocar.</value>
+  </data>
+  <data name="PerguntaTodaAGrade" xml:space="preserve">
+    <value>Aplicar a todos os dias e horários?</value>
+  </data>
+  <data name="PerguntaTodosOsDias" xml:space="preserve">
+    <value>Aplicar a todos os dias deste horário?</value>
+  </data>
+  <data name="PeriodoLivreNoDia" xml:space="preserve">
+    <value>Período livre. Vale só {0}, toda semana, até você clicar em "Voltar ao molde".</value>
+  </data>
+  <data name="PeriodoLivreNoMolde" xml:space="preserve">
+    <value>Período livre. Muda todos os dias, menos os que têm horário próprio.</value>
+  </data>
+  <data name="PeriodoLivreNovo" xml:space="preserve">
+    <value>Período livre. Depois do último horário, clique em Concluir e em "Configurar para os dias da semana".</value>
+  </data>
+  <data name="ProcurarSonsESaidas" xml:space="preserve">
+    <value>Procurar sons e saídas de novo</value>
+  </data>
+  <data name="RegistroColunaHora" xml:space="preserve">
+    <value>Hora</value>
+  </data>
+  <data name="RegistroColunaSituacao" xml:space="preserve">
+    <value>Situação</value>
+  </data>
+  <data name="RegistroColunaTexto" xml:space="preserve">
+    <value>O que aconteceu</value>
+  </data>
+  <data name="RegistroDaPastaEmUso" xml:space="preserve">
+    <value>Programa aberto. A grade, os sons e o registro ficam em {0}.</value>
+  </data>
+  <data name="RegistroDiaAnterior" xml:space="preserve">
+    <value>Dia anterior</value>
+  </data>
+  <data name="RegistroErroFatal" xml:space="preserve">
+    <value>Erro que encerrou o programa: {0}</value>
+  </data>
+  <data name="RegistroErroNaTela" xml:space="preserve">
+    <value>Erro na tela: {0}</value>
+  </data>
+  <data name="RegistroHoje" xml:space="preserve">
+    <value>Hoje</value>
+  </data>
+  <data name="RegistroNaoTocou" xml:space="preserve">
+    <value>NÃO TOCOU</value>
+  </data>
+  <data name="RegistroProximoDia" xml:space="preserve">
+    <value>Próximo dia</value>
+  </data>
+  <data name="RegistroVazio" xml:space="preserve">
+    <value>Nenhum registro neste dia.</value>
+  </data>
+  <data name="RegraAplicarATodos" xml:space="preserve">
+    <value>"Aplicar a todos" passa por cima do cadeado</value>
+  </data>
+  <data name="RegraAplicarATodosTexto" xml:space="preserve">
+    <value>Nos 3 pontinhos da célula, "aplicar a todos os dias deste horário" muda a linha inteira, e "aplicar a todos os dias e horários" muda a grade inteira. Os dois mudam também as células com cadeado fechado. O cadeado continua fechado, mas com o valor novo.</value>
+  </data>
+  <data name="RegraAppFechado" xml:space="preserve">
+    <value>Bip que venceu com o programa fechado</value>
+  </data>
+  <data name="RegraAppFechadoTexto" xml:space="preserve">
+    <value>Ao abrir, ele ainda toca se o atraso for de até 1 minuto. Passou disso, não toca: só fica anotado em "Registro de bips".</value>
+  </data>
+  <data name="RegraCadeadoAberto" xml:space="preserve">
+    <value>Cadeado aberto</value>
+  </data>
+  <data name="RegraCadeadoAbertoTexto" xml:space="preserve">
+    <value>O que você ligar ou desligar vale só até o dia acabar. Na virada do dia, tudo volta ao normal sozinho, com os bips marcados de novo. A célula fica azul e mostra "só 1 dia".</value>
+  </data>
+  <data name="RegraCadeadoFechado" xml:space="preserve">
+    <value>Cadeado fechado</value>
+  </data>
+  <data name="RegraCadeadoFechadoTexto" xml:space="preserve">
+    <value>Os bips ficam como você deixou, toda semana, até você clicar no cadeado de novo. A virada do dia não mexe. "Desativar dia", "Desativar manhã" e "Desativar tarde" também não mexem em célula com cadeado fechado. Ao abrir o cadeado, a alteração é desfeita na hora.</value>
+  </data>
+  <data name="RegraFecharJanela" xml:space="preserve">
+    <value>Fechar a janela não desliga o PadelAlarm</value>
+  </data>
+  <data name="RegraFecharJanelaTexto" xml:space="preserve">
+    <value>Ele continua rodando e tocando os bips, com o ícone perto do relógio do Windows. Clique no ícone para abrir a janela de novo. Para encerrar de verdade, clique no ícone com o botão direito e escolha "Desligar programa": aí nenhum bip toca até ele ser aberto de novo.</value>
+  </data>
+  <data name="RegraGravado" xml:space="preserve">
+    <value>O que fica gravado</value>
+  </data>
+  <data name="RegraGravadoTexto" xml:space="preserve">
+    <value>•  A lista de horários e a configuração geral.
+•  Bips de célula com cadeado fechado.
+•  Horário ou minutos próprios de um dia (faixa violeta): valem toda semana, com cadeado aberto ou fechado, até você clicar em "Voltar ao molde".
+•  Tudo o que for aplicado com "Sim" em "aplicar a todos".</value>
+  </data>
+  <data name="RegraModoEdicaoTexto" xml:space="preserve">
+    <value>Desligado, nenhum clique muda nada. O programa sempre abre com ele desligado, e ele se desliga quando a janela é fechada. Ligado, uma faixa amarela aparece em todas as abas.</value>
+  </data>
+  <data name="RegraPeriodos" xml:space="preserve">
+    <value>Manhã, tarde e noite</value>
+  </data>
+  <data name="RegraPeriodosTexto" xml:space="preserve">
+    <value>Vale a hora em que o horário começa naquele dia. Manhã é antes das 12:00, tarde é das 12:00 até antes das 18:00 e noite é das 18:00 em diante. Nem "Desativar manhã" nem "Desativar tarde" mexem na noite.</value>
+  </data>
+  <data name="RegraSobreposicao" xml:space="preserve">
+    <value>Horários do mesmo dia não podem se sobrepor</value>
+  </data>
+  <data name="RegraSobreposicaoTexto" xml:space="preserve">
+    <value>Dentro de um dia, um horário não pode começar antes de o outro acabar. O programa recusa e diz com qual horário bateu. Mudar a terça não afeta os outros dias.</value>
+  </data>
+  <data name="RegraTemporario" xml:space="preserve">
+    <value>O que é temporário</value>
+  </data>
+  <data name="RegraTemporarioTexto" xml:space="preserve">
+    <value>•  Ligar ou desligar bips em uma célula com o cadeado aberto.
+•  Desativar o dia, a manhã ou a tarde: volta quando o dia acaba.
+•  Pausar os bips: volta a tocar se o programa for aberto de novo.</value>
+  </data>
+  <data name="Remover" xml:space="preserve">
+    <value>Remover</value>
+  </data>
+  <data name="RetomarOsBips" xml:space="preserve">
+    <value>Retomar os bips</value>
+  </data>
+  <data name="SaidaDaMusica" xml:space="preserve">
+    <value>Saída em que a música do Chrome está tocando:</value>
+  </data>
+  <data name="SaidaDaMusicaExplicacao" xml:space="preserve">
+    <value>Esta opção NÃO muda a música de saída: só diz ao PadelAlarm onde procurar o Chrome. O Chrome toca na saída padrão do Windows.</value>
+  </data>
+  <data name="SaidaDesconectada" xml:space="preserve">
+    <value>Saída desconectada (usando a padrão do Windows)</value>
+  </data>
+  <data name="SaidaDosBips" xml:space="preserve">
+    <value>Saída dos bips:</value>
+  </data>
+  <data name="SaidaPadrao" xml:space="preserve">
+    <value>Padrão do Windows</value>
+  </data>
+  <data name="SaidaPadraoComNome" xml:space="preserve">
+    <value>Padrão do Windows ({0})</value>
+  </data>
+  <data name="SaidasDiferentes" xml:space="preserve">
+    <value>Saídas diferentes: a música NÃO abaixa na hora do bip.</value>
+  </data>
+  <data name="SaidasIguais" xml:space="preserve">
+    <value>Mesma saída nos dois: a música abaixa sozinha na hora do bip.</value>
+  </data>
+  <data name="Salvar" xml:space="preserve">
+    <value>Salvar</value>
+  </data>
+  <data name="SecaoFinal" xml:space="preserve">
+    <value>Final de quadra</value>
+  </data>
+  <data name="SecaoFinalExplicacao" xml:space="preserve">
+    <value>Toca na hora exata em que o horário acaba.</value>
+  </data>
+  <data name="SecaoPreFinal" xml:space="preserve">
+    <value>Pré-final de quadra</value>
+  </data>
+  <data name="SecaoPreFinalExplicacao" xml:space="preserve">
+    <value>Aviso antecipado, alguns minutos antes de o horário acabar.</value>
+  </data>
+  <data name="SecaoSaidas" xml:space="preserve">
+    <value>Saídas de som</value>
+  </data>
+  <data name="SecaoSaidasExplicacao" xml:space="preserve">
+    <value>Por onde sai a música e por onde saem os bips.</value>
+  </data>
+  <data name="SecaoSeusSons" xml:space="preserve">
+    <value>Seus sons</value>
+  </data>
+  <data name="SecaoSeusSonsExplicacao" xml:space="preserve">
+    <value>Escolha um arquivo WAV ou MP3 de até 30 segundos e 10 MB. Ele é copiado para {0}, então o pendrive pode sair depois.</value>
+  </data>
+  <data name="SecaoVolumeExplicacao" xml:space="preserve">
+    <value>Controla só o Chrome; o volume geral do Windows não muda.</value>
+  </data>
+  <data name="SempreHaUmaAba" xml:space="preserve">
+    <value>Sempre ha uma aba aberta.</value>
+  </data>
+  <data name="Sim" xml:space="preserve">
+    <value>Sim</value>
+  </data>
+  <data name="SituacaoDiaDesativado" xml:space="preserve">
+    <value>Dia desativado</value>
+  </data>
+  <data name="SituacaoManhaDesativada" xml:space="preserve">
+    <value>Manhã desativada</value>
+  </data>
+  <data name="SituacaoTardeDesativada" xml:space="preserve">
+    <value>Tarde desativada</value>
+  </data>
+  <data name="SomAdicionado" xml:space="preserve">
+    <value>Som {0} adicionado. Ele já está nas listas: escolha e clique em "Testar som".</value>
+  </data>
+  <data name="SomArquivoNaoEncontrado" xml:space="preserve">
+    <value>{0} (arquivo não encontrado)</value>
+  </data>
+  <data name="SomNaoAdicionado" xml:space="preserve">
+    <value>O som não foi adicionado. {0}</value>
+  </data>
+  <data name="SomNaoTocou" xml:space="preserve">
+    <value>O som não tocou. {0}</value>
+  </data>
+  <data name="SubstituirSom" xml:space="preserve">
+    <value>Substituir</value>
+  </data>
+  <data name="TestarSom" xml:space="preserve">
+    <value>Testar som</value>
+  </data>
+  <data name="TituloAlterarHorario" xml:space="preserve">
+    <value>Alterar horário {0}</value>
+  </data>
+  <data name="TituloAlterarHorarioNoDia" xml:space="preserve">
+    <value>Alterar horário {0} só {1}</value>
+  </data>
+  <data name="TituloDoDialogoDoBip" xml:space="preserve">
+    <value>Bips de {0}, {1}</value>
+  </data>
+  <data name="TocandoSom" xml:space="preserve">
+    <value>Tocando...</value>
+  </data>
+  <data name="TocarEsteBip" xml:space="preserve">
+    <value>Tocar este bip</value>
+  </data>
+  <data name="VaiAplicarParte" xml:space="preserve">
+    <value>Vai aplicar: {0}. O resto fica como está em cada célula.</value>
+  </data>
+  <data name="VaiAplicarTudo" xml:space="preserve">
+    <value>Vai aplicar: {0}.</value>
+  </data>
+  <data name="VoltarAoMolde" xml:space="preserve">
+    <value>Voltar ao molde</value>
+  </data>
+  <data name="VoltarAoPadraoGlobal" xml:space="preserve">
+    <value>Voltar ao padrão global</value>
+  </data>
+  <data name="VolumeDaMusica" xml:space="preserve">
+    <value>Volume da música</value>
+  </data>
+  <data name="VolumeEmPorcentagem" xml:space="preserve">
+    <value>{0}%</value>
+  </data>
+  <data name="VolumeSemMusica" xml:space="preserve">
+    <value>O Chrome não está tocando nesta saída agora. O volume entra quando a música começar.</value>
+  </data>
+</root>

@@ -18,7 +18,6 @@ namespace PadelAlarm.Desktop.Telas
     {
         private const int EsperaParaGravarMinutos = 1500;
         private const int EsperaParaGravarVolume = 600;
-        private const string TextoDeAdicionar = "Adicionar som";
 
         private readonly IConfiguracaoService _configuracaoService;
         private readonly IAudioService _audioService;
@@ -27,23 +26,23 @@ namespace PadelAlarm.Desktop.Telas
         private readonly CaminhosDoApp _caminhos;
 
         private readonly CheckBox _preFinalLigado =
-            new Chave { Text = "Tocar este bip", AccessibleName = "Tocar o bip pré-final" };
+            new Chave { Text = Textos.TocarEsteBip, AccessibleName = Textos.LeitorTocarPreFinal };
         private readonly CheckBox _finalLigado =
-            new Chave { Text = "Tocar este bip", AccessibleName = "Tocar o bip final" };
+            new Chave { Text = Textos.TocarEsteBip, AccessibleName = Textos.LeitorTocarFinal };
         private readonly CampoNumerico _minutos = CampoDeMinutos.Criar(ConfiguracaoBip.MinutosPreFinalPadrao);
-        private readonly ComboBox _somPreFinal = CriarLista("Som do pré-final");
-        private readonly ComboBox _somFinal = CriarLista("Som do final");
+        private readonly ComboBox _somPreFinal = CriarLista(Textos.LeitorSomDoPreFinal);
+        private readonly ComboBox _somFinal = CriarLista(Textos.LeitorSomDoFinal);
         private readonly Button _testarPreFinal =
-            Aparencia.CriarBotao("Testar som", EstiloDeBotao.Secundario, "Testar som do pré-final");
+            Aparencia.CriarBotao(Textos.TestarSom, EstiloDeBotao.Secundario, Textos.LeitorTestarPreFinal);
         private readonly Button _testarFinal =
-            Aparencia.CriarBotao("Testar som", EstiloDeBotao.Secundario, "Testar som do final");
-        private readonly Button _adicionarSom = Aparencia.CriarBotao(TextoDeAdicionar, EstiloDeBotao.Primario);
+            Aparencia.CriarBotao(Textos.TestarSom, EstiloDeBotao.Secundario, Textos.LeitorTestarFinal);
+        private readonly Button _adicionarSom = Aparencia.CriarBotao(Textos.AdicionarSom, EstiloDeBotao.Primario);
         private readonly Label _forasDoPreFinal = CriarAviso("HorariosForaDoPreFinal");
         private readonly Label _forasDoFinal = CriarAviso("HorariosForaDoFinal");
         private readonly Label _situacaoDoSom = CriarExplicacao(string.Empty);
         private readonly BarraDeVolume _volume = new BarraDeVolume
         {
-            AccessibleName = "Volume da música",
+            AccessibleName = Textos.VolumeDaMusica,
             Maximo = ConfiguracaoDeAudio.VolumeMaximo,
             Size = new Size(350, 32),
             Margin = new Padding(0, 6, 10, 3)
@@ -57,8 +56,8 @@ namespace PadelAlarm.Desktop.Telas
         };
 
         private readonly Label _situacaoDoVolume = CriarExplicacao(string.Empty);
-        private readonly ComboBox _saidaDaMusica = CriarLista("Saída da música");
-        private readonly ComboBox _saidaDoBip = CriarLista("Saída dos bips");
+        private readonly ComboBox _saidaDaMusica = CriarLista(Textos.LeitorSaidaDaMusica);
+        private readonly ComboBox _saidaDoBip = CriarLista(Textos.LeitorSaidaDosBips);
         private readonly Label _efeitoDasSaidas = CriarExplicacao(string.Empty);
         private readonly GravacaoAdiada _gravacaoDosMinutos;
         private readonly GravacaoAdiada _gravacaoDoVolume;
@@ -143,7 +142,7 @@ namespace PadelAlarm.Desktop.Telas
                 _atualizando = false;
             }
 
-            _valorDoVolume.Text = _volume.Valor + "%";
+            _valorDoVolume.Text = Modelo.Preencher(Textos.VolumeEmPorcentagem, _volume.Valor);
             DescreverSaidas(audio);
             DescreverHorariosProprios(_configuracaoService.Atual.Grade.Horarios);
         }
@@ -190,7 +189,7 @@ namespace PadelAlarm.Desktop.Telas
 
             _situacaoDoSom.Text = string.Empty;
             _adicionarSom.Enabled = false;
-            _adicionarSom.Text = "Conferindo o arquivo...";
+            _adicionarSom.Text = Textos.ConferindoArquivo;
             try
             {
                 ResultadoDoCadastroDeSom resultado =
@@ -209,14 +208,14 @@ namespace PadelAlarm.Desktop.Telas
             {
                 if (!IsDisposed)
                 {
-                    Mensageiro.Informar("O som não foi adicionado. " + DescricaoDeErro.Descrever(falha));
+                    Mensageiro.Informar(Modelo.Preencher(Textos.SomNaoAdicionado, DescricaoDeErro.Descrever(falha)));
                 }
             }
             finally
             {
                 if (!IsDisposed)
                 {
-                    _adicionarSom.Text = TextoDeAdicionar;
+                    _adicionarSom.Text = Textos.AdicionarSom;
                     _adicionarSom.Enabled = true;
                 }
             }
@@ -256,7 +255,7 @@ namespace PadelAlarm.Desktop.Telas
             {
                 if (!IsDisposed)
                 {
-                    Mensageiro.Informar("O som não tocou. " + DescricaoDeErro.Descrever(falha));
+                    Mensageiro.Informar(Modelo.Preencher(Textos.SomNaoTocou, DescricaoDeErro.Descrever(falha)));
                 }
             }
             finally
@@ -386,7 +385,7 @@ namespace PadelAlarm.Desktop.Telas
 
         private void MontarTela()
         {
-            Button atualizarListas = Aparencia.CriarBotao("Procurar sons e saídas de novo");
+            Button atualizarListas = Aparencia.CriarBotao(Textos.ProcurarSonsESaidas);
             atualizarListas.Click += (remetente, argumentos) => SeEditando(RecarregarListas);
             _valorDoVolume.Name = "ValorDoVolume";
             _situacaoDoVolume.Name = "SituacaoDoVolume";
@@ -402,44 +401,41 @@ namespace PadelAlarm.Desktop.Telas
             };
             colunas.Controls.Add(CriarColuna(
                 CriarSecao(
-                    "Pré-final de quadra",
-                    "Aviso antecipado, alguns minutos antes de o horário acabar.",
+                    Textos.SecaoPreFinal,
+                    Textos.SecaoPreFinalExplicacao,
                     _preFinalLigado,
                     CampoDeMinutos.CriarLinha(_minutos),
                     _forasDoPreFinal,
                     CriarLinha(_somPreFinal, _testarPreFinal)),
                 CriarSecao(
-                    "Final de quadra",
-                    "Toca na hora exata em que o horário acaba.",
+                    Textos.SecaoFinal,
+                    Textos.SecaoFinalExplicacao,
                     _finalLigado,
                     _forasDoFinal,
                     CriarLinha(_somFinal, _testarFinal)),
                 CriarSecao(
-                    "Seus sons",
-                    "Escolha um arquivo WAV ou MP3 de até 30 segundos e 10 MB. Ele é copiado para "
-                        + _caminhos.PastaSons + ", então o pendrive pode sair depois.",
+                    Textos.SecaoSeusSons,
+                    Modelo.Preencher(Textos.SecaoSeusSonsExplicacao, _caminhos.PastaSons),
                     CriarLinha(_adicionarSom, atualizarListas),
                     _situacaoDoSom)));
             colunas.Controls.Add(CriarColuna(
                 CriarSecao(
-                    "Volume da música",
-                    "Controla só o Chrome; o volume geral do Windows não muda.",
+                    Textos.VolumeDaMusica,
+                    Textos.SecaoVolumeExplicacao,
                     CriarLinha(_volume, _valorDoVolume),
                     _situacaoDoVolume),
                 CriarSecao(
-                    "Saídas de som",
-                    "Por onde sai a música e por onde saem os bips.",
-                    new Label { Text = "Saída em que a música do Chrome está tocando:", AutoSize = true },
+                    Textos.SecaoSaidas,
+                    Textos.SecaoSaidasExplicacao,
+                    new Label { Text = Textos.SaidaDaMusica, AutoSize = true },
                     _saidaDaMusica,
                     CriarExplicacao(
-                        "Esta opção NÃO muda a música de saída: só diz ao PadelAlarm onde procurar o Chrome. "
-                        + "O Chrome toca na saída padrão do Windows."),
-                    new Label { Text = "Saída dos bips:", AutoSize = true, Margin = new Padding(3, 8, 3, 0) },
+                        Textos.SaidaDaMusicaExplicacao),
+                    new Label { Text = Textos.SaidaDosBips, AutoSize = true, Margin = new Padding(3, 8, 3, 0) },
                     _saidaDoBip,
                     _efeitoDasSaidas),
                 CriarExplicacao(
-                    "O teste de som abaixa a música e toca de verdade, igual ao bip. As alterações desta tela são "
-                    + "salvas sozinhas.")));
+                    Textos.ConfiguracaoExplicacao)));
             Controls.Add(colunas);
         }
 
@@ -526,7 +522,7 @@ namespace PadelAlarm.Desktop.Telas
             ResultadoDoCadastroDeSom existente)
         {
             int? escolha = Mensageiro.Escolher(
-                existente.Mensagem, "Guardar como " + existente.NomeSugerido, "Substituir");
+                existente.Mensagem, Modelo.Preencher(Textos.GuardarSomComo, existente.NomeSugerido), Textos.SubstituirSom);
             if (!escolha.HasValue || !ModoEdicao.Ligado)
             {
                 return null;
@@ -545,8 +541,7 @@ namespace PadelAlarm.Desktop.Telas
             }
 
             RecarregarListas();
-            _situacaoDoSom.Text = "Som " + resultado.Nome
-                + " adicionado. Ele já está nas listas: escolha e clique em \"Testar som\".";
+            _situacaoDoSom.Text = Modelo.Preencher(Textos.SomAdicionado, resultado.Nome);
         }
 
         private void MudarSaidaDaMusica()
@@ -567,7 +562,7 @@ namespace PadelAlarm.Desktop.Telas
                 return;
             }
 
-            _valorDoVolume.Text = _volume.Valor + "%";
+            _valorDoVolume.Text = Modelo.Preencher(Textos.VolumeEmPorcentagem, _volume.Valor);
             _gravacaoDoVolume.Agendar();
             AplicarNoChrome(_volume.Valor);
         }
@@ -578,7 +573,7 @@ namespace PadelAlarm.Desktop.Telas
                 _configuracaoService.Atual.Audio.DispositivoMusicaId, volume);
             _situacaoDoVolume.Text = aplicado
                 ? string.Empty
-                : "O Chrome não está tocando nesta saída agora. O volume entra quando a música começar.";
+                : Textos.VolumeSemMusica;
         }
 
         private void GravarMinutos()
@@ -624,7 +619,7 @@ namespace PadelAlarm.Desktop.Telas
                 lista,
                 _sons.Select(nome => new OpcaoDeLista(nome, nome)).ToList(),
                 som,
-                string.IsNullOrEmpty(som) ? "(escolha um som)" : som + " (arquivo não encontrado)");
+                string.IsNullOrEmpty(som) ? Textos.EscolhaUmSom : Modelo.Preencher(Textos.SomArquivoNaoEncontrado, som));
         }
 
         private void PreencherDispositivos(ComboBox lista, string dispositivoId)
@@ -632,10 +627,12 @@ namespace PadelAlarm.Desktop.Telas
             DispositivoDeSaida padrao = _dispositivos.FirstOrDefault(dispositivo => dispositivo.Padrao);
             List<OpcaoDeLista> opcoes = new List<OpcaoDeLista>
             {
-                new OpcaoDeLista(null, "Padrão do Windows" + (padrao == null ? string.Empty : " (" + padrao.Nome + ")"))
+                new OpcaoDeLista(null, padrao == null
+                    ? Textos.SaidaPadrao
+                    : Modelo.Preencher(Textos.SaidaPadraoComNome, padrao.Nome))
             };
             opcoes.AddRange(_dispositivos.Select(dispositivo => new OpcaoDeLista(dispositivo.Id, dispositivo.Nome)));
-            Selecionar(lista, opcoes, dispositivoId, "Saída desconectada (usando a padrão do Windows)");
+            Selecionar(lista, opcoes, dispositivoId, Textos.SaidaDesconectada);
         }
 
         internal string HorariosForaDoPreFinal
@@ -660,12 +657,8 @@ namespace PadelAlarm.Desktop.Telas
 
         private static void MostrarForas(Label aviso, int quantidade, int total)
         {
-            string horarios = total == 1 ? " horário tem" : " horários têm";
-            aviso.Text = quantidade == 0
-                ? string.Empty
-                : quantidade + " de " + total + horarios
-                    + " ajuste próprio deste bip e não seguem tudo o que está aqui. Para seguir, clique em "
-                    + "\"Voltar ao padrão global\" na aba Cadastro de horários.";
+            string modelo = total == 1 ? Textos.HorarioForaDoPadrao : Textos.HorariosForaDoPadrao;
+            aviso.Text = quantidade == 0 ? string.Empty : Modelo.Preencher(modelo, quantidade, total);
             aviso.Visible = quantidade > 0;
         }
 
@@ -675,8 +668,8 @@ namespace PadelAlarm.Desktop.Telas
                 ObterSaidaEmUso(audio.DispositivoMusicaId), ObterSaidaEmUso(audio.DispositivoBipId));
             _efeitoDasSaidas.ForeColor = mesmaSaida ? Aparencia.TextoSecundario : Aparencia.TextoDeAviso;
             _efeitoDasSaidas.Text = mesmaSaida
-                ? "Mesma saída nos dois: a música abaixa sozinha na hora do bip."
-                : "Saídas diferentes: a música NÃO abaixa na hora do bip.";
+                ? Textos.SaidasIguais
+                : Textos.SaidasDiferentes;
         }
 
         /// <summary>So para o texto da tela; quem decide de verdade e o IAudioService, na hora do bip.</summary>
@@ -691,7 +684,7 @@ namespace PadelAlarm.Desktop.Telas
         {
             _testarPreFinal.Enabled = habilitado;
             _testarFinal.Enabled = habilitado;
-            _testarPreFinal.Text = habilitado ? "Testar som" : "Tocando...";
+            _testarPreFinal.Text = habilitado ? Textos.TestarSom : Textos.TocandoSom;
             _testarFinal.Text = _testarPreFinal.Text;
         }
     }

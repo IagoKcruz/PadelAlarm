@@ -42,7 +42,7 @@ namespace PadelAlarm.Desktop.Telas
             string situacao = partes.Groups[2].Value;
             return new LinhaDoLog(
                 partes.Groups[1].Value,
-                situacao == "NAO TOCOU" ? "NÃO TOCOU" : situacao,
+                situacao == "NAO TOCOU" ? Textos.RegistroNaoTocou : situacao,
                 partes.Groups[3].Value);
         }
     }

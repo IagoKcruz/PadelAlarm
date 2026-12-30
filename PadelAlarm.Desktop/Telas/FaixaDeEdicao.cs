@@ -7,8 +7,6 @@ namespace PadelAlarm.Desktop.Telas
     /// <summary>Aviso do Modo Edicao, em cima de todas as abas, com o resultado da ultima acao ao lado.</summary>
     internal sealed class FaixaDeEdicao : TableLayoutPanel
     {
-        private const string TextoSemResultado = "Cada clique muda a configuração. Desligue quando terminar.";
-
         private readonly Label _resultado;
 
         public FaixaDeEdicao()
@@ -22,12 +20,12 @@ namespace PadelAlarm.Desktop.Telas
             ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             Name = "FaixaDeEdicao";
-            AccessibleName = "Aviso do Modo Edição";
+            AccessibleName = Textos.LeitorAvisoDeEdicao;
 
             Label titulo = new Label
             {
                 Name = "AvisoDeEdicaoLigada",
-                Text = "MODO EDIÇÃO LIGADO",
+                Text = Textos.EdicaoLigada,
                 AutoSize = true,
                 Font = Aparencia.CriarFonteForte(11F),
                 Anchor = AnchorStyles.Left,
@@ -38,7 +36,7 @@ namespace PadelAlarm.Desktop.Telas
             _resultado = new Label
             {
                 Name = "ResultadoDaAcao",
-                Text = TextoSemResultado,
+                Text = Textos.EdicaoSemResultado,
                 AutoSize = true,
                 Anchor = AnchorStyles.Left,
                 Margin = new Padding(0)
@@ -49,7 +47,7 @@ namespace PadelAlarm.Desktop.Telas
 
         public void Mostrar(string resultado)
         {
-            _resultado.Text = string.IsNullOrEmpty(resultado) ? TextoSemResultado : resultado;
+            _resultado.Text = string.IsNullOrEmpty(resultado) ? Textos.EdicaoSemResultado : resultado;
         }
     }
 }

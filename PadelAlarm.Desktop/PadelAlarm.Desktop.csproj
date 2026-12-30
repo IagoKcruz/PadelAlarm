@@ -5,7 +5,20 @@
     <OutputType>WinExe</OutputType>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Textos so neste idioma: sem pasta de idioma e sem depender do idioma do Windows -->
+    <NeutralLanguage>pt-BR</NeutralLanguage>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Gera a classe Textos em obj. So com o Generator, o dotnet build nao cria a classe -->
+    <EmbeddedResource Update="Textos.resx">
+      <Generator>MSBuild:Compile</Generator>
+      <StronglyTypedFileName>$(IntermediateOutputPath)Textos.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>PadelAlarm.Desktop</StronglyTypedNamespace>
+      <StronglyTypedClassName>Textos</StronglyTypedClassName>
+    </EmbeddedResource>
+  </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="PadelAlarm.Tests" />

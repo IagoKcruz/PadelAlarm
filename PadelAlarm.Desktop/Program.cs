@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using System.Windows.Forms;
 using Microsoft.Extensions.DependencyInjection;
 using PadelAlarm.Core.Application;
@@ -12,12 +11,6 @@ namespace PadelAlarm.Desktop
 {
     internal static class Program
     {
-        private const string AvisoDeOutraCopia =
-            "O PadelAlarm já está aberto em outro usuário do Windows ou em outra pasta deste computador. Use "
-            + "\"Desligar programa\" nele antes de abrir este.";
-
-        private const string RegistroDaPasta = "Programa aberto. A grade, os sons e o registro ficam em {0}.";
-
         [STAThread]
         private static void Main()
         {
@@ -28,7 +21,7 @@ namespace PadelAlarm.Desktop
             if (!Abrir())
             {
                 // Ja sem trava nenhuma: esta mensagem pode ficar aberta por horas.
-                new Mensageiro().Informar(AvisoDeOutraCopia);
+                new Mensageiro().Informar(Textos.OutraCopiaAberta);
             }
         }
 
@@ -69,16 +62,16 @@ namespace PadelAlarm.Desktop
                 // Um erro de tela nao pode derrubar o processo, senao ninguem mais ouve bip nenhum.
                 Application.ThreadException += (remetente, argumentos) =>
                 {
-                    registro.RegistrarFalha("Erro na tela: " + argumentos.Exception.Message);
+                    registro.RegistrarFalha(Modelo.Preencher(Textos.RegistroErroNaTela, argumentos.Exception.Message));
                     mensageiro.Informar(DescricaoDeErro.Descrever(argumentos.Exception));
                 };
                 AppDomain.CurrentDomain.UnhandledException += (remetente, argumentos) =>
-                    registro.RegistrarFalha("Erro que encerrou o programa: " + argumentos.ExceptionObject);
+                    registro.RegistrarFalha(Modelo.Preencher(Textos.RegistroErroFatal, argumentos.ExceptionObject));
 
                 // Na instalacao comum esta linha so encheria a aba "Registro de bips".
                 if (caminhos.PastaBase != AppDomain.CurrentDomain.BaseDirectory)
                 {
-                    registro.RegistrarAviso(string.Format(CultureInfo.CurrentCulture, RegistroDaPasta, caminhos.PastaBase));
+                    registro.RegistrarAviso(Modelo.Preencher(Textos.RegistroDaPastaEmUso, caminhos.PastaBase));
                 }
 
                 foreach (string aviso in caminhos.Avisos)

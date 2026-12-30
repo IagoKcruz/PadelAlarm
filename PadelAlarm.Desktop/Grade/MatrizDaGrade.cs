@@ -33,6 +33,16 @@ namespace PadelAlarm.Desktop.Grade
             ElementoDaMatriz.BipPreFinal
         };
 
+        // Guardados aqui para a pintura nao ler recurso.
+        private static readonly string TextoSemHorarios = Textos.GradeSemHorarios;
+        private static readonly string TituloDosHorarios = Textos.GradeColunaHorario;
+        private static readonly string ModeloDoDiaDeHoje = Textos.GradeDiaDeHoje;
+        private static readonly string TextoNaoReplicado = Textos.GradeHorarioNaoReplicado;
+        private static readonly string TextoNaoToca = Textos.GradeDiaNaoToca;
+        private static readonly string TextoEmAndamento = Textos.GradeHorarioEmAndamento;
+        private static readonly string LegendaFechado = Textos.GradeCadeadoFechado;
+        private static readonly string LegendaTemporario = Textos.GradeAlteracaoTemporaria;
+
         private readonly BarraDeRolagem _rolagem = new BarraDeRolagem { Dock = DockStyle.Right };
         private readonly ToolTip _dica = new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 };
         private Font _fonteForte;
@@ -55,8 +65,8 @@ namespace PadelAlarm.Desktop.Grade
                 true);
             BackColor = Color.White;
             Name = "Matriz";
-            AccessibleName = "Grade da semana";
-            _rolagem.AccessibleName = "Rolagem da grade";
+            AccessibleName = Textos.LeitorGrade;
+            _rolagem.AccessibleName = Textos.LeitorRolagemDaGrade;
             CriarFontes();
             _rolagem.ValorAlterado += (remetente, argumentos) => Invalidate();
             Controls.Add(_rolagem);
@@ -207,7 +217,7 @@ namespace PadelAlarm.Desktop.Grade
             {
                 TextRenderer.DrawText(
                     e.Graphics,
-                    "Nenhum horário cadastrado. Comece pela aba \"Cadastro de horários\".",
+                    TextoSemHorarios,
                     Font,
                     ClientRectangle,
                     Aparencia.TextoSecundario,
@@ -384,7 +394,7 @@ namespace PadelAlarm.Desktop.Grade
             string situacao = alvo.EhDoCabecalho
                 ? string.Empty
                 : TextoDaCelula.Descrever(ObterLinha(alvo).Estados[alvo.Dia.Value]) + "\n";
-            return situacao + (_editavel ? ObterDicaDaAcao(alvo) : "Para mudar, ligue o Modo Edição.");
+            return situacao + (_editavel ? ObterDicaDaAcao(alvo) : Textos.DicaLigarModoEdicao);
         }
 
         private string ObterDicaDaAcao(AlvoDaMatriz alvo)
@@ -396,34 +406,27 @@ namespace PadelAlarm.Desktop.Grade
                 case ElementoDaMatriz.Tarde:
                     return ObterDicaDoCabecalho(alvo);
                 case ElementoDaMatriz.Menu:
-                    return "Clique para mudar este horário só neste dia ou configurar os bips.";
+                    return Textos.DicaMenuDaCelula;
                 case ElementoDaMatriz.Cadeado:
                     return ObterMarcacao(alvo) == CheckState.Checked
-                        ? "FECHADO: fica assim toda semana.\nClique para abrir: a alteração é desfeita na hora."
-                        : "ABERTO: o que você mudar volta ao normal quando o dia acabar.\nClique para fechar e manter.";
+                        ? Textos.DicaCadeadoFechado
+                        : Textos.DicaCadeadoAberto;
                 default:
-                    return "Marcado: o bip toca. Desmarcado: não toca.";
+                    return Textos.DicaCheckBox;
             }
         }
 
         private string ObterDicaDoCabecalho(AlvoDaMatriz alvo)
         {
-            string quais = DescreverBloco(alvo.Elemento);
-            return ObterMarcacao(alvo) == CheckState.Checked
-                ? "Clique para reativar " + quais + "."
-                : "Clique para desativar " + quais + ". Horários com cadeado fechado não mudam.";
-        }
-
-        private static string DescreverBloco(ElementoDaMatriz elemento)
-        {
-            switch (elemento)
+            bool desativado = ObterMarcacao(alvo) == CheckState.Checked;
+            switch (alvo.Elemento)
             {
                 case ElementoDaMatriz.Dia:
-                    return "o dia inteiro";
+                    return desativado ? Textos.DicaReativarDia : Textos.DicaDesativarDia;
                 case ElementoDaMatriz.Manha:
-                    return "os horários que começam antes das 12:00";
+                    return desativado ? Textos.DicaReativarManha : Textos.DicaDesativarManha;
                 default:
-                    return "os horários que começam das 12:00 até antes das 18:00";
+                    return desativado ? Textos.DicaReativarTarde : Textos.DicaDesativarTarde;
             }
         }
 
@@ -442,7 +445,7 @@ namespace PadelAlarm.Desktop.Grade
                 geometria.Escalar(6), 0, geometria.LarguraDosHorarios, geometria.AlturaDoCabecalho);
             TextRenderer.DrawText(
                 graphics,
-                "Horário",
+                TituloDosHorarios,
                 _fonteForte,
                 canto,
                 Aparencia.TextoSecundario,
@@ -472,7 +475,7 @@ namespace PadelAlarm.Desktop.Grade
             Color corAtiva = hoje ? Aparencia.LigadoSobMouse : Aparencia.Texto;
             DesenharCentralizado(
                 graphics,
-                NomesDeDias.Obter(dia) + (hoje ? " · hoje" : string.Empty),
+                hoje ? Modelo.Preencher(ModeloDoDiaDeHoje, NomesDeDias.Obter(dia)) : NomesDeDias.Obter(dia),
                 _fonteForte,
                 diaDesativado ? Aparencia.TextoSecundario : corAtiva,
                 geometria.ObterNomeDoDia(dia));
@@ -532,7 +535,7 @@ namespace PadelAlarm.Desktop.Grade
                     graphics,
                     geometria,
                     semana,
-                    "Ainda não toca: falta \"Configurar para os dias da semana\", na aba Cadastro de horários");
+                    TextoNaoReplicado);
                 return;
             }
 
@@ -541,7 +544,7 @@ namespace PadelAlarm.Desktop.Grade
                 EstadoDaCelula estado = dados.Estados[dia];
                 if (estado == null)
                 {
-                    DesenharAviso(graphics, geometria, geometria.ObterFundoDaCelula(linha, dia), "não toca");
+                    DesenharAviso(graphics, geometria, geometria.ObterFundoDaCelula(linha, dia), TextoNaoToca);
                 }
                 else
                 {
@@ -604,7 +607,7 @@ namespace PadelAlarm.Desktop.Grade
                 Color.White,
                 new Rectangle(fundo.X, meio - altura, fundo.Width, altura));
             DesenharCentralizado(
-                graphics, "AGORA", _fonteForte, Color.White, new Rectangle(fundo.X, meio, fundo.Width, altura));
+                graphics, TextoEmAndamento, _fonteForte, Color.White, new Rectangle(fundo.X, meio, fundo.Width, altura));
         }
 
         private void DesenharMenu(Graphics graphics, GeometriaDaMatriz geometria, int linha, DiaDaSemana dia)
@@ -734,7 +737,7 @@ namespace PadelAlarm.Desktop.Grade
                 area.X - folga, simbolo.Bottom, area.Right + geometria.Escalar(3), area.Bottom - geometria.Escalar(5));
             DesenharCentralizado(
                 graphics,
-                estado.CadeadoFechado ? "Fechado" : "só 1 dia",
+                estado.CadeadoFechado ? LegendaFechado : LegendaTemporario,
                 _fontePequena,
                 estado.CadeadoFechado ? Aparencia.Travado : Aparencia.TextoTemporario,
                 texto);

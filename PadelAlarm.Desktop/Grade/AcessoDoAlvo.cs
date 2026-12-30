@@ -43,7 +43,7 @@ namespace PadelAlarm.Desktop.Grade
             {
                 if (Existe && _alvo.Elemento == ElementoDaMatriz.Horario)
                 {
-                    return _matriz.EstaEmAndamento(_alvo.Linha) ? "Acontecendo agora." : null;
+                    return _matriz.EstaEmAndamento(_alvo.Linha) ? Textos.LeitorAcontecendoAgora : null;
                 }
 
                 return !Existe || _alvo.Dia == null || _alvo.EhDoCabecalho
@@ -114,9 +114,9 @@ namespace PadelAlarm.Desktop.Grade
                     case AccessibleRole.StaticText:
                         return null;
                     case AccessibleRole.PushButton:
-                        return "Abrir";
+                        return Textos.Abrir;
                     default:
-                        return "Alternar";
+                        return Textos.LeitorAcaoAlternar;
                 }
             }
         }

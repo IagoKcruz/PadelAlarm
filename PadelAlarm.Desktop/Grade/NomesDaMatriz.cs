@@ -1,3 +1,5 @@
+using PadelAlarm.Core.Application;
+
 namespace PadelAlarm.Desktop.Grade
 {
     /// <summary>
@@ -10,13 +12,13 @@ namespace PadelAlarm.Desktop.Grade
         {
             if (alvo.EhDoCabecalho)
             {
-                return NomesDeDias.Obter(alvo.Dia.Value) + ", desativar " + BotaoDoCabecalho.ObterNome(alvo.Elemento);
+                return Modelo.Preencher(ObterModeloDoCabecalho(alvo.Elemento), NomesDeDias.Obter(alvo.Dia.Value));
             }
 
             string horario = matriz.ObterLinha(alvo).Horario.ToString();
             return alvo.Dia == null
-                ? "Horário " + horario
-                : NomesDeDias.Obter(alvo.Dia.Value) + " " + horario + ", " + ObterParte(alvo.Elemento);
+                ? Modelo.Preencher(Textos.LeitorHorario, horario)
+                : Modelo.Preencher(ObterModeloDaCelula(alvo.Elemento), NomesDeDias.Obter(alvo.Dia.Value), horario);
         }
 
         /// <summary>Ex.: "Terca-3-Cadeado", em que 3 e o id do horario, ou "Terca-Manha" no cabecalho.</summary>
@@ -27,20 +29,33 @@ namespace PadelAlarm.Desktop.Grade
                 + alvo.Elemento;
         }
 
-        private static string ObterParte(ElementoDaMatriz elemento)
+        private static string ObterModeloDoCabecalho(ElementoDaMatriz elemento)
+        {
+            switch (elemento)
+            {
+                case ElementoDaMatriz.Manha:
+                    return Textos.LeitorDesativarManha;
+                case ElementoDaMatriz.Tarde:
+                    return Textos.LeitorDesativarTarde;
+                default:
+                    return Textos.LeitorDesativarDia;
+            }
+        }
+
+        private static string ObterModeloDaCelula(ElementoDaMatriz elemento)
         {
             switch (elemento)
             {
                 case ElementoDaMatriz.TodosOsBips:
-                    return "todos os bips";
+                    return Textos.LeitorCelulaTodosOsBips;
                 case ElementoDaMatriz.BipFinal:
-                    return "bip final";
+                    return Textos.LeitorCelulaBipFinal;
                 case ElementoDaMatriz.BipPreFinal:
-                    return "bip pré-final";
+                    return Textos.LeitorCelulaBipPreFinal;
                 case ElementoDaMatriz.Cadeado:
-                    return "cadeado";
+                    return Textos.LeitorCelulaCadeado;
                 default:
-                    return "opções";
+                    return Textos.LeitorCelulaOpcoes;
             }
         }
     }

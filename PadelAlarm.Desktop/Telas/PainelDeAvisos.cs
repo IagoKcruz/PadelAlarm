@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using PadelAlarm.Core.Application;
 using PadelAlarm.Desktop.Desenho;
 
 namespace PadelAlarm.Desktop.Telas
@@ -23,7 +24,8 @@ namespace PadelAlarm.Desktop.Telas
 
         public void Mostrar(IReadOnlyList<string> avisos)
         {
-            _texto.Text = string.Join(Environment.NewLine, avisos.Select(aviso => "•  " + aviso));
+            _texto.Text = string.Join(
+                Environment.NewLine, avisos.Select(aviso => Modelo.Preencher(Textos.AvisoComMarcador, aviso)));
             Visible = avisos.Count > 0;
             AjustarAltura();
         }

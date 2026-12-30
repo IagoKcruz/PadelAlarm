@@ -32,8 +32,8 @@ namespace PadelAlarm.Desktop.Grade
             }
 
             AdicionarHorariosSemDias(avisos, configuracao.Grade);
-            AdicionarSomAusente(avisos, "pré-final", configuracao.PadraoGlobal.SomPreFinal, sons, pastaSons);
-            AdicionarSomAusente(avisos, "final", configuracao.PadraoGlobal.SomFinal, sons, pastaSons);
+            AdicionarSomAusente(avisos, TipoBip.PreFinal, configuracao.PadraoGlobal.SomPreFinal, sons, pastaSons);
+            AdicionarSomAusente(avisos, TipoBip.Final, configuracao.PadraoGlobal.SomFinal, sons, pastaSons);
             AdicionarPreFinalQueNaoCabe(avisos, configuracao, agora);
             return avisos;
         }
@@ -44,25 +44,29 @@ namespace PadelAlarm.Desktop.Grade
                 .Count(horario => Calendario.DiasDaSemana.Any(dia => grade.ObterCelula(horario.Id, dia) == null));
             if (quantidade > 0)
             {
-                avisos.Add((quantidade == 1 ? "1 horário ainda não toca" : quantidade + " horários ainda não tocam")
-                    + ": clique em \"Configurar para os dias da semana\", na aba Cadastro de horários.");
+                avisos.Add(quantidade == 1
+                    ? Textos.AvisoUmHorarioNaoReplicado
+                    : Modelo.Preencher(Textos.AvisoHorariosNaoReplicados, quantidade));
             }
         }
 
         private static void AdicionarSomAusente(
             List<string> avisos,
-            string bip,
+            TipoBip bip,
             string som,
             IReadOnlyList<string> sons,
             string pastaSons)
         {
             if (string.IsNullOrEmpty(som))
             {
-                avisos.Add("O bip " + bip + " não vai tocar: nenhum som foi escolhido.");
+                avisos.Add(bip == TipoBip.PreFinal ? Textos.AvisoPreFinalSemSom : Textos.AvisoFinalSemSom);
             }
             else if (!sons.Contains(som, StringComparer.OrdinalIgnoreCase))
             {
-                avisos.Add("O bip " + bip + " não vai tocar: o arquivo " + som + " não está em " + pastaSons + ".");
+                avisos.Add(Modelo.Preencher(
+                    bip == TipoBip.PreFinal ? Textos.AvisoSomDoPreFinalAusente : Textos.AvisoSomDoFinalAusente,
+                    som,
+                    pastaSons));
             }
         }
 
@@ -78,11 +82,9 @@ namespace PadelAlarm.Desktop.Grade
                 .ToList();
             if (afetados.Count > 0)
             {
-                avisos.Add("O pré-final não toca em "
-                    + (afetados.Count > MaximoDeHorariosListados
-                        ? afetados.Count + " horários"
-                        : string.Join(", ", afetados))
-                    + ": os minutos de antecedência são iguais ou maiores que a duração do horário.");
+                avisos.Add(afetados.Count > MaximoDeHorariosListados
+                    ? Modelo.Preencher(Textos.AvisoPreFinalNaoCabeEmVarios, afetados.Count)
+                    : Modelo.Preencher(Textos.AvisoPreFinalNaoCabe, string.Join(", ", afetados)));
             }
         }
 

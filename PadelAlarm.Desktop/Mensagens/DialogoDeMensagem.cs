@@ -10,7 +10,7 @@ namespace PadelAlarm.Desktop.Mensagens
         public DialogoDeMensagem(string texto, bool permiteCancelar, params string[] opcoes)
         {
             SuspendLayout();
-            Text = "PadelAlarm";
+            Text = Textos.NomeDoApp;
             Conteudo.Controls.Add(new Label
             {
                 Name = "TextoDaMensagem",
@@ -33,7 +33,7 @@ namespace PadelAlarm.Desktop.Mensagens
 
             if (permiteCancelar)
             {
-                CancelButton = AdicionarBotao("Cancelar", Close);
+                CancelButton = AdicionarBotao(Textos.Cancelar, Close);
             }
 
             ResumeLayout(true);

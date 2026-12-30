@@ -14,70 +14,64 @@ namespace PadelAlarm.Desktop.Telas
             List<string> mudancas = new List<string>();
             if (alteracao.FinalLigado.HasValue)
             {
-                mudancas.Add("bip final " + DescreverLigado(alteracao.FinalLigado.Value));
+                mudancas.Add(alteracao.FinalLigado.Value ? Textos.MudancaFinalLigado : Textos.MudancaFinalDesligado);
             }
 
             if (alteracao.PreFinalLigado.HasValue)
             {
-                mudancas.Add("bip pré-final " + DescreverLigado(alteracao.PreFinalLigado.Value));
+                mudancas.Add(alteracao.PreFinalLigado.Value
+                    ? Textos.MudancaPreFinalLigado
+                    : Textos.MudancaPreFinalDesligado);
             }
 
             if (alteracao.MinutosPreFinal.HasValue)
             {
-                mudancas.Add("pré-final " + alteracao.MinutosPreFinal
-                    + (alteracao.MinutosPreFinal == 1 ? " minuto" : " minutos") + " antes do fim");
+                mudancas.Add(alteracao.MinutosPreFinal == 1
+                    ? Textos.MudancaUmMinuto
+                    : Modelo.Preencher(Textos.MudancaMinutos, alteracao.MinutosPreFinal));
             }
 
             if (mudancas.Count == 0)
             {
-                return "Nada foi mudado ainda.";
+                return Textos.MudancaNenhuma;
             }
 
             string lista = mudancas.Count == 1
                 ? mudancas[0]
-                : string.Join(", ", mudancas.Take(mudancas.Count - 1)) + " e " + mudancas.Last();
-            return "Vai aplicar: " + lista + "." + (mudancas.Count == 3
-                ? string.Empty
-                : " O resto fica como está em cada célula.");
+                : Modelo.Preencher(
+                    Textos.MudancasComAUltima, string.Join(", ", mudancas.Take(mudancas.Count - 1)), mudancas.Last());
+            return Modelo.Preencher(mudancas.Count == 3 ? Textos.VaiAplicarTudo : Textos.VaiAplicarParte, lista);
         }
 
         public static string DescreverOnde(AlteracaoDeBip alteracao, Horario molde, EstadoDaCelula celula, DiaDaSemana dia)
         {
             if (alteracao.AplicarEmTodaAGrade)
             {
-                return "Onde: em TODOS os horários, de segunda a domingo, inclusive nas células com cadeado fechado.";
+                return Textos.OndeEmTodaAGrade;
             }
 
             if (alteracao.AplicarEmTodosOsDias)
             {
-                return "Onde: no horário " + molde + ", de segunda a domingo, inclusive nas células com cadeado fechado.";
+                return Modelo.Preencher(Textos.OndeNaLinha, molde);
             }
 
-            return "Onde: só " + NomesDeDias.ObterComPreposicao(dia) + ", " + celula.Horario + "."
-                + DescreverDuracao(alteracao, celula);
-        }
-
-        private static string DescreverLigado(bool ligado)
-        {
-            return ligado ? "ligado" : "desligado";
-        }
-
-        private static string DescreverDuracao(AlteracaoDeBip alteracao, EstadoDaCelula celula)
-        {
-            string duracao = string.Empty;
+            List<string> frases = new List<string>
+            {
+                Modelo.Preencher(Textos.OndeSoNaCelula, NomesDeDias.ObterComPreposicao(dia), celula.Horario)
+            };
             if (alteracao.FinalLigado.HasValue || alteracao.PreFinalLigado.HasValue)
             {
-                duracao += celula.CadeadoFechado
-                    ? " Os bips ficam assim até você abrir o cadeado."
-                    : " Os bips voltam ao normal quando o dia acabar (cadeado aberto).";
+                frases.Add(celula.CadeadoFechado
+                    ? Textos.DuracaoComCadeadoFechado
+                    : Textos.DuracaoComCadeadoAberto);
             }
 
             if (alteracao.MinutosPreFinal.HasValue)
             {
-                duracao += " Os minutos valem toda semana, até \"Voltar ao molde\".";
+                frases.Add(Textos.DuracaoDosMinutos);
             }
 
-            return duracao;
+            return string.Join(" ", frases);
         }
     }
 }

@@ -9,7 +9,7 @@ namespace PadelAlarm.Desktop.Mensagens
     {
         public void Informar(string texto)
         {
-            using (DialogoDeMensagem dialogo = new DialogoDeMensagem(texto, false, "OK"))
+            using (DialogoDeMensagem dialogo = new DialogoDeMensagem(texto, false, Textos.Ok))
             {
                 Mostrar(dialogo);
             }

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using PadelAlarm.Core.Application;
 using PadelAlarm.Core.Domain;
 using PadelAlarm.Desktop.Grade;
 
@@ -19,21 +20,22 @@ namespace PadelAlarm.Desktop.Mensagens
             MinutosNaoCabemException minutos = falha as MinutosNaoCabemException;
             if (minutos != null)
             {
-                return "Os minutos do pré-final devem ser menores que a duração do horário " + minutos.Horario
-                    + DescreverDia(minutos.Dia) + ".";
+                return Modelo.Preencher(
+                    Textos.ErroMinutosNaoCabem, DescreverHorario(minutos.Horario, minutos.Dia));
             }
 
             FileNotFoundException ausente = falha as FileNotFoundException;
             if (ausente != null)
             {
-                return "O arquivo \"" + Path.GetFileName(ausente.FileName) + "\" não está na pasta de sons ("
-                    + Path.GetDirectoryName(ausente.FileName) + "). Copie o arquivo para lá ou escolha outro som.";
+                return Modelo.Preencher(
+                    Textos.ErroArquivoForaDaPasta,
+                    Path.GetFileName(ausente.FileName),
+                    Path.GetDirectoryName(ausente.FileName));
             }
 
             if (falha is IOException || falha is UnauthorizedAccessException)
             {
-                return "Não foi possível acessar o arquivo. Se ele estiver aberto em outro programa, feche e tente de novo."
-                    + Environment.NewLine + Environment.NewLine + falha.Message;
+                return Textos.ErroArquivoInacessivel + Environment.NewLine + Environment.NewLine + falha.Message;
             }
 
             return falha is ArgumentException ? ObterPrimeiraLinha(falha.Message) : falha.Message;
@@ -41,14 +43,17 @@ namespace PadelAlarm.Desktop.Mensagens
 
         public static string DescreverConflito(ConflitoDeHorario conflito)
         {
-            return "O horário " + conflito.Horario + DescreverDia(conflito.Dia)
-                + " bate com o horário " + conflito.Conflito + DescreverDia(conflito.DiaDoConflito)
-                + ", que já está cadastrado. Os horários não podem se sobrepor.";
+            return Modelo.Preencher(
+                Textos.ErroHorarioSobreposto,
+                DescreverHorario(conflito.Horario, conflito.Dia),
+                DescreverHorario(conflito.Conflito, conflito.DiaDoConflito));
         }
 
-        private static string DescreverDia(DiaDaSemana? dia)
+        private static string DescreverHorario(Horario horario, DiaDaSemana? dia)
         {
-            return dia.HasValue ? " de " + NomesDeDias.Obter(dia.Value).ToLowerInvariant() : string.Empty;
+            return dia.HasValue
+                ? Modelo.Preencher(Textos.HorarioDeUmDia, horario, NomesDeDias.Obter(dia.Value).ToLowerInvariant())
+                : horario.ToString();
         }
 
         private static string ObterPrimeiraLinha(string mensagem)

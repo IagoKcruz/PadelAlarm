@@ -32,9 +32,9 @@ namespace PadelAlarm.Desktop.Telas
             _configuracaoService = configuracaoService;
             _relogio = relogio;
 
-            Botao adicionar = Aparencia.CriarBotao("Adicionar horário", EstiloDeBotao.Primario);
+            Botao adicionar = Aparencia.CriarBotao(Textos.AdicionarHorario, EstiloDeBotao.Primario);
             adicionar.Click += (remetente, argumentos) => SeEditando(() => AbrirCadastro(null));
-            Botao replicar = Aparencia.CriarBotao("Configurar para os dias da semana");
+            Botao replicar = Aparencia.CriarBotao(Textos.ConfigurarParaOsDias);
             replicar.Click += (remetente, argumentos) => ReplicarParaSemana();
 
             FlowLayoutPanel barra = new FlowLayoutPanel
@@ -47,7 +47,7 @@ namespace PadelAlarm.Desktop.Telas
             barra.Controls.Add(replicar);
             barra.Controls.Add(new Label
             {
-                Text = "Esta lista é o molde da semana. Para mudar um dia só, use os 3 pontinhos na aba Grade.",
+                Text = Textos.CadastroExplicacao,
                 AutoSize = true,
                 Anchor = AnchorStyles.Left,
                 ForeColor = Aparencia.TextoSecundario,
@@ -55,11 +55,11 @@ namespace PadelAlarm.Desktop.Telas
             });
 
             _lista.Name = "ListaDeHorarios";
-            _lista.AccessibleName = "Horários cadastrados";
+            _lista.AccessibleName = Textos.LeitorHorariosCadastrados;
             _vazio = new Label
             {
                 Name = "ListaVazia",
-                Text = "Nenhum horário cadastrado. Ligue o Modo Edição e clique em \"Adicionar horário\".",
+                Text = Textos.CadastroVazio,
                 AutoSize = true,
                 ForeColor = Aparencia.TextoSecundario,
                 Location = new Point(8, 12)
@@ -107,8 +107,8 @@ namespace PadelAlarm.Desktop.Telas
                 if (Tentar(_gradeService.ReplicarParaSemana))
                 {
                     MostrarResultado(_configuracaoService.Atual.Grade.Horarios.Count == 0
-                        ? "Cadastre os horários primeiro."
-                        : "Horários configurados de segunda a domingo.");
+                        ? Textos.CadastreHorariosPrimeiro
+                        : Textos.HorariosConfigurados);
                 }
             });
         }
@@ -119,7 +119,7 @@ namespace PadelAlarm.Desktop.Telas
             {
                 if (Tentar(() => _gradeService.RestaurarPadraoDoHorario(horario.Id)))
                 {
-                    MostrarResultado("Horário " + horario + " segue o padrão global.");
+                    MostrarResultado(Modelo.Preencher(Textos.HorarioSeguePadraoGlobal, horario));
                 }
             });
         }
@@ -129,12 +129,12 @@ namespace PadelAlarm.Desktop.Telas
             SeEditando(() =>
             {
                 bool confirmado = Mensageiro.Confirmar(
-                    "Remover o horário " + horario + " de todos os dias? Os bips dele deixam de tocar.", "Remover");
+                    Modelo.Preencher(Textos.PerguntaRemoverHorario, horario), Textos.Remover);
 
                 // De novo: a janela pode ter ido para a bandeja com a pergunta aberta.
                 if (confirmado && ModoEdicao.Ligado && Tentar(() => _gradeService.RemoverHorario(horario.Id)))
                 {
-                    MostrarResultado("Horário " + horario + " removido.");
+                    MostrarResultado(Modelo.Preencher(Textos.HorarioRemovido, horario));
                 }
             });
         }
@@ -206,8 +206,8 @@ namespace PadelAlarm.Desktop.Telas
                 if (dialogo.Gravou)
                 {
                     MostrarResultado(horario == null
-                        ? "Horários adicionados. Falta clicar em \"Configurar para os dias da semana\"."
-                        : "Horário alterado.");
+                        ? Textos.HorariosAdicionados
+                        : Textos.HorarioAlterado);
                 }
             }
         }

@@ -6,6 +6,11 @@ namespace PadelAlarm.Desktop.Grade
     /// <summary>Os 3 checkboxes da celula: marcado significa que o bip toca.</summary>
     internal static class MarcacaoDaCelula
     {
+        // Guardados aqui porque a grade pede os rotulos a cada pintura.
+        private static readonly string RotuloFinal = Textos.CheckBoxFinal;
+        private static readonly string RotuloPreFinal = Textos.CheckBoxPreFinal;
+        private static readonly string RotuloTodos = Textos.CheckBoxTodos;
+
         public static CheckState Obter(ElementoDaMatriz elemento, ConfiguracaoBip configuracao)
         {
             switch (elemento)
@@ -29,11 +34,11 @@ namespace PadelAlarm.Desktop.Grade
             switch (elemento)
             {
                 case ElementoDaMatriz.BipFinal:
-                    return "Final";
+                    return RotuloFinal;
                 case ElementoDaMatriz.BipPreFinal:
-                    return "Pré-final";
+                    return RotuloPreFinal;
                 default:
-                    return "Todos";
+                    return RotuloTodos;
             }
         }
     }

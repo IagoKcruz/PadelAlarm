@@ -61,13 +61,13 @@ namespace PadelAlarm.Desktop.Bandeja
             _janela.PausaSolicitada += (remetente, argumentos) => AlternarPausa();
             _janela.SessaoEncerrada += (remetente, argumentos) => Encerrar();
 
-            ToolStripItem abrir = _menu.Items.Add("Abrir", null, (remetente, argumentos) => _janela.Abrir());
+            ToolStripItem abrir = _menu.Items.Add(Textos.Abrir, null, (remetente, argumentos) => _janela.Abrir());
             abrir.Font = new Font(abrir.Font, FontStyle.Bold);
             _itemDePausa = new ToolStripMenuItem(
                 string.Empty, null, (remetente, argumentos) => AlternarPausaPelaBandeja());
             _menu.Items.Add(_itemDePausa);
             _menu.Items.Add(new ToolStripSeparator());
-            _menu.Items.Add("Desligar programa", null, (remetente, argumentos) => Desligar());
+            _menu.Items.Add(Textos.DesligarPrograma, null, (remetente, argumentos) => Desligar());
 
             _bandeja = new NotifyIcon { ContextMenuStrip = _menu };
             _bandeja.MouseClick += (remetente, argumentos) =>
@@ -135,8 +135,8 @@ namespace PadelAlarm.Desktop.Bandeja
             }
 
             bool confirmado = _mensageiro.Confirmar(
-                "Pausar os bips? Nenhum bip toca, em nenhuma quadra, até alguém clicar em \"Retomar os bips\".",
-                "Pausar os bips");
+                Textos.PerguntaPausar,
+                Textos.PausarOsBips);
 
             // De novo: com a pergunta aberta, a pausa pode ter vindo pela janela, e alternar retomaria.
             if (confirmado && !_agendador.Pausado)
@@ -148,7 +148,7 @@ namespace PadelAlarm.Desktop.Bandeja
         internal void Desligar()
         {
             if (_mensageiro.Confirmar(
-                "Desligar o PadelAlarm? Nenhum bip toca até o programa ser aberto de novo.", "Desligar programa"))
+                Textos.PerguntaDesligar, Textos.DesligarPrograma))
             {
                 Encerrar();
             }
@@ -167,10 +167,10 @@ namespace PadelAlarm.Desktop.Bandeja
             _encerrado = true;
             _janela.Encerrando = true;
             _janela.PararDeEscutar();
-            TentarOuRegistrar(_janela.GravarPendencias, "Não foi possível gravar a configuração ao desligar: ");
+            TentarOuRegistrar(_janela.GravarPendencias, Textos.FalhaAoGravarNoDesligamento);
             _janela.Hide();
             _bandeja.Visible = false;
-            TentarOuRegistrar(_descartarServicos, "Falha ao desligar o áudio: ");
+            TentarOuRegistrar(_descartarServicos, Textos.FalhaAoDesligarOAudio);
             ExitThread();
         }
 
@@ -204,10 +204,10 @@ namespace PadelAlarm.Desktop.Bandeja
                         VolumeSemConfiguracao.AdotarDoChrome(_configuracaoService, _audioService);
                     }
                 },
-                "Não foi possível recuperar o volume da música na abertura: ");
+                Textos.FalhaAoRecuperarOVolume);
         }
 
-        private void TentarOuRegistrar(Action acao, string mensagem)
+        private void TentarOuRegistrar(Action acao, string modeloDaFalha)
         {
             try
             {
@@ -215,16 +215,16 @@ namespace PadelAlarm.Desktop.Bandeja
             }
             catch (Exception falha)
             {
-                _registro.RegistrarFalha(mensagem + falha.Message);
+                _registro.RegistrarFalha(Modelo.Preencher(modeloDaFalha, falha.Message));
             }
         }
 
         private void MostrarPausa()
         {
             bool pausado = _agendador.Pausado;
-            _itemDePausa.Text = pausado ? "Retomar os bips" : "Pausar os bips";
+            _itemDePausa.Text = pausado ? Textos.RetomarOsBips : Textos.PausarOsBips;
             _bandeja.Icon = pausado ? _iconePausado : _iconeRodando;
-            _bandeja.Text = pausado ? "PadelAlarm: PAUSADO, nenhum bip toca" : "PadelAlarm: rodando";
+            _bandeja.Text = pausado ? Textos.BandejaPausado : Textos.BandejaRodando;
             _janela.AtualizarEstado();
         }
     }

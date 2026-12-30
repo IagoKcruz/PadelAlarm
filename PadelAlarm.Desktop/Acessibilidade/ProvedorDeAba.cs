@@ -52,7 +52,7 @@ namespace PadelAlarm.Desktop.Acessibilidade
 
         public void RemoveFromSelection()
         {
-            throw new InvalidOperationException("Sempre ha uma aba aberta.");
+            throw new InvalidOperationException(Textos.SempreHaUmaAba);
         }
     }
 }

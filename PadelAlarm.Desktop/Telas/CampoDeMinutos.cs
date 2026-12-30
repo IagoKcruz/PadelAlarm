@@ -18,7 +18,7 @@ namespace PadelAlarm.Desktop.Telas
                 Maximum = Maximo,
                 Value = minutos,
                 Width = 64,
-                AccessibleName = "Minutos do pré-final",
+                AccessibleName = Textos.LeitorMinutosDoPreFinal,
                 BorderStyle = BorderStyle.FixedSingle,
 
                 // O WinForms reescala varias vezes a margem vertical deste controle; zerada, ela nao cresce.
@@ -35,9 +35,9 @@ namespace PadelAlarm.Desktop.Telas
                 WrapContents = false,
                 Margin = new Padding(0, 4, 0, 4)
             };
-            linha.Controls.Add(CriarRotulo("Tocar"));
+            linha.Controls.Add(CriarRotulo(Textos.MinutosAntesDoCampo));
             linha.Controls.Add(campo);
-            linha.Controls.Add(CriarRotulo("minutos antes do fim"));
+            linha.Controls.Add(CriarRotulo(Textos.MinutosDepoisDoCampo));
             return linha;
         }
 

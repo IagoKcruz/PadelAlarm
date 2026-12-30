@@ -7,6 +7,11 @@ namespace PadelAlarm.Desktop.Grade
     /// <summary>O que uma celula tem de diferente, em texto.</summary>
     internal static class TextoDaCelula
     {
+        // Guardados aqui porque ObterFaixa e chamada na pintura da grade.
+        private static readonly string FaixaDosMinutos = Textos.FaixaMinutos;
+        private static readonly string FaixaDosMinutosCurta = Textos.FaixaMinutosCurta;
+        private static readonly string FaixaDoPeriodoComMinutos = Textos.FaixaPeriodoComMinutos;
+
         /// <summary>Textos para a faixa da celula, do mais completo ao mais curto, ou vazio se ela segue o molde.</summary>
         public static IReadOnlyList<string> ObterFaixa(EstadoDaCelula estado)
         {
@@ -15,15 +20,19 @@ namespace PadelAlarm.Desktop.Grade
                 return Array.Empty<string>();
             }
 
-            string minutos = estado.Configuracao.MinutosPreFinal + " min";
+            int minutos = estado.Configuracao.MinutosPreFinal;
             if (!estado.Excecao.PossuiPeriodo)
             {
-                return new[] { "pré-final " + minutos, "pré " + minutos };
+                return new[]
+                {
+                    Modelo.Preencher(FaixaDosMinutos, minutos),
+                    Modelo.Preencher(FaixaDosMinutosCurta, minutos)
+                };
             }
 
             string periodo = estado.Horario.ToString();
             return estado.Excecao.MinutosPreFinal.HasValue
-                ? new[] { periodo + " · pré " + minutos, periodo }
+                ? new[] { Modelo.Preencher(FaixaDoPeriodoComMinutos, periodo, minutos), periodo }
                 : new[] { periodo };
         }
 
@@ -32,21 +41,26 @@ namespace PadelAlarm.Desktop.Grade
         {
             List<string> partes = new List<string>
             {
-                estado.DifereDoMolde && estado.Excecao.PossuiPeriodo
-                    ? "Horário próprio deste dia: " + estado.Horario + "."
-                    : "Horário: " + estado.Horario + "."
+                Modelo.Preencher(
+                    estado.DifereDoMolde && estado.Excecao.PossuiPeriodo
+                        ? Textos.CelulaHorarioProprio
+                        : Textos.CelulaHorario,
+                    estado.Horario)
             };
-            partes.Add("Pré-final " + estado.Configuracao.MinutosPreFinal + " min antes"
-                + (estado.DifereDoMolde && estado.Excecao.MinutosPreFinal.HasValue ? ", só neste dia." : "."));
-            partes.Add(estado.CadeadoFechado ? "Cadeado fechado." : "Cadeado aberto.");
+            partes.Add(Modelo.Preencher(
+                estado.DifereDoMolde && estado.Excecao.MinutosPreFinal.HasValue
+                    ? Textos.CelulaMinutosSoNesteDia
+                    : Textos.CelulaMinutos,
+                estado.Configuracao.MinutosPreFinal));
+            partes.Add(estado.CadeadoFechado ? Textos.CelulaCadeadoFechado : Textos.CelulaCadeadoAberto);
             if (estado.PossuiAlteracao && !estado.CadeadoFechado)
             {
-                partes.Add("Bips mudados só até este dia acabar.");
+                partes.Add(Textos.CelulaBipsMudados);
             }
 
             if (AvisosDaConfiguracao.PreFinalNaoCabe(estado.Horario, estado.Configuracao))
             {
-                partes.Add("O pré-final NÃO toca: os minutos não cabem na duração do horário.");
+                partes.Add(Textos.CelulaPreFinalNaoToca);
             }
 
             return string.Join(" ", partes);

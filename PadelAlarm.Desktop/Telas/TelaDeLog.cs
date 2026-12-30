@@ -30,22 +30,22 @@ namespace PadelAlarm.Desktop.Telas
             _registro = registro;
             _relogio = relogio;
             _data.Value = relogio.Agora.Date;
-            _data.AccessibleName = "Data do registro";
-            _lista.AccessibleName = "Registro de bips do dia";
+            _data.AccessibleName = Textos.LeitorDataDoRegistro;
+            _lista.AccessibleName = Textos.LeitorRegistroDoDia;
 
-            _lista.Columns.Add("Hora", 80);
-            _lista.Columns.Add("Situação", 110);
-            _lista.Columns.Add("O que aconteceu", 600);
+            _lista.Columns.Add(Textos.RegistroColunaHora, 80);
+            _lista.Columns.Add(Textos.RegistroColunaSituacao, 110);
+            _lista.Columns.Add(Textos.RegistroColunaTexto, 600);
             _lista.ClientSizeChanged += (remetente, argumentos) => AjustarColuna();
 
             _vazio = new Label { Name = "SituacaoDoRegistro", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(12, 0, 0, 0), ForeColor = Aparencia.TextoSecundario };
 
             FlowLayoutPanel barra = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(0, 0, 0, 8) };
-            barra.Controls.Add(CriarBotao("Dia anterior", () => _data.Value = _data.Value.AddDays(-1)));
+            barra.Controls.Add(CriarBotao(Textos.RegistroDiaAnterior, () => _data.Value = _data.Value.AddDays(-1)));
             _data.Anchor = AnchorStyles.Left;
             barra.Controls.Add(_data);
-            barra.Controls.Add(CriarBotao("Próximo dia", () => _data.Value = _data.Value.AddDays(1)));
-            barra.Controls.Add(CriarBotao("Hoje", () => _data.Value = _relogio.Agora.Date));
+            barra.Controls.Add(CriarBotao(Textos.RegistroProximoDia, () => _data.Value = _data.Value.AddDays(1)));
+            barra.Controls.Add(CriarBotao(Textos.RegistroHoje, () => _data.Value = _relogio.Agora.Date));
             barra.Controls.Add(_vazio);
 
             Cartao cartao = new Cartao { Dock = DockStyle.Fill, Padding = new Padding(12, 10, 8, 10) };
@@ -66,7 +66,7 @@ namespace PadelAlarm.Desktop.Telas
         public override void Atualizar()
         {
             IReadOnlyList<string> linhas = _registro.LerDia(_data.Value.Date);
-            _vazio.Text = linhas.Count == 0 ? "Nenhum registro neste dia." : string.Empty;
+            _vazio.Text = linhas.Count == 0 ? Textos.RegistroVazio : string.Empty;
             if (linhas.SequenceEqual(_linhas))
             {
                 return;

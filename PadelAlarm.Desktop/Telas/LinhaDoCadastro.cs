@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using PadelAlarm.Core.Application;
 using PadelAlarm.Desktop.Controles;
 using PadelAlarm.Desktop.Desenho;
 
@@ -19,9 +20,9 @@ namespace PadelAlarm.Desktop.Telas
 
         private readonly Label _bips = CriarTexto();
         private readonly Label _dias = CriarTexto();
-        private readonly Botao _alterar = Aparencia.CriarBotao("Alterar");
-        private readonly Botao _restaurar = Aparencia.CriarBotao("Voltar ao padrão global");
-        private readonly Botao _remover = Aparencia.CriarBotao("Remover");
+        private readonly Botao _alterar = Aparencia.CriarBotao(Textos.Alterar);
+        private readonly Botao _restaurar = Aparencia.CriarBotao(Textos.VoltarAoPadraoGlobal);
+        private readonly Botao _remover = Aparencia.CriarBotao(Textos.Remover);
 
         public LinhaDoCadastro()
         {
@@ -82,16 +83,16 @@ namespace PadelAlarm.Desktop.Telas
             _bips.Text = item.Bips;
             _dias.Text = item.Dias;
             _dias.ForeColor = item.PrecisaDeAtencao ? Aparencia.Perigo : Aparencia.TextoSecundario;
-            AccessibleName = "Horário " + periodo;
+            AccessibleName = Modelo.Preencher(Textos.LeitorHorario, periodo);
             Name = "Horario-" + item.Horario.Id;
             _alterar.Name = "Alterar-" + item.Horario.Id;
             _restaurar.Name = "VoltarAoPadraoGlobal-" + item.Horario.Id;
             _remover.Name = "Remover-" + item.Horario.Id;
             _bips.Name = "Bips-" + item.Horario.Id;
             _dias.Name = "Dias-" + item.Horario.Id;
-            _alterar.AccessibleName = periodo + ", alterar";
-            _restaurar.AccessibleName = periodo + ", voltar ao padrão global";
-            _remover.AccessibleName = periodo + ", remover";
+            _alterar.AccessibleName = Modelo.Preencher(Textos.LeitorAlterarHorario, periodo);
+            _restaurar.AccessibleName = Modelo.Preencher(Textos.LeitorVoltarAoPadrao, periodo);
+            _remover.AccessibleName = Modelo.Preencher(Textos.LeitorRemoverHorario, periodo);
         }
 
         protected override void OnPaint(PaintEventArgs e)

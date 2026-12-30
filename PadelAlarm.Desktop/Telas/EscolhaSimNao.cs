@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using PadelAlarm.Core.Application;
 
 namespace PadelAlarm.Desktop.Telas
 {
@@ -19,8 +20,19 @@ namespace PadelAlarm.Desktop.Telas
             AccessibleName = pergunta;
             AccessibleRole = AccessibleRole.Grouping;
 
-            _nao = new RadioButton { Text = "Não", AutoSize = true, Checked = true, AccessibleName = pergunta + " Não" };
-            _sim = new RadioButton { Text = "Sim", AutoSize = true, AccessibleName = pergunta + " Sim" };
+            _nao = new RadioButton
+            {
+                Text = Textos.Nao,
+                AutoSize = true,
+                Checked = true,
+                AccessibleName = Modelo.Preencher(Textos.LeitorRespostaNao, pergunta)
+            };
+            _sim = new RadioButton
+            {
+                Text = Textos.Sim,
+                AutoSize = true,
+                AccessibleName = Modelo.Preencher(Textos.LeitorRespostaSim, pergunta)
+            };
             Controls.Add(new Label
             {
                 Text = pergunta,

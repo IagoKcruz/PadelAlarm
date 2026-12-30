@@ -23,8 +23,8 @@ namespace PadelAlarm.Desktop.Telas
         private readonly IMensageiro _mensageiro;
         private readonly Horario _horario;
         private readonly DiaDaSemana? _dia;
-        private readonly DateTimePicker _inicio = CriarCampoDeHora("Início");
-        private readonly DateTimePicker _fim = CriarCampoDeHora("Fim");
+        private readonly DateTimePicker _inicio = CriarCampoDeHora(Textos.Inicio);
+        private readonly DateTimePicker _fim = CriarCampoDeHora(Textos.Fim);
         private readonly Label _situacao;
         private readonly Button _confirmar;
 
@@ -51,9 +51,9 @@ namespace PadelAlarm.Desktop.Telas
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 WrapContents = false
             };
-            periodo.Controls.Add(CriarRotulo("Início"));
+            periodo.Controls.Add(CriarRotulo(Textos.Inicio));
             periodo.Controls.Add(_inicio);
-            periodo.Controls.Add(CriarRotulo("Fim"));
+            periodo.Controls.Add(CriarRotulo(Textos.Fim));
             periodo.Controls.Add(_fim);
             Conteudo.Controls.Add(periodo);
 
@@ -66,8 +66,8 @@ namespace PadelAlarm.Desktop.Telas
             };
             Conteudo.Controls.Add(_situacao);
 
-            _confirmar = AdicionarBotao(horario == null ? "Adicionar" : "Salvar", Confirmar);
-            Button fechar = AdicionarBotao(horario == null ? "Concluir" : "Cancelar", Close);
+            _confirmar = AdicionarBotao(horario == null ? Textos.Adicionar : Textos.Salvar, Confirmar);
+            Button fechar = AdicionarBotao(horario == null ? Textos.Concluir : Textos.Cancelar, Close);
             AcceptButton = _confirmar;
             CancelButton = fechar;
 
@@ -120,7 +120,7 @@ namespace PadelAlarm.Desktop.Telas
                 Horario novo = _gradeService.AdicionarHorario(ObterHora(_inicio), ObterHora(_fim));
                 Gravou = true;
                 Preencher(novo.Fim, novo.Duracao);
-                Validar("Horário " + novo + " adicionado. ");
+                Validar(Modelo.Preencher(Textos.HorarioAdicionado, novo));
             }
             catch (Exception falha)
             {
@@ -132,11 +132,12 @@ namespace PadelAlarm.Desktop.Telas
         {
             if (horario == null)
             {
-                return "Adicionar horário";
+                return Textos.AdicionarHorario;
             }
 
-            string soNoDia = dia.HasValue ? " só " + NomesDeDias.ObterComPreposicao(dia.Value) : string.Empty;
-            return "Alterar horário " + horario + soNoDia;
+            return dia.HasValue
+                ? Modelo.Preencher(Textos.TituloAlterarHorarioNoDia, horario, NomesDeDias.ObterComPreposicao(dia.Value))
+                : Modelo.Preencher(Textos.TituloAlterarHorario, horario);
         }
 
         private static DateTimePicker CriarCampoDeHora(string nome)
@@ -192,21 +193,20 @@ namespace PadelAlarm.Desktop.Telas
             string problema = ObterProblema();
             _confirmar.Enabled = problema == null;
             _situacao.ForeColor = problema == null ? Aparencia.TextoSecundario : Aparencia.Perigo;
-            _situacao.Text = anterior + (problema ?? DescreverPeriodoLivre());
+            string situacao = problema ?? DescreverPeriodoLivre();
+            _situacao.Text = anterior == null ? situacao : anterior + " " + situacao;
         }
 
         private string DescreverPeriodoLivre()
         {
             if (_horario == null)
             {
-                return "Período livre. Depois do último horário, clique em Concluir e em "
-                    + "\"Configurar para os dias da semana\".";
+                return Textos.PeriodoLivreNovo;
             }
 
             return _dia.HasValue
-                ? "Período livre. Vale só " + NomesDeDias.ObterComPreposicao(_dia.Value)
-                    + ", toda semana, até você clicar em \"Voltar ao molde\"."
-                : "Período livre. Muda todos os dias, menos os que têm horário próprio.";
+                ? Modelo.Preencher(Textos.PeriodoLivreNoDia, NomesDeDias.ObterComPreposicao(_dia.Value))
+                : Textos.PeriodoLivreNoMolde;
         }
 
         private string ObterProblema()

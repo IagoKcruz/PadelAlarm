@@ -34,7 +34,7 @@ namespace PadelAlarm.Desktop.Telas
             _configuracaoService = configuracaoService;
             _relogio = relogio;
             _montador = new MontadorDaMatriz(configuracaoService, gradeService);
-            _menuDaCelula.AccessibleName = "Opções da célula";
+            _menuDaCelula.AccessibleName = Textos.LeitorOpcoesDaCelula;
 
             Cartao cartao = new Cartao { Dock = DockStyle.Fill, Padding = new Padding(8, 6, 4, 8) };
             cartao.Controls.Add(_matriz);
@@ -152,24 +152,18 @@ namespace PadelAlarm.Desktop.Telas
             if (Tentar(() => _gradeService.DefinirCadeado(linha.Horario.Id, dia, fechar)))
             {
                 string celula = NomesDeDias.Obter(dia) + " " + estado.Horario;
-                string efeito = estado.PossuiAlteracao
-                    ? " voltou à configuração do horário."
-                    : " segue a configuração do horário.";
-                MostrarResultado(fechar
-                    ? "Cadeado fechado: " + celula + " fica assim até você abrir."
-                    : "Cadeado aberto: " + celula + efeito);
+                string aberto = estado.PossuiAlteracao ? Textos.CadeadoAbertoDesfez : Textos.CadeadoAbertoSemMudanca;
+                MostrarResultado(Modelo.Preencher(fechar ? Textos.CadeadoFechou : aberto, celula));
             }
         }
 
         private void AlternarBloco(DiaDaSemana dia, ElementoDaMatriz elemento)
         {
             PeriodoDoDia? periodo = BotaoDoCabecalho.ObterPeriodo(elemento);
-            string bloco = NomesDeDias.Obter(dia) + (periodo.HasValue
-                ? " de " + BotaoDoCabecalho.ObterNome(elemento)
-                : ", dia inteiro");
+            string bloco = Modelo.Preencher(ObterModeloDoBloco(periodo), NomesDeDias.Obter(dia));
             if (!MontadorDaMatriz.PossuiHorario(_linhas, dia, periodo))
             {
-                MostrarResultado(bloco + ": não há horário para desativar.");
+                MostrarResultado(Modelo.Preencher(Textos.BlocoSemHorario, bloco));
                 return;
             }
 
@@ -182,6 +176,16 @@ namespace PadelAlarm.Desktop.Telas
                     : 0;
                 MostrarResultado(DescreverMudanca(bloco, reativar, travadas, desligados));
             }
+        }
+
+        private static string ObterModeloDoBloco(PeriodoDoDia? periodo)
+        {
+            if (periodo.HasValue)
+            {
+                return periodo.Value == PeriodoDoDia.Manha ? Textos.BlocoManha : Textos.BlocoTarde;
+            }
+
+            return Textos.BlocoDiaInteiro;
         }
 
         private int Alternar(DiaDaSemana dia, PeriodoDoDia? periodo, bool reativar)
@@ -198,12 +202,12 @@ namespace PadelAlarm.Desktop.Telas
 
         private static string DescreverMudanca(string bloco, bool reativado, int travadas, int desligados)
         {
-            string texto = bloco + (reativado ? ": reativado." : ": desativado até o dia acabar.");
+            string texto = Modelo.Preencher(reativado ? Textos.BlocoReativado : Textos.BlocoDesativado, bloco);
             if (desligados > 0)
             {
-                texto = bloco + ": não está mais desativado, mas "
-                    + (desligados == 1 ? "1 horário continua" : desligados + " horários continuam")
-                    + " com bip desligado no próprio horário ou na configuração geral.";
+                texto = desligados == 1
+                    ? Modelo.Preencher(Textos.BlocoReativadoComUmDesligado, bloco)
+                    : Modelo.Preencher(Textos.BlocoReativadoComDesligados, bloco, desligados);
             }
 
             if (travadas == 0)
@@ -211,9 +215,9 @@ namespace PadelAlarm.Desktop.Telas
                 return texto;
             }
 
-            return texto + (travadas == 1
-                ? " ATENÇÃO: 1 horário com cadeado fechado não mudou."
-                : " ATENÇÃO: " + travadas + " horários com cadeado fechado não mudaram.");
+            return texto + " " + (travadas == 1
+                ? Textos.AtencaoUmTravado
+                : Modelo.Preencher(Textos.AtencaoTravados, travadas));
         }
 
         private void AbrirMenu(LinhaDaMatriz linha, DiaDaSemana dia, Point posicao)
@@ -227,17 +231,17 @@ namespace PadelAlarm.Desktop.Telas
                 Padding = new Padding(4, 5, 4, 5)
             });
             AdicionarItem(
-                "Mudar início e fim só " + NomesDeDias.ObterComPreposicao(dia) + "...",
-                "Mudar início e fim neste dia",
+                Modelo.Preencher(Textos.MenuMudarPeriodo, NomesDeDias.ObterComPreposicao(dia)),
+                Textos.LeitorMudarPeriodo,
                 () => AbrirHorarioDoDia(estado.Horario, dia));
             AdicionarItem(
-                "Configurar os bips e os minutos...",
-                "Configurar os bips",
+                Textos.MenuConfigurarBips,
+                Textos.LeitorConfigurarBips,
                 () => AbrirDialogoDoBip(linha.Horario.Id, dia));
             _menuDaCelula.Items.Add(new ToolStripSeparator());
             AdicionarItem(
-                "Voltar ao molde (" + linha.Horario + ")",
-                "Voltar ao molde",
+                Modelo.Preencher(Textos.MenuVoltarAoMolde, linha.Horario),
+                Textos.VoltarAoMolde,
                 () => VoltarAoMolde(linha.Horario, dia)).Enabled = estado.DifereDoMolde;
             _menuDaCelula.Show(_matriz, posicao);
         }
@@ -254,8 +258,7 @@ namespace PadelAlarm.Desktop.Telas
         {
             if (Tentar(() => _gradeService.VoltarAoMolde(molde.Id, dia)))
             {
-                MostrarResultado(NomesDeDias.Obter(dia) + " voltou ao molde: " + molde
-                    + ". Os bips ligados e desligados não mudaram.");
+                MostrarResultado(Modelo.Preencher(Textos.DiaVoltouAoMolde, NomesDeDias.Obter(dia), molde));
             }
         }
 
@@ -278,12 +281,12 @@ namespace PadelAlarm.Desktop.Telas
             string nome = NomesDeDias.Obter(dia);
             if (anterior.Inicio == atual.Horario.Inicio && anterior.Fim == atual.Horario.Fim)
             {
-                return nome + ": o horário continua " + atual.Horario + ".";
+                return Modelo.Preencher(Textos.HorarioDoDiaContinua, nome, atual.Horario);
             }
 
             return atual.DifereDoMolde && atual.Excecao.PossuiPeriodo
-                ? nome + ": horário alterado só neste dia, toda semana, até você clicar em \"Voltar ao molde\"."
-                : nome + ": o horário voltou a ser o do molde, " + atual.Horario + ".";
+                ? Modelo.Preencher(Textos.HorarioDoDiaAlterado, nome)
+                : Modelo.Preencher(Textos.HorarioDoDiaIgualAoMolde, nome, atual.Horario);
         }
 
         private void AbrirDialogoDoBip(int horarioId, DiaDaSemana dia)
@@ -294,7 +297,7 @@ namespace PadelAlarm.Desktop.Telas
                 MostrarDialogo(dialogo);
                 if (dialogo.Gravou)
                 {
-                    MostrarResultado("Bips gravados. " + dialogo.OndeAplicou);
+                    MostrarResultado(Modelo.Preencher(Textos.BipsGravados, dialogo.OndeAplicou));
                 }
             }
         }

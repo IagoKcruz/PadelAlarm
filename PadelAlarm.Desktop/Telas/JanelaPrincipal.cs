@@ -41,10 +41,10 @@ namespace PadelAlarm.Desktop.Telas
         private readonly List<Panel> _moldura = new List<Panel>();
         private readonly FlowLayoutPanel _abas;
         private readonly Botao _pausa =
-            Aparencia.CriarBotao("Pausar os bips", EstiloDeBotao.Secundario, "Pausar ou retomar os bips");
+            Aparencia.CriarBotao(Textos.PausarOsBips, EstiloDeBotao.Secundario, Textos.LeitorPausarOuRetomar);
 
         private readonly Botao _edicao = Aparencia.CriarBotao(
-            "Modo Edição: desligado", EstiloDeBotao.Secundario, "Modo Edição");
+            Textos.ModoEdicaoDesligado, EstiloDeBotao.Secundario, Textos.ModoEdicao);
 
         private readonly Timer _timer = new Timer { Interval = IntervaloDeAtualizacaoEmMilissegundos };
         private readonly Icon _icone = IconeDoApp.Criar(32, false);
@@ -53,7 +53,7 @@ namespace PadelAlarm.Desktop.Telas
         private int _telaAtual;
         private int _recuoDaMoldura;
         private bool _minimizada;
-        private string _ultimoBip = string.Empty;
+        private string _horaDoUltimoBip;
 
         public JanelaPrincipal(
             IConfiguracaoService configuracaoService,
@@ -83,7 +83,7 @@ namespace PadelAlarm.Desktop.Telas
             Font = Aparencia.CriarFonte();
             AutoScaleDimensions = Aparencia.DimensoesDaFonte;
             AutoScaleMode = AutoScaleMode.Font;
-            Text = "PadelAlarm";
+            Text = Textos.NomeDoApp;
             Icon = _icone;
             BackColor = Aparencia.Fundo;
             ForeColor = Aparencia.Texto;
@@ -98,13 +98,13 @@ namespace PadelAlarm.Desktop.Telas
                 WrapContents = false,
                 Anchor = AnchorStyles.Left,
                 Margin = new Padding(14, 0, 0, 0),
-                AccessibleName = "Abas"
+                AccessibleName = Textos.LeitorAbas
             };
-            AdicionarTela("Grade", _grade);
-            AdicionarTela("Cadastro de horários", _cadastro);
-            AdicionarTela("Configuração geral", _configuracaoGlobal);
-            AdicionarTela("Registro de bips", _log);
-            AdicionarTela("Regras", new TelaDeRegras(mensageiro, _modoEdicao));
+            AdicionarTela(Textos.AbaGrade, _grade);
+            AdicionarTela(Textos.AbaCadastro, _cadastro);
+            AdicionarTela(Textos.AbaConfiguracao, _configuracaoGlobal);
+            AdicionarTela(Textos.AbaRegistro, _log);
+            AdicionarTela(Textos.AbaRegras, new TelaDeRegras(mensageiro, _modoEdicao));
             _logotipo = _icone.ToBitmap();
             _cabecalho = MontarCabecalho();
             Controls.Add(_conteudo);
@@ -117,7 +117,7 @@ namespace PadelAlarm.Desktop.Telas
             ResumeLayout(true);
 
             _estado.Name = "EstadoDosBips";
-            _avisos.AccessibleName = "Avisos";
+            _avisos.AccessibleName = Textos.LeitorAvisos;
             _edicao.AccessibleRole = AccessibleRole.CheckButton;
             _pausa.Click += (remetente, argumentos) => SolicitarPausa();
             _edicao.Click += (remetente, argumentos) => _modoEdicao.Alternar();
@@ -182,15 +182,18 @@ namespace PadelAlarm.Desktop.Telas
         {
             bool pausado = _agendador.Pausado;
             _cabecalho.BackColor = pausado ? Aparencia.FundoDePerigo : Color.White;
-            _pausa.Text = pausado ? "Retomar os bips" : "Pausar os bips";
+            _pausa.Text = pausado ? Textos.RetomarOsBips : Textos.PausarOsBips;
             _pausa.Estilo = pausado ? EstiloDeBotao.Primario : EstiloDeBotao.Secundario;
             if (pausado)
             {
-                _estado.Mostrar("PAUSADO: nenhum bip toca", Color.White, Aparencia.Perigo);
+                _estado.Mostrar(Textos.EstadoPausado, Color.White, Aparencia.Perigo);
             }
             else
             {
-                _estado.Mostrar("Rodando" + _ultimoBip, Aparencia.LigadoSobMouse, Aparencia.FundoLigado);
+                string rodando = _horaDoUltimoBip == null
+                    ? Textos.EstadoRodando
+                    : Modelo.Preencher(Textos.EstadoRodandoComUltimoBip, _horaDoUltimoBip);
+                _estado.Mostrar(rodando, Aparencia.LigadoSobMouse, Aparencia.FundoLigado);
             }
 
             ArrumarCabecalho();
@@ -357,7 +360,7 @@ namespace PadelAlarm.Desktop.Telas
             cabecalho.Controls.Add(
                 new Label
                 {
-                    Text = "PadelAlarm",
+                    Text = Textos.NomeDoApp,
                     AutoSize = true,
                     Font = Aparencia.CriarFonteForte(12.5F),
                     Anchor = AnchorStyles.Left,
@@ -384,7 +387,7 @@ namespace PadelAlarm.Desktop.Telas
             _navegacao.Add(botao);
             _telas.Add(tela);
             botao.AccessibleRole = AccessibleRole.PageTab;
-            tela.AccessibleName = titulo + ", conteúdo";
+            tela.AccessibleName = Modelo.Preencher(Textos.LeitorConteudoDaAba, titulo);
             tela.ResultadoAlterado += (remetente, argumentos) =>
             {
                 if (_telaAtual == indice)
@@ -408,7 +411,7 @@ namespace PadelAlarm.Desktop.Telas
         {
             bool ligado = _modoEdicao.Ligado;
             SuspendLayout();
-            _edicao.Text = ligado ? "Desligar Modo Edição" : "Modo Edição: desligado";
+            _edicao.Text = ligado ? Textos.DesligarModoEdicao : Textos.ModoEdicaoDesligado;
             _edicao.Estilo = ligado ? EstiloDeBotao.Edicao : EstiloDeBotao.Secundario;
             _edicao.Selecionado = ligado;
             _pausa.Travado = !ligado;
@@ -517,7 +520,7 @@ namespace PadelAlarm.Desktop.Telas
             }
             catch (Exception falha)
             {
-                return new[] { "Não foi possível ler a pasta de sons: " + DescricaoDeErro.Descrever(falha) };
+                return new[] { Modelo.Preencher(Textos.AvisoPastaDeSonsIlegivel, DescricaoDeErro.Descrever(falha)) };
             }
 
             return AvisosDaConfiguracao.Obter(
@@ -538,7 +541,7 @@ namespace PadelAlarm.Desktop.Telas
         {
             NaThreadDaTela(() =>
             {
-                _ultimoBip = "  ·  último bip " + argumentos.TocadoEm.ToString("HH:mm", CultureInfo.InvariantCulture);
+                _horaDoUltimoBip = argumentos.TocadoEm.ToString("HH:mm", CultureInfo.InvariantCulture);
                 AtualizarEstado();
                 _grade.Atualizar();
                 _log.Atualizar();

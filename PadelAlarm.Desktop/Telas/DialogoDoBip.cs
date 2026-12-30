@@ -25,10 +25,10 @@ namespace PadelAlarm.Desktop.Telas
         private readonly Chave _preFinal;
         private readonly CampoNumerico _minutos;
         private readonly EscolhaSimNao _todosOsDias =
-            new EscolhaSimNao("Aplicar a todos os dias deste horário?", LarguraDaPergunta) { Name = "EscopoDias" };
+            new EscolhaSimNao(Textos.PerguntaTodosOsDias, LarguraDaPergunta) { Name = "EscopoDias" };
 
         private readonly EscolhaSimNao _todaAGrade =
-            new EscolhaSimNao("Aplicar a todos os dias e horários?", LarguraDaPergunta) { Name = "EscopoGrade" };
+            new EscolhaSimNao(Textos.PerguntaTodaAGrade, LarguraDaPergunta) { Name = "EscopoGrade" };
 
         private readonly Label _jaIncluido;
         private readonly Label _mudancas;
@@ -49,7 +49,7 @@ namespace PadelAlarm.Desktop.Telas
             _original = gradeService.ObterEstadoDaCelula(horarioId, dia);
 
             SuspendLayout();
-            Text = "Bips de " + NomesDeDias.Obter(dia) + ", " + _original.Horario;
+            Text = Modelo.Preencher(Textos.TituloDoDialogoDoBip, NomesDeDias.Obter(dia), _original.Horario);
             Conteudo.Controls.Add(new Label
             {
                 Name = "TituloDoDialogo",
@@ -59,14 +59,14 @@ namespace PadelAlarm.Desktop.Telas
                 Margin = new Padding(3, 0, 3, 8)
             });
 
-            _final = CriarChave("Habilitar bip final de quadra", _original.Configuracao.FinalLigado);
-            _preFinal = CriarChave("Habilitar bip pré-final de quadra", _original.Configuracao.PreFinalLigado);
+            _final = CriarChave(Textos.HabilitarBipFinal, _original.Configuracao.FinalLigado);
+            _preFinal = CriarChave(Textos.HabilitarBipPreFinal, _original.Configuracao.PreFinalLigado);
             _minutos = CampoDeMinutos.Criar(_original.Configuracao.MinutosPreFinal);
             FlowLayoutPanel linhaDosMinutos = CampoDeMinutos.CriarLinha(_minutos);
             linhaDosMinutos.Margin = new Padding(0, 2, 0, 14);
             _jaIncluido = CriarTexto("EscopoJaIncluido", LarguraDoTexto);
             _jaIncluido.ForeColor = Aparencia.TextoSecundario;
-            _jaIncluido.Text = "\"Todos os dias e horários\" manda: a grade inteira já inclui os dias deste horário.";
+            _jaIncluido.Text = Textos.EscopoDosDiasJaIncluido;
 
             _mudancas = CriarTexto("OQueSeraAplicado", LarguraDoTexto - 24);
             _onde = CriarTexto("OndeSeraAplicado", LarguraDoTexto - 24);
@@ -80,7 +80,7 @@ namespace PadelAlarm.Desktop.Telas
                 MinimumSize = new Size(LarguraDoTexto, 92),
                 Padding = new Padding(9, 8, 9, 8),
                 Margin = new Padding(3, 12, 3, 0),
-                AccessibleName = "O que será aplicado"
+                AccessibleName = Textos.LeitorResumoDaAlteracao
             };
             _resumo.Controls.Add(_mudancas);
             _resumo.Controls.Add(_onde);
@@ -99,8 +99,8 @@ namespace PadelAlarm.Desktop.Telas
             _todosOsDias.Alterada += (remetente, argumentos) => MostrarResumo();
             _todaAGrade.Alterada += (remetente, argumentos) => MostrarResumo();
 
-            AcceptButton = AdicionarBotao("Salvar", Salvar);
-            CancelButton = AdicionarBotao("Cancelar", Close);
+            AcceptButton = AdicionarBotao(Textos.Salvar, Salvar);
+            CancelButton = AdicionarBotao(Textos.Cancelar, Close);
             MostrarResumo();
             ResumeLayout(true);
         }
