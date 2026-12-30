@@ -52,7 +52,8 @@ Parado a pedido do Iago e **retomado em 30/12/2026, 2:10**. O Iago está dormind
 | Revisão final, parte 1 (Core, Infrastructure, `release`, abertura) | feita sobre `a73c800` e corrigida (`c751560`, `079e613` a `0fb7f7d`), 656 testes; a parte 2 é o Desktop, depois da B8, e inclui a leitura dessas correções |
 | MVP (`tecnologias`) | feito nas três telas (`TelaDeGrade` de 317 para 164 linhas), 766 testes. `TelaDeCadastro` fica de fora |
 | Acentos nos `.resx` e Cadastro em branco | feito, 720 testes |
-| B8 `estrutura-ui` | `TelaDeConfiguracaoGlobal` feita; `MatrizDaGrade` em `scratchpad\g2` (`v3-g2`) e `JanelaPrincipal` em `scratchpad\g3` (`v3-g3`), em andamento |
+| B8 `estrutura-ui` | `TelaDeConfiguracaoGlobal` e `JanelaPrincipal` (603 para 356 linhas) feitas; `MatrizDaGrade` em andamento, em `scratchpad\g2` (`v3-g2`) |
+| Revisão final, parte 2 | telas, controles e correções da parte 1 em andamento, sobre a v3 com 766 testes; `Grade/` depois da `MatrizDaGrade` |
 | B9 `atualizacao` | feito (`7b3feee`), 631 testes; falta o T5 no PC do clube (roteiro vai para `docs/testes.md` no fechamento) |
 | Fechamento do adendo | falta |
 

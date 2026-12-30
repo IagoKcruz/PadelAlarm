@@ -91,7 +91,9 @@ namespace PadelAlarm.Medidor
 
         private static object Campo(AppMedido app, string nome)
         {
-            return app.Janela.GetType().GetField(nome, Privado).GetValue(app.Janela);
+            // Antes da divisao da JanelaPrincipal, as telas eram campos dela.
+            object dono = app.Janela.GetType().GetField("_telas", Privado)?.GetValue(app.Janela) ?? app.Janela;
+            return dono.GetType().GetField(nome, Privado).GetValue(dono);
         }
     }
 }
