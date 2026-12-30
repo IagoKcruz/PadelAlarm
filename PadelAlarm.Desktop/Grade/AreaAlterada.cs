@@ -12,6 +12,18 @@ namespace PadelAlarm.Desktop.Grade
     /// </summary>
     internal static class AreaAlterada
     {
+        /// <summary>
+        /// Se a mudanca alcanca a matriz inteira: virou o dia, outro horario ficou em andamento ou as linhas nao estao
+        /// mais no mesmo lugar.
+        /// </summary>
+        public static bool MudaTudo(ConteudoDaMatriz antes, ConteudoDaMatriz depois)
+        {
+            return depois.Hoje != antes.Hoje
+                || depois.Atual?.HorarioId != antes.Atual?.HorarioId
+                || depois.Atual?.Dia != antes.Atual?.Dia
+                || !TemAsMesmasLinhas(antes.Linhas, depois.Linhas);
+        }
+
         /// <summary>Se cada linha continua no mesmo lugar e com a mesma altura. Se nao, so pintando tudo.</summary>
         public static bool TemAsMesmasLinhas(IReadOnlyList<LinhaDaMatriz> antes, IReadOnlyList<LinhaDaMatriz> depois)
         {

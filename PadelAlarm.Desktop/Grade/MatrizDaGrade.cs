@@ -56,10 +56,7 @@ namespace PadelAlarm.Desktop.Grade
         private int _larguraDoRotulo;
         private GeometriaDaMatriz _geometria;
 
-        private IReadOnlyList<LinhaDaMatriz> _linhas = Array.Empty<LinhaDaMatriz>();
-        private EstadosDoCabecalho _cabecalho = new EstadosDoCabecalho(Array.Empty<LinhaDaMatriz>());
-        private DiaDaSemana _hoje;
-        private HorarioNaData _atual;
+        private ConteudoDaMatriz _conteudo = ConteudoDaMatriz.Vazio;
         private AlvoDaMatriz _alvoSobMouse;
         private bool _editavel;
         private ProvedorDaMatriz _provedor;
@@ -114,7 +111,7 @@ namespace PadelAlarm.Desktop.Grade
                         _alturaDaFonte,
                         largura,
                         _rolagem.Valor,
-                        _linhas.Select(linha => linha.PossuiHorarioProprio).ToList(),
+                        _conteudo.Linhas.Select(linha => linha.PossuiHorarioProprio).ToList(),
                         _larguraDoRotulo);
                 }
 
@@ -128,23 +125,17 @@ namespace PadelAlarm.Desktop.Grade
             DiaDaSemana hoje,
             HorarioNaData atual)
         {
-            EstadosDoCabecalho cabecalho = new EstadosDoCabecalho(linhas);
-            bool mudaTudo = hoje != _hoje
-                || atual?.HorarioId != _atual?.HorarioId
-                || atual?.Dia != _atual?.Dia
-                || !AreaAlterada.TemAsMesmasLinhas(_linhas, linhas);
+            ConteudoDaMatriz conteudo = new ConteudoDaMatriz(linhas, hoje, atual);
+            bool mudaTudo = AreaAlterada.MudaTudo(_conteudo, conteudo);
             Rectangle area = mudaTudo
                 ? ClientRectangle
                 : AreaAlterada.Juntar(
                     AreaAlterada.Juntar(
-                        AreaAlterada.Obter(_linhas, linhas, Geometria, ClientSize.Height),
-                        AreaAlterada.Obter(_cabecalho, cabecalho, Geometria)),
+                        AreaAlterada.Obter(_conteudo.Linhas, linhas, Geometria, ClientSize.Height),
+                        AreaAlterada.Obter(_conteudo.Cabecalho, conteudo.Cabecalho, Geometria)),
                     ObterAreaDoRealce(_alvoSobMouse));
 
-            _linhas = linhas;
-            _cabecalho = cabecalho;
-            _hoje = hoje;
-            _atual = atual;
+            _conteudo = conteudo;
             _alvoSobMouse = null;
             if (mudaTudo)
             {
@@ -159,7 +150,7 @@ namespace PadelAlarm.Desktop.Grade
         /// <summary>Rola ate a linha ficar no meio da area visivel, ou o mais perto disso que a lista permitir.</summary>
         internal void Centralizar(int horarioId)
         {
-            int linha = _linhas.ToList().FindIndex(candidata => candidata.Horario.Id == horarioId);
+            int linha = _conteudo.Linhas.ToList().FindIndex(candidata => candidata.Horario.Id == horarioId);
             if (linha < 0)
             {
                 return;
@@ -173,7 +164,7 @@ namespace PadelAlarm.Desktop.Grade
 
         internal bool EstaEmAndamento(int linha)
         {
-            return _atual != null && _linhas[linha].Horario.Id == _atual.HorarioId;
+            return _conteudo.EstaEmAndamento(linha);
         }
 
         internal AlvoDaMatriz LocalizarAlvo(Point ponto)
@@ -187,23 +178,12 @@ namespace PadelAlarm.Desktop.Grade
 
         internal LinhaDaMatriz ObterLinha(AlvoDaMatriz alvo)
         {
-            return _linhas[alvo.Linha];
+            return _conteudo.ObterLinha(alvo);
         }
 
         internal CheckState ObterMarcacao(AlvoDaMatriz alvo)
         {
-            if (alvo.EhDoCabecalho)
-            {
-                return _cabecalho.EstaDesativado(alvo.Dia.Value, alvo.Elemento) ? CheckState.Checked : CheckState.Unchecked;
-            }
-
-            EstadoDaCelula estado = ObterLinha(alvo).Estados[alvo.Dia.Value];
-            if (alvo.Elemento == ElementoDaMatriz.Cadeado)
-            {
-                return estado.CadeadoFechado ? CheckState.Checked : CheckState.Unchecked;
-            }
-
-            return MarcacaoDaCelula.Obter(alvo.Elemento, estado.Configuracao);
+            return _conteudo.ObterMarcacao(alvo);
         }
 
         internal bool EstaVisivel(AlvoDaMatriz alvo)
@@ -249,7 +229,7 @@ namespace PadelAlarm.Desktop.Grade
         {
             GeometriaDaMatriz geometria = Geometria;
             Rectangle recorte = e.ClipRectangle;
-            for (int linha = 0; linha < _linhas.Count; linha++)
+            for (int linha = 0; linha < _conteudo.Linhas.Count; linha++)
             {
                 Rectangle horario = geometria.ObterHorario(linha);
                 if (horario.Bottom > Math.Max(geometria.AlturaDoCabecalho, recorte.Y)
@@ -259,7 +239,7 @@ namespace PadelAlarm.Desktop.Grade
                 }
             }
 
-            if (_linhas.Count == 0)
+            if (_conteudo.Linhas.Count == 0)
             {
                 TextRenderer.DrawText(
                     e.Graphics,
@@ -367,10 +347,10 @@ namespace PadelAlarm.Desktop.Grade
             List<AlvoDaMatriz> alvos = Calendario.DiasDaSemana
                 .SelectMany(dia => BotoesDoCabecalho.Select(elemento => new AlvoDaMatriz(elemento, -1, dia)))
                 .ToList();
-            for (int linha = 0; linha < _linhas.Count; linha++)
+            for (int linha = 0; linha < _conteudo.Linhas.Count; linha++)
             {
                 alvos.Add(new AlvoDaMatriz(ElementoDaMatriz.Horario, linha, null));
-                foreach (DiaDaSemana dia in Calendario.DiasDaSemana.Where(dia => _linhas[linha].Estados[dia] != null))
+                foreach (DiaDaSemana dia in Calendario.DiasDaSemana.Where(dia => _conteudo.Linhas[linha].Estados[dia] != null))
                 {
                     alvos.AddRange(CheckBoxes.Select(elemento => new AlvoDaMatriz(elemento, linha, dia)));
                     alvos.Add(new AlvoDaMatriz(ElementoDaMatriz.Cadeado, linha, dia));
@@ -494,7 +474,7 @@ namespace PadelAlarm.Desktop.Grade
         {
             GeometriaDaMatriz geometria = Geometria;
             _rolagem.Ajustar(
-                geometria.ObterAlturaTotal(_linhas.Count), ClientSize.Height - geometria.AlturaDoCabecalho);
+                geometria.ObterAlturaTotal(_conteudo.Linhas.Count), ClientSize.Height - geometria.AlturaDoCabecalho);
         }
 
         private void DesenharCabecalho(Graphics graphics, GeometriaDaMatriz geometria, Rectangle recorte)
@@ -522,8 +502,8 @@ namespace PadelAlarm.Desktop.Grade
 
         private void DesenharCabecalhoDoDia(Graphics graphics, GeometriaDaMatriz geometria, DiaDaSemana dia)
         {
-            bool diaDesativado = _cabecalho.EstaDesativado(dia, ElementoDaMatriz.Dia);
-            bool hoje = dia == _hoje;
+            bool diaDesativado = _conteudo.Cabecalho.EstaDesativado(dia, ElementoDaMatriz.Dia);
+            bool hoje = dia == _conteudo.Hoje;
             if (diaDesativado || hoje)
             {
                 Rectangle area = geometria.ObterCabecalho(dia);
@@ -554,7 +534,7 @@ namespace PadelAlarm.Desktop.Grade
             ElementoDaMatriz elemento)
         {
             Rectangle area = geometria.ObterBotaoDoCabecalho(dia, elemento);
-            bool desativado = _cabecalho.EstaDesativado(dia, elemento);
+            bool desativado = _conteudo.Cabecalho.EstaDesativado(dia, elemento);
             if (_editavel || desativado)
             {
                 Color fundoAtivo = EstaSobMouse(elemento, -1, dia) ? Aparencia.FundoSuave : Color.White;
@@ -577,14 +557,14 @@ namespace PadelAlarm.Desktop.Grade
 
         private void DesenharLinha(Graphics graphics, GeometriaDaMatriz geometria, int linha, Rectangle recorte)
         {
-            LinhaDaMatriz dados = _linhas[linha];
+            LinhaDaMatriz dados = _conteudo.Linhas[linha];
             Rectangle faixa = new Rectangle(
                 0, geometria.ObterHorario(linha).Y, geometria.ObterSemana(linha).Right, geometria.ObterHorario(linha).Height);
             bool emAndamento = EstaEmAndamento(linha);
             Preencher(
                 graphics,
                 emAndamento ? Aparencia.FundoLigado : Aparencia.FundoDeHoje,
-                emAndamento ? faixa : geometria.ObterCelula(linha, _hoje));
+                emAndamento ? faixa : geometria.ObterCelula(linha, _conteudo.Hoje));
             DesenharDivisoria(graphics, faixa);
             if (geometria.ObterHorario(linha).IntersectsWith(recorte))
             {
@@ -622,7 +602,7 @@ namespace PadelAlarm.Desktop.Grade
                 // Por cima: o cadeado e a alteracao temporaria continuam com as cores deles por baixo.
                 Formas.Contornar(
                     graphics,
-                    geometria.ObterCelula(linha, _atual.Dia),
+                    geometria.ObterCelula(linha, _conteudo.Atual.Dia),
                     geometria.Escalar(8),
                     _tintas.ObterCaneta(Aparencia.Ligado, geometria.Escalar(3)));
             }
