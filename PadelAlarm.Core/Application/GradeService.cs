@@ -49,7 +49,7 @@ namespace PadelAlarm.Core.Application
             {
                 novo = new Horario(ObterProximoId(grade), inicio, fim);
                 List<Horario> horarios = IncluirHorario(grade, novo);
-                RecusarConflito(SobreposicaoDaGrade.Procurar(horarios, grade.Celulas, grade.Excecoes, novo.Id));
+                ValidacaoDaGrade.RecusarConflito(horarios, grade.Celulas, grade.Excecoes, novo.Id);
                 return new GradeSemanal(horarios, grade.Celulas, grade.Excecoes);
             });
             return novo;
@@ -63,9 +63,9 @@ namespace PadelAlarm.Core.Application
                 resultado = RegraDoCadeado.Contar(grade, celula => celula.HorarioId == horarioId);
                 Horario atualizado = grade.ObterHorario(horarioId).ComPeriodo(inicio, fim);
                 List<Horario> horarios = TrocarHorario(grade, atualizado);
-                RecusarConflito(SobreposicaoDaGrade.Procurar(horarios, grade.Celulas, grade.Excecoes, horarioId));
+                ValidacaoDaGrade.RecusarConflito(horarios, grade.Celulas, grade.Excecoes, horarioId);
                 GradeSemanal nova = new GradeSemanal(horarios, grade.Celulas, grade.Excecoes);
-                ValidarMinutosNaDuracao(nova, horarioId);
+                ValidacaoDaGrade.ExigirMinutosNaDuracao(nova, horarioId);
                 return AcompanharPeriodos(grade, nova);
             });
             return resultado;
@@ -75,7 +75,7 @@ namespace PadelAlarm.Core.Application
         {
             AlterarGrade(grade =>
             {
-                ExigirCelula(grade, horarioId, dia);
+                ValidacaoDaGrade.ExigirCelula(grade, horarioId, dia);
                 RegraDoCadeado.ExigirAberto(grade, horarioId, dia);
                 return SubstituirExcecao(
                     grade, horarioId, dia, CriarExcecaoComPeriodo(grade, horarioId, dia, inicio, fim));
@@ -86,7 +86,7 @@ namespace PadelAlarm.Core.Application
         {
             AlterarGrade(grade =>
             {
-                ExigirCelula(grade, horarioId, dia);
+                ValidacaoDaGrade.ExigirCelula(grade, horarioId, dia);
                 RegraDoCadeado.ExigirAberto(grade, horarioId, dia);
                 return grade.ObterExcecao(horarioId, dia) == null
                     ? grade
@@ -143,7 +143,7 @@ namespace PadelAlarm.Core.Application
                     minutosPreFinal ?? horario.MinutosPreFinal);
                 GradeSemanal nova = new GradeSemanal(
                     TrocarHorario(grade, configurado), grade.Celulas, grade.Excecoes);
-                ValidarMinutosNaDuracao(nova, horarioId);
+                ValidacaoDaGrade.ExigirMinutosNaDuracao(nova, horarioId);
                 return nova;
             });
             return resultado;
@@ -160,7 +160,7 @@ namespace PadelAlarm.Core.Application
             Alterar(configuracao =>
             {
                 GradeSemanal grade = configuracao.Grade;
-                ExigirCelula(grade, horarioId, dia);
+                ValidacaoDaGrade.ExigirCelula(grade, horarioId, dia);
                 bool comEscopo = alteracao.AplicarEmTodaAGrade || alteracao.AplicarEmTodosOsDias;
                 if (!comEscopo)
                 {
@@ -239,7 +239,7 @@ namespace PadelAlarm.Core.Application
                 configuracao =>
                 {
                     GradeSemanal grade = configuracao.Grade;
-                    ExigirCelula(grade, horarioId, dia);
+                    ValidacaoDaGrade.ExigirCelula(grade, horarioId, dia);
                     CelulaGrade atual = grade.ObterCelula(horarioId, dia);
                     if (atual.CadeadoFechado == fechado)
                     {
@@ -366,51 +366,10 @@ namespace PadelAlarm.Core.Application
             ExcecaoDeHorario nova)
         {
             List<ExcecaoDeHorario> excecoes = TrocarExcecao(grade, horarioId, dia, nova);
-            RecusarConflito(SobreposicaoDaGrade.Procurar(grade.Horarios, grade.Celulas, excecoes, horarioId, dia));
+            ValidacaoDaGrade.RecusarConflito(grade.Horarios, grade.Celulas, excecoes, horarioId, dia);
             GradeSemanal alterada = new GradeSemanal(grade.Horarios, grade.Celulas, excecoes);
-            ValidarMinutosNaDuracao(alterada.ObterHorarioDoDia(horarioId, dia), dia);
+            ValidacaoDaGrade.ExigirMinutosNaDuracao(alterada.ObterHorarioDoDia(horarioId, dia), dia);
             return AcompanharPeriodos(grade, alterada);
-        }
-
-        private static void RecusarConflito(ConflitoDeHorario conflito)
-        {
-            if (conflito != null)
-            {
-                throw new HorarioSobrepostoException(conflito);
-            }
-        }
-
-        private static void ExigirCelula(GradeSemanal grade, int horarioId, DiaDaSemana dia)
-        {
-            Horario horario = grade.ObterHorario(horarioId);
-            if (grade.ObterCelula(horarioId, dia) == null)
-            {
-                throw new InvalidOperationException(Modelo.Preencher(Mensagens.HorarioNaoReplicado, horario));
-            }
-        }
-
-        /// <summary>
-        /// Confere o molde e cada dia, porque um dia pode ter periodo mais curto ou minutos proprios. As travadas ficam de
-        /// fora: a alteracao nao chega nelas.
-        /// </summary>
-        private static void ValidarMinutosNaDuracao(GradeSemanal grade, int horarioId)
-        {
-            ValidarMinutosNaDuracao(grade.ObterHorario(horarioId), null);
-            IEnumerable<DiaDaSemana> diasProprios = grade.Excecoes
-                .Where(excecao => excecao.HorarioId == horarioId)
-                .Select(excecao => excecao.Dia);
-            foreach (DiaDaSemana dia in diasProprios.Where(dia => !grade.ObterCelula(horarioId, dia).CadeadoFechado))
-            {
-                ValidarMinutosNaDuracao(grade.ObterHorarioDoDia(horarioId, dia), dia);
-            }
-        }
-
-        private static void ValidarMinutosNaDuracao(Horario horario, DiaDaSemana? dia)
-        {
-            if (horario.MinutosPreFinal >= horario.Duracao.TotalMinutes)
-            {
-                throw new MinutosNaoCabemException(horario, dia);
-            }
         }
 
         /// <summary>
@@ -458,7 +417,7 @@ namespace PadelAlarm.Core.Application
             GradeSemanal nova = new GradeSemanal(horarios, celulas, excecoes);
             foreach (Horario horario in nova.Horarios.Where(horario => pertenceAoEscopo(horario.Id)))
             {
-                ValidarMinutosNaDuracao(nova, horario.Id);
+                ValidacaoDaGrade.ExigirMinutosNaDuracao(nova, horario.Id);
             }
 
             return nova;
@@ -485,8 +444,8 @@ namespace PadelAlarm.Core.Application
                 .ToList();
 
             // O periodo do dia volta a ser o do molde ou o proprio, e outro horario pode ter ocupado esse lugar.
-            RecusarConflito(SobreposicaoDaGrade.Procurar(
-                grade.Horarios, celulas, grade.Excecoes, travada.HorarioId, travada.Dia));
+            ValidacaoDaGrade.RecusarConflito(
+                grade.Horarios, celulas, grade.Excecoes, travada.HorarioId, travada.Dia);
             return grade.ComCelulas(celulas);
         }
 
@@ -605,7 +564,7 @@ namespace PadelAlarm.Core.Application
         {
             Alterar(configuracao =>
             {
-                ExigirCelula(configuracao.Grade, horarioId, dia);
+                ValidacaoDaGrade.ExigirCelula(configuracao.Grade, horarioId, dia);
                 RegraDoCadeado.ExigirAberto(configuracao.Grade, horarioId, dia);
                 Horario horario = configuracao.Grade.ObterHorarioDoDia(horarioId, dia);
                 CelulaGrade atual = configuracao.Grade.ObterCelula(horarioId, dia);
