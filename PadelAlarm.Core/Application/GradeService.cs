@@ -85,26 +85,19 @@ namespace PadelAlarm.Core.Application
                 Horario horario = grade.ObterHorario(horarioId);
                 if (aplicarEmTodos)
                 {
-                    return AplicarNosHorarios(
+                    return BipsDosHorarios.Aplicar(
                         grade, new AlteracaoDeBip(null, preFinalLigado, minutosPreFinal), id => true, out resultado);
                 }
 
                 resultado = RegraDoCadeado.Contar(grade, celula => celula.HorarioId == horarioId);
-                Horario configurado = horario.ComBips(
-                    horario.FinalLigado,
-                    preFinalLigado ?? horario.PreFinalLigado,
-                    minutosPreFinal ?? horario.MinutosPreFinal);
-                GradeSemanal nova = new GradeSemanal(
-                    MoldeDaSemana.TrocarHorario(grade, configurado), grade.Celulas, grade.Excecoes);
-                ValidacaoDaGrade.ExigirMinutosNaDuracao(nova, horarioId);
-                return nova;
+                return BipsDosHorarios.ConfigurarPreFinal(grade, horario, preFinalLigado, minutosPreFinal);
             });
             return resultado;
         }
 
         public ResultadoDoLote PreverEscopo(int horarioId, AlteracaoDeBip alteracao)
         {
-            return ContarNosHorarios(_configuracaoService.Atual.Grade, CriarEscopo(horarioId, alteracao));
+            return BipsDosHorarios.Contar(_configuracaoService.Atual.Grade, BipsDosHorarios.CriarEscopo(horarioId, alteracao));
         }
 
         public ResultadoDoLote AplicarBip(int horarioId, DiaDaSemana dia, AlteracaoDeBip alteracao)
@@ -128,8 +121,8 @@ namespace PadelAlarm.Core.Application
 
                 if (comEscopo)
                 {
-                    GradeSemanal nova = AplicarNosHorarios(
-                        grade, alteracao, CriarEscopo(horarioId, alteracao), out resultado);
+                    GradeSemanal nova = BipsDosHorarios.Aplicar(
+                        grade, alteracao, BipsDosHorarios.CriarEscopo(horarioId, alteracao), out resultado);
                     return ReferenceEquals(nova, grade) ? configuracao : configuracao.ComGrade(nova);
                 }
 
@@ -145,10 +138,7 @@ namespace PadelAlarm.Core.Application
             AlterarGrade(grade =>
             {
                 resultado = RegraDoCadeado.Contar(grade, celula => celula.HorarioId == horarioId);
-                return new GradeSemanal(
-                    MoldeDaSemana.TrocarHorario(grade, grade.ObterHorario(horarioId).ComBips(null, null, null)),
-                    grade.Celulas,
-                    grade.Excecoes);
+                return BipsDosHorarios.RestaurarPadrao(grade, horarioId);
             });
             return resultado;
         }
@@ -259,70 +249,6 @@ namespace PadelAlarm.Core.Application
             {
                 throw new ArgumentOutOfRangeException(nameof(periodo), Mensagens.PeriodoNaoDesativavel);
             }
-        }
-
-        /// <summary>
-        /// Grava no horario, que e permanente, e tira do caminho o que as celulas dele tinham de proprio nos mesmos
-        /// campos. As travadas ficam como estao, e com todas elas travadas nem o horario muda. O periodo proprio de cada
-        /// dia nao muda.
-        /// </summary>
-        private static GradeSemanal AplicarNosHorarios(
-            GradeSemanal grade,
-            AlteracaoDeBip alteracao,
-            Func<int, bool> pertenceAoEscopo,
-            out ResultadoDoLote resultado)
-        {
-            resultado = ContarNosHorarios(grade, pertenceAoEscopo);
-            if (resultado.TudoTravado)
-            {
-                return grade;
-            }
-
-            IEnumerable<Horario> horarios = grade.Horarios.Select(horario => pertenceAoEscopo(horario.Id)
-                ? horario.ComBips(
-                    alteracao.FinalLigado ?? horario.FinalLigado,
-                    alteracao.PreFinalLigado ?? horario.PreFinalLigado,
-                    alteracao.MinutosPreFinal ?? horario.MinutosPreFinal)
-                : horario);
-            IEnumerable<CelulaGrade> celulas = RegraDoCadeado.AlterarLivres(
-                grade,
-                celula => pertenceAoEscopo(celula.HorarioId),
-                celula => new CelulaGrade(
-                    celula.HorarioId,
-                    celula.Dia,
-                    alteracao.PreFinalLigado.HasValue ? null : celula.PreFinalLigado,
-                    alteracao.FinalLigado.HasValue ? null : celula.FinalLigado,
-                    false,
-                    celula.ExpiraEm),
-                out _).Celulas;
-            IEnumerable<ExcecaoDeHorario> excecoes = grade.Excecoes
-                .Select(excecao => alteracao.MinutosPreFinal.HasValue
-                    && pertenceAoEscopo(excecao.HorarioId)
-                    && !grade.ObterCelula(excecao.HorarioId, excecao.Dia).CadeadoFechado
-                    ? AjusteDoDia.RemoverMinutos(excecao)
-                    : excecao)
-                .Where(excecao => excecao != null);
-
-            GradeSemanal nova = new GradeSemanal(horarios, celulas, excecoes);
-            foreach (Horario horario in nova.Horarios.Where(horario => pertenceAoEscopo(horario.Id)))
-            {
-                ValidacaoDaGrade.ExigirMinutosNaDuracao(nova, horario.Id);
-            }
-
-            return nova;
-        }
-
-        private static Func<int, bool> CriarEscopo(int horarioId, AlteracaoDeBip alteracao)
-        {
-            return id => alteracao.AplicarEmTodaAGrade || (alteracao.AplicarEmTodosOsDias && id == horarioId);
-        }
-
-        /// <summary>Dia ainda sem celula conta como alcancado: ele vai seguir o horario, que muda.</summary>
-        private static ResultadoDoLote ContarNosHorarios(GradeSemanal grade, Func<int, bool> pertenceAoEscopo)
-        {
-            int travadas = RegraDoCadeado.Contar(grade, celula => pertenceAoEscopo(celula.HorarioId)).Travadas;
-            int dias = grade.Horarios.Count(horario => pertenceAoEscopo(horario.Id)) * Calendario.DiasDaSemana.Count;
-            return new ResultadoDoLote(dias - travadas, travadas);
         }
 
         private static GradeSemanal TrocarCelula(GradeSemanal grade, CelulaGrade atual, CelulaGrade nova)
