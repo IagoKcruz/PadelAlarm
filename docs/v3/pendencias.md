@@ -162,7 +162,8 @@ Tem 405 linhas, acima do limite de cerca de 300 (11.2). Ficou fora da B7, que o 
   app abre vazio, com aviso, até ser reaberto; com o Modo Edição ligado, a primeira mudança põe o arquivo bom em `.bak`.
   Correção: insistir por alguns segundos e não gravar até conseguir ler. `JsonConfiguracaoRepository.cs`, `ArquivoAtomico.cs`
 - **Duas cópias tocando em dobro** (já existia na v2): dois usuários do Windows ao mesmo tempo, ou a cópia de segurança da
-  pasta aberta junto com a principal. A trava do PC inteiro só vale para dados no ProgramData. Precisa de decisão do Iago
+  pasta aberta junto com a principal. A trava do PC inteiro só vale para dados no ProgramData. O Iago deixou para a
+  próxima versão (29/12/2026)
 - **Aviso permanente** quando há um `config.json` diferente no ProgramData: não dá para dispensar. `PastaDeDados.cs`
 - **Palavras fixas** do registro ("TOCOU", "NAO TOCOU", "FALHA", "AVISO") em `RegistroDeBipsEmArquivo.cs`; `LinhaDoLog.cs` lê
 - **Tamanho:** `ControleDaMusica` tem 370 linhas
