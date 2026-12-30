@@ -8,30 +8,42 @@ namespace PadelAlarm.Desktop.Desenho
     {
         public static void Desenhar(Graphics graphics, Rectangle area, CheckState estado)
         {
+            using (PinceisECanetas tintas = new PinceisECanetas())
+            {
+                Desenhar(graphics, area, estado, tintas);
+            }
+        }
+
+        public static void Desenhar(Graphics graphics, Rectangle area, CheckState estado, PinceisECanetas tintas)
+        {
             SmoothingMode anterior = graphics.SmoothingMode;
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
             float unidade = area.Height / 14F;
             Color cor = estado == CheckState.Unchecked ? Aparencia.Destravado : Aparencia.Ligado;
-            using (SolidBrush marca = new SolidBrush(cor))
-            using (Pen traco = new Pen(Color.White, 2F * unidade))
+            Formas.Desenhar(
+                graphics,
+                area,
+                3.5F * unidade,
+                tintas.ObterPincel(estado == CheckState.Checked ? cor : Color.White),
+                tintas.ObterCaneta(cor));
+            if (estado == CheckState.Checked)
             {
-                Formas.Desenhar(graphics, area, 3.5F * unidade, estado == CheckState.Checked ? cor : Color.White, cor);
-                graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                if (estado == CheckState.Checked)
+                graphics.DrawLines(tintas.ObterCaneta(Color.White, 2F * unidade), new[]
                 {
-                    graphics.DrawLines(traco, new[]
-                    {
-                        new PointF(area.X + (3F * unidade), area.Y + (7F * unidade)),
-                        new PointF(area.X + (5.8F * unidade), area.Y + (9.8F * unidade)),
-                        new PointF(area.X + (10.8F * unidade), area.Y + (4F * unidade))
-                    });
-                }
-                else if (estado == CheckState.Indeterminate)
-                {
-                    graphics.FillRectangle(
-                        marca, area.X + (3.5F * unidade), area.Y + (6 * unidade), 7 * unidade, 2 * unidade);
-                }
+                    new PointF(area.X + (3F * unidade), area.Y + (7F * unidade)),
+                    new PointF(area.X + (5.8F * unidade), area.Y + (9.8F * unidade)),
+                    new PointF(area.X + (10.8F * unidade), area.Y + (4F * unidade))
+                });
+            }
+            else if (estado == CheckState.Indeterminate)
+            {
+                graphics.FillRectangle(
+                    tintas.ObterPincel(cor),
+                    area.X + (3.5F * unidade),
+                    area.Y + (6 * unidade),
+                    7 * unidade,
+                    2 * unidade);
             }
 
             graphics.SmoothingMode = anterior;

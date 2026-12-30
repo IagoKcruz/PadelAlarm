@@ -8,6 +8,14 @@ namespace PadelAlarm.Desktop.Desenho
     {
         public static void Desenhar(Graphics graphics, RectangleF area, bool fechado)
         {
+            using (PinceisECanetas tintas = new PinceisECanetas())
+            {
+                Desenhar(graphics, area, fechado, tintas);
+            }
+        }
+
+        public static void Desenhar(Graphics graphics, RectangleF area, bool fechado, PinceisECanetas tintas)
+        {
             SmoothingMode anterior = graphics.SmoothingMode;
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
@@ -19,14 +27,13 @@ namespace PadelAlarm.Desktop.Desenho
                 10.5F * unidade);
             Color cor = fechado ? Aparencia.Travado : Aparencia.Destravado;
 
+            Pen haste = tintas.ObterCaneta(cor, (fechado ? 2.8F : 1.8F) * unidade);
             using (GraphicsPath contorno = Formas.CriarRetanguloArredondado(corpo, 2 * unidade))
-            using (Pen haste = new Pen(cor, (fechado ? 2.8F : 1.8F) * unidade))
-            using (SolidBrush preenchimento = new SolidBrush(fechado ? cor : Color.Transparent))
             {
                 DesenharHaste(graphics, haste, corpo, unidade, fechado);
-                graphics.FillPath(preenchimento, contorno);
                 if (fechado)
                 {
+                    graphics.FillPath(tintas.ObterPincel(cor), contorno);
                     DesenharFechadura(graphics, corpo, unidade);
                 }
                 else

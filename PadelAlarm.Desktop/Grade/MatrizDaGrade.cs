@@ -45,6 +45,7 @@ namespace PadelAlarm.Desktop.Grade
 
         private readonly BarraDeRolagem _rolagem = new BarraDeRolagem { Dock = DockStyle.Right };
         private readonly ToolTip _dica = new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 };
+        private readonly PinceisECanetas _tintas = new PinceisECanetas();
         private Font _fonteForte;
         private Font _fontePequena;
         private Font _fonteDoHorario;
@@ -324,6 +325,9 @@ namespace PadelAlarm.Desktop.Grade
             base.OnFontChanged(e);
             DescartarFontes();
             CriarFontes();
+
+            // A espessura das canetas acompanha a fonte: as do tamanho antigo nao servem mais.
+            _tintas.Limpar();
             AjustarRolagem();
         }
 
@@ -332,6 +336,7 @@ namespace PadelAlarm.Desktop.Grade
             if (disposing)
             {
                 _dica.Dispose();
+                _tintas.Dispose();
                 DescartarFontes();
             }
 
@@ -493,7 +498,7 @@ namespace PadelAlarm.Desktop.Grade
                 Rectangle fundo = Rectangle.FromLTRB(
                     area.X + geometria.Escalar(1), 0, area.Right - geometria.Escalar(1), area.Bottom - geometria.Escalar(2));
                 Color cor = diaDesativado ? Aparencia.Linha : Aparencia.FundoLigado;
-                Formas.Desenhar(graphics, fundo, geometria.Escalar(7), cor, cor);
+                Desenhar(graphics, fundo, geometria.Escalar(7), cor, cor);
             }
 
             Color corAtiva = hoje ? Aparencia.LigadoSobMouse : Aparencia.Texto;
@@ -521,7 +526,7 @@ namespace PadelAlarm.Desktop.Grade
             if (_editavel || desativado)
             {
                 Color fundoAtivo = EstaSobMouse(elemento, -1, dia) ? Aparencia.FundoSuave : Color.White;
-                Formas.Desenhar(
+                Desenhar(
                     graphics,
                     area,
                     geometria.Escalar(5),
@@ -583,15 +588,13 @@ namespace PadelAlarm.Desktop.Grade
                     graphics,
                     geometria.ObterCelula(linha, _atual.Dia),
                     geometria.Escalar(8),
-                    Aparencia.Ligado,
-                    geometria.Escalar(3));
+                    _tintas.ObterCaneta(Aparencia.Ligado, geometria.Escalar(3)));
             }
         }
 
         private void DesenharAviso(Graphics graphics, GeometriaDaMatriz geometria, Rectangle area, string texto)
         {
-            Formas.Desenhar(
-                graphics, area, geometria.Escalar(7), Aparencia.FundoDeAviso, Aparencia.BordaDeAviso);
+            Desenhar(graphics, area, geometria.Escalar(7), Aparencia.FundoDeAviso, Aparencia.BordaDeAviso);
             DesenharCentralizado(graphics, texto, _fonteForte, Aparencia.TextoDeAviso, area);
         }
 
@@ -621,7 +624,7 @@ namespace PadelAlarm.Desktop.Grade
             LinhaDaMatriz dados)
         {
             Rectangle fundo = Rectangle.Inflate(area, -geometria.Escalar(2), -geometria.Escalar(4));
-            Formas.Desenhar(graphics, fundo, geometria.Escalar(7), Aparencia.Ligado, Aparencia.Ligado);
+            Desenhar(graphics, fundo, geometria.Escalar(7), Aparencia.Ligado, Aparencia.Ligado);
             int meio = fundo.Y + (fundo.Height / 2);
             int altura = geometria.Escalar(21);
             DesenharCentralizado(
@@ -639,23 +642,21 @@ namespace PadelAlarm.Desktop.Grade
             Rectangle area = geometria.ObterMenu(linha, dia);
             if (EstaSobMouse(ElementoDaMatriz.Menu, linha, dia))
             {
-                Formas.Desenhar(graphics, area, geometria.Escalar(6), Aparencia.Linha, Aparencia.Contorno);
+                Desenhar(graphics, area, geometria.Escalar(6), Aparencia.Linha, Aparencia.Contorno);
             }
 
             SmoothingMode anterior = graphics.SmoothingMode;
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
             float ponto = geometria.Escalar(4);
-            using (SolidBrush pincel = new SolidBrush(_editavel ? Aparencia.Texto : Aparencia.Destravado))
+            SolidBrush pincel = _tintas.ObterPincel(_editavel ? Aparencia.Texto : Aparencia.Destravado);
+            for (int indice = -1; indice <= 1; indice++)
             {
-                for (int indice = -1; indice <= 1; indice++)
-                {
-                    graphics.FillEllipse(
-                        pincel,
-                        area.X + ((area.Width - ponto) / 2),
-                        area.Y + ((area.Height - ponto) / 2) + (indice * ponto * 1.6F),
-                        ponto,
-                        ponto);
-                }
+                graphics.FillEllipse(
+                    pincel,
+                    area.X + ((area.Width - ponto) / 2),
+                    area.Y + ((area.Height - ponto) / 2) + (indice * ponto * 1.6F),
+                    ponto,
+                    ponto);
             }
 
             graphics.SmoothingMode = anterior;
@@ -672,7 +673,7 @@ namespace PadelAlarm.Desktop.Grade
             {
                 Color fundoAberto = estado.PossuiAlteracao ? Aparencia.FundoTemporario : Color.White;
                 Color bordaDoCadeado = estado.CadeadoFechado ? Aparencia.BordaTravada : Aparencia.BordaTemporaria;
-                Formas.Desenhar(
+                Desenhar(
                     graphics,
                     geometria.ObterFundoDaCelula(linha, dia),
                     geometria.Escalar(7),
@@ -700,7 +701,7 @@ namespace PadelAlarm.Desktop.Grade
             Rectangle area,
             EstadoDaCelula estado)
         {
-            Formas.Desenhar(graphics, area, geometria.Escalar(7), Aparencia.Proprio, Aparencia.Proprio);
+            Desenhar(graphics, area, geometria.Escalar(7), Aparencia.Proprio, Aparencia.Proprio);
             IReadOnlyList<string> textos = TextoDaCelula.ObterFaixa(estado);
             string texto = textos.FirstOrDefault(candidato =>
                     TextRenderer.MeasureText(candidato, _fonteForte, Size.Empty, TextFormatFlags.NoPadding).Width
@@ -719,7 +720,7 @@ namespace PadelAlarm.Desktop.Grade
             CheckState marcacao = MarcacaoDaCelula.Obter(elemento, estado.Configuracao);
             int lado = geometria.Escalar(14);
             Rectangle caixa = new Rectangle(area.X + 2, area.Y + ((area.Height - lado) / 2), lado, lado);
-            DesenhoDeCheckBox.Desenhar(graphics, caixa, marcacao);
+            DesenhoDeCheckBox.Desenhar(graphics, caixa, marcacao, _tintas);
 
             bool naoToca = elemento == ElementoDaMatriz.BipPreFinal
                 && AvisosDaConfiguracao.PreFinalNaoCabe(estado.Horario, estado.Configuracao);
@@ -748,7 +749,7 @@ namespace PadelAlarm.Desktop.Grade
             altura = Math.Min(altura, area.Width * 20 / (estado.CadeadoFechado ? 15 : 23));
             int topo = comLegenda ? geometria.Escalar(10) : (area.Height - altura) / 2;
             Rectangle simbolo = new Rectangle(area.X, area.Y + topo, area.Width, altura);
-            DesenhoDeCadeado.Desenhar(graphics, simbolo, estado.CadeadoFechado);
+            DesenhoDeCadeado.Desenhar(graphics, simbolo, estado.CadeadoFechado, _tintas);
 
             if (!comLegenda)
             {
@@ -767,20 +768,20 @@ namespace PadelAlarm.Desktop.Grade
                 texto);
         }
 
-        private static void Preencher(Graphics graphics, Color cor, Rectangle area)
+        private void Desenhar(Graphics graphics, Rectangle area, float raio, Color fundo, Color borda)
         {
-            using (SolidBrush pincel = new SolidBrush(cor))
-            {
-                graphics.FillRectangle(pincel, area);
-            }
+            Formas.Desenhar(graphics, area, raio, _tintas.ObterPincel(fundo), _tintas.ObterCaneta(borda));
         }
 
-        private static void DesenharDivisoria(Graphics graphics, Rectangle area)
+        private void Preencher(Graphics graphics, Color cor, Rectangle area)
         {
-            using (Pen caneta = new Pen(Aparencia.Linha))
-            {
-                graphics.DrawLine(caneta, area.X, area.Bottom - 1, area.Right - 1, area.Bottom - 1);
-            }
+            graphics.FillRectangle(_tintas.ObterPincel(cor), area);
+        }
+
+        private void DesenharDivisoria(Graphics graphics, Rectangle area)
+        {
+            graphics.DrawLine(
+                _tintas.ObterCaneta(Aparencia.Linha), area.X, area.Bottom - 1, area.Right - 1, area.Bottom - 1);
         }
 
         private static void DesenharCentralizado(Graphics graphics, string texto, Font fonte, Color cor, Rectangle area)

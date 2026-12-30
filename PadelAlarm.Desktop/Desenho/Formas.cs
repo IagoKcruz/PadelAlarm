@@ -19,13 +19,12 @@ namespace PadelAlarm.Desktop.Desenho
         }
 
         /// <summary>So a borda, por cima do que ja foi desenhado.</summary>
-        public static void Contornar(Graphics graphics, RectangleF area, float raio, Color cor, float espessura)
+        public static void Contornar(Graphics graphics, RectangleF area, float raio, Pen caneta)
         {
             SmoothingMode anterior = graphics.SmoothingMode;
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            RectangleF contorno = RectangleF.Inflate(area, -espessura / 2, -espessura / 2);
+            RectangleF contorno = RectangleF.Inflate(area, -caneta.Width / 2, -caneta.Width / 2);
             using (GraphicsPath caminho = CriarRetanguloArredondado(contorno, raio))
-            using (Pen caneta = new Pen(cor, espessura))
             {
                 graphics.DrawPath(caneta, caminho);
             }
@@ -35,17 +34,25 @@ namespace PadelAlarm.Desktop.Desenho
 
         public static void Desenhar(Graphics graphics, RectangleF area, float raio, Color fundo, Color borda)
         {
+            using (SolidBrush pincel = new SolidBrush(fundo))
+            using (Pen caneta = new Pen(borda))
+            {
+                Desenhar(graphics, area, raio, pincel, caneta);
+            }
+        }
+
+        /// <summary>Para quem pinta muito e guarda os pinceis e canetas.</summary>
+        public static void Desenhar(Graphics graphics, RectangleF area, float raio, Brush fundo, Pen borda)
+        {
             SmoothingMode anterior = graphics.SmoothingMode;
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
             // Meio pixel para dentro: a borda de 1 pixel cai inteira em um pixel e fica nitida.
             RectangleF contorno = new RectangleF(area.X, area.Y, area.Width - 1, area.Height - 1);
             using (GraphicsPath caminho = CriarRetanguloArredondado(contorno, raio))
-            using (SolidBrush pincel = new SolidBrush(fundo))
-            using (Pen caneta = new Pen(borda))
             {
-                graphics.FillPath(pincel, caminho);
-                graphics.DrawPath(caneta, caminho);
+                graphics.FillPath(fundo, caminho);
+                graphics.DrawPath(borda, caminho);
             }
 
             graphics.SmoothingMode = anterior;
