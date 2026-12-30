@@ -53,6 +53,7 @@ Parado a pedido do Iago e **retomado em 30/12/2026, 2:10**. O Iago está dormind
 | B7 `estrutura-core` | feito (`827d7f0` a `a73c800`); `GradeService` de 677 para 310 linhas; acertar a linha 25 do `MAPA.md` no fechamento |
 | Revisão final, parte 1 (Core, Infrastructure, `release`, abertura) | feita sobre `a73c800` e corrigida (`c751560`, `079e613` a `0fb7f7d`), 656 testes; a parte 2 é o Desktop, depois da B8, e inclui a leitura dessas correções |
 | MVP (`tecnologias`) | `DialogoDeHorario` e `TelaDeConfiguracaoGlobal` feitos (`ae6020d`, `6b8a3d0`), 719 testes; falta `TelaDeGrade`, depois da B6. `TelaDeCadastro` fica de fora: passa por pouco da régua (42%, ou 39% sem 5 linhas discutíveis) |
+| Acentos nos `.resx` e Cadastro em branco | feito, 720 testes |
 | B8 `estrutura-ui` | `TelaDeConfiguracaoGlobal` feita (421 para 305 linhas; volume e saídas viraram cartões); `MatrizDaGrade` e `JanelaPrincipal` depois da B6 e do MVP da Grade |
 | B9 `atualizacao` | feito (`7b3feee`), 631 testes; falta o T5 no PC do clube (roteiro vai para `docs/testes.md` no fechamento) |
 | Fechamento do adendo | falta |

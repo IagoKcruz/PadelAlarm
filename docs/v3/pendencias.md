@@ -31,10 +31,6 @@ Decisão para o Iago: usar a mesma regra nos dois primeiros casos.
 
 Anotado por `recursos`. Nada disto foi mudado, porque a regra era não mexer no texto.
 
-- **Textos sem acento que podem aparecer na tela ou no registro:** em `Mensagens.resx`,
-  `PeriodoNaoDesativavel`, `MinutosForaDoLimite`, `HoraInvalidaNoArquivo`,
-  `DataInvalidaNoArquivo`, `VersaoAusenteNoArquivo` e `ConteudoSobrandoNoArquivo`. Além deles,
-  `DescricaoDeHorario` escreve o dia pelo nome do enum ("terca", "sabado"). Decisão para o Iago.
 - **O texto de um botão define o `Name` dele** (`Aparencia.CriarBotao`, e o título dos cartões em
   `TelaDeRegras`). Mudar esse texto em `Textos.resx` quebra os roteiros do `qa-app`.
 - **`AvisoSemGravacao`, em `PastaDeDados`, continua no código**, por ordem recebida.
@@ -149,8 +145,6 @@ Anotado por `novidades`. Nada disto foi mexido, por estar fora do escopo dele.
   `Aplicar`.
 - **`docs/funcionamento.md`** ainda diz que o botão "não mexe no que já existe", e o `CLAUDE.md` não fala da caixa de
   marcar.
-- **Já existia antes da v3:** com a grade vazia, a aba Cadastro abre em branco. O texto "Nenhum horário cadastrado..." só
-  aparece depois de remover o último horário, porque `TelaDeCadastro.Atualizar` compara duas listas vazias e não monta nada.
 
 ## Tamanho do AgendadorService
 
