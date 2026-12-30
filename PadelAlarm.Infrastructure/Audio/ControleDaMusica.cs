@@ -18,6 +18,10 @@ namespace PadelAlarm.Infrastructure.Audio
         public static readonly TimeSpan DuracaoFadeOut = TimeSpan.FromMilliseconds(400);
         public static readonly TimeSpan DuracaoFadeIn = TimeSpan.FromMilliseconds(1200);
 
+        // Os mesmos valores com que a tela adota o volume do Chrome quando nao ha um gravado (VolumeSemConfiguracao).
+        private const int QuaseMudo = 5;
+        private const int VolumeSeguro = 30;
+
         private static readonly TimeSpan PassoDoFade = TimeSpan.FromMilliseconds(20);
         private static readonly TimeSpan IntervaloDoVolumePendente = TimeSpan.FromSeconds(5);
 
@@ -68,6 +72,25 @@ namespace PadelAlarm.Infrastructure.Audio
                     RegistrarFalha(Modelo.Preencher(Mensagens.FalhaAoLerVolumeDaMusica, excecao.Message));
                     return null;
                 }
+            }
+        }
+
+        /// <summary>
+        /// Para onde a musica volta depois do bip quando nao ha volume gravado: o que ela tem agora. Null se nao ha musica.
+        /// </summary>
+        public int? ObterVolumeDeRetorno(string dispositivoId)
+        {
+            lock (_trava)
+            {
+                // Chrome fechado durante o bip anterior reabre em 0: o volume certo e o que ainda espera por ele.
+                if (_haVolumePendente)
+                {
+                    return _volumePendente;
+                }
+
+                // Mudo assim, foi um bip interrompido por queda do app ou do PC. Devolver esse valor o manteria mudo.
+                int? volume = ObterVolume(dispositivoId);
+                return volume <= QuaseMudo ? VolumeSeguro : volume;
             }
         }
 

@@ -61,15 +61,97 @@ namespace PadelAlarm.Tests.Audio
         }
 
         [Fact]
-        public async Task VolumeDesconhecidoTocaSemMexerNoChrome()
+        public async Task VolumeDesconhecidoSemChromeNaoDeixaNadaParaAplicarDepois()
         {
             await Tocar(ConfiguracaoDeAudio.CriarComVolumeDesconhecido());
             SessaoFalsa aberta = CriarSessao(0.2f);
+            _audio.Musica.AplicarVolumePendente();
+
+            Assert.Empty(aberta.Historico);
+            Assert.Equal(1, _reprodutor.ReproducoesLiberadas);
+        }
+
+        [Fact]
+        public async Task VolumeDesconhecidoAbaixaEDevolveOVolumeEmQueOChromeEstava()
+        {
+            SessaoFalsa sessao = CriarSessao(0.2f);
+            float volumeNoBip = -1;
+            _reprodutor.AoTocar = token =>
+            {
+                volumeNoBip = sessao.Volume;
+                return Task.CompletedTask;
+            };
+
+            await Tocar(ConfiguracaoDeAudio.CriarComVolumeDesconhecido());
+            Assert.Equal(0f, volumeNoBip);
+            Assert.Equal(0.2f, sessao.Volume);
+            Assert.Equal(0.2f, sessao.Historico.Max());
+
+            // Lido de novo a cada bip: vale o que alguem mudou no Windows entre um e outro.
+            sessao.Volume = 0.5f;
+            await Tocar(ConfiguracaoDeAudio.CriarComVolumeDesconhecido());
+            Assert.Equal(0f, volumeNoBip);
+            Assert.Equal(0.5f, sessao.Volume);
+        }
+
+        [Fact]
+        public async Task VolumeDesconhecidoComSaidasDiferentesNaoMexeNoChrome()
+        {
+            SessaoFalsa sessao = CriarSessao(0.2f);
+
+            await Tocar(ConfiguracaoDeAudio.CriarComVolumeDesconhecido(null, CoreAudioFalso.Usb));
+
+            Assert.Empty(sessao.Historico);
+        }
+
+        [Fact]
+        public async Task VolumeDesconhecidoVoltaMesmoSeOSomFalharOuForCancelado()
+        {
+            SessaoFalsa sessao = CriarSessao(0.2f);
+            foreach (Exception falha in new Exception[] { new InvalidOperationException(), new OperationCanceledException() })
+            {
+                sessao.Historico.Clear();
+                _reprodutor.AoTocar = token => throw falha;
+
+                await Assert.ThrowsAsync(
+                    falha.GetType(), () => Tocar(ConfiguracaoDeAudio.CriarComVolumeDesconhecido()));
+
+                Assert.Contains(0f, sessao.Historico);
+                Assert.Equal(0.2f, sessao.Volume);
+            }
+        }
+
+        /// <summary>O Chrome reabre em 0, e o bip seguinte nao pode tomar esse 0 pelo volume da musica.</summary>
+        [Fact]
+        public async Task VolumeDesconhecidoComChromeReabertoMudoVoltaAoDeAntes()
+        {
+            CriarSessao(0.7f);
+            _reprodutor.AoTocar = token =>
+            {
+                _coreAudio.Sessoes[CoreAudioFalso.Padrao].Clear();
+                return Task.CompletedTask;
+            };
             await Tocar(ConfiguracaoDeAudio.CriarComVolumeDesconhecido());
 
-            Assert.All(aberta.Historico, volume => Assert.Equal(0.2f, volume));
-            Assert.Equal(0.2f, aberta.Volume);
-            Assert.Equal(2, _reprodutor.ReproducoesLiberadas);
+            SessaoFalsa reaberta = CriarSessao(0f);
+            _reprodutor.AoTocar = token => Task.CompletedTask;
+            await Tocar(ConfiguracaoDeAudio.CriarComVolumeDesconhecido());
+
+            Assert.Equal(0.7f, reaberta.Volume);
+        }
+
+        /// <summary>O PC que desligou no meio de um bip deixa o Chrome mudo, e nao ha volume gravado para recuperar.</summary>
+        [Theory]
+        [InlineData(0f, 0.3f)]
+        [InlineData(0.05f, 0.3f)]
+        [InlineData(0.06f, 0.06f)]
+        public async Task VolumeDesconhecidoComChromeQuaseMudoVoltaAudivel(float encontrado, float esperado)
+        {
+            SessaoFalsa sessao = CriarSessao(encontrado);
+
+            await Tocar(ConfiguracaoDeAudio.CriarComVolumeDesconhecido());
+
+            Assert.Equal(esperado, sessao.Volume);
         }
 
         [Fact]

@@ -26,8 +26,9 @@ namespace PadelAlarm.Core.Application
         /// <summary>
         /// Toca o arquivo inteiro e so termina depois do fade in. Faz ducking apenas quando musica e bip saem pelo
         /// mesmo dispositivo, e ao final a musica volta para configuracao.VolumeMusica. Com
-        /// VolumeConhecido falso, o volume da musica nao muda. Chamadas simultaneas sao tocadas em sequencia. Lanca
-        /// excecao se o som nao puder ser tocado, sempre restaurando a musica antes.
+        /// VolumeConhecido falso, ela volta para o volume em que estava antes do bip, ou para um volume baixo e audivel se
+        /// estava quase muda; esse valor nao e guardado. Chamadas simultaneas sao tocadas em sequencia. Lanca excecao se o
+        /// som nao puder ser tocado, sempre restaurando a musica antes.
         /// </summary>
         Task TocarBipAsync(string som, ConfiguracaoDeAudio configuracao, CancellationToken cancellationToken);
 

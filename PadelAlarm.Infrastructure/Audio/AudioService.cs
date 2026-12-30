@@ -192,10 +192,16 @@ namespace PadelAlarm.Infrastructure.Audio
                 MaximizarSessaoDoApp(dispositivoBip);
                 try
                 {
-                    if (dispositivoMusica == dispositivoBip && configuracao.VolumeConhecido)
+                    if (dispositivoMusica == dispositivoBip)
                     {
-                        await _musica.AbaixarAsync(dispositivoMusica, configuracao.VolumeMusica, cancellationToken)
-                            .ConfigureAwait(false);
+                        int? volumeDeRetorno = configuracao.VolumeConhecido
+                            ? configuracao.VolumeMusica
+                            : _musica.ObterVolumeDeRetorno(dispositivoMusica);
+                        if (volumeDeRetorno.HasValue)
+                        {
+                            await _musica.AbaixarAsync(dispositivoMusica, volumeDeRetorno.Value, cancellationToken)
+                                .ConfigureAwait(false);
+                        }
                     }
 
                     await reproducao.TocarAsync(cancellationToken).ConfigureAwait(false);
