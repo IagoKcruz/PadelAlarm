@@ -10,11 +10,11 @@ mudança sem commit é de um agente interrompido no meio da etapa. Valem, nesta 
 | B1 `higiene` | feito e revisado |
 | B2 `dados` | feito; a pasta alternativa reescrita (`46a6fc1`, `d505e64`) ainda não foi revisada |
 | B3 `recursos` | feito (`0424372` a `01ce62d`) |
-| `release` (item 10) | em andamento, em paralelo |
-| `documentacao` (13.1, 12.4, 12.5) | feito; faltam os 7 pontos CONFERIR de `liberar-versao.md` e o LEIA-ME, depois do `release` |
-| `pesquisa` do item 12.3, depois `supervisor-pesquisa` | em andamento, em `pesquisa-atualizacao.md` |
-| B4 `mudancas` | em andamento; inclui o volume com config corrompido (`pendencias.md`) |
-| B5 `novidades` | falta |
+| `release` (item 10) | feito (`ade9818`, `2db89af`, `c372ec9`); falta a versão na tela e no registro, que fica com a B9 |
+| `documentacao` (13.1, 12.4, 12.5) | feito (`7255844`); o `MAPA.md` é atualizado depois da B9 |
+| `pesquisa` do item 12.3, depois `supervisor-pesquisa` | pesquisa feita, com lacunas; parecer em andamento, em `parecer-atualizacao.md` |
+| B4 `mudancas` | feito (`105fd2b`, `d4829d1`, `a7890e1`), 592 testes; nova base de capturas em `scratchpad\capturas-b4` |
+| B5 `novidades` | em andamento |
 | B6 `tecnologias` ∥ B7 `estrutura-core` | falta; B6 só com o desempenho (D1 a D5) |
 | B8 `estrutura-ui` | falta; comparar capturas a cada divisão |
 | B9 `atualizacao` | falta; depende do parecer do 12.3 |
@@ -30,12 +30,16 @@ mudança sem commit é de um agente interrompido no meio da etapa. Valem, nesta 
 
 ## Esperando o Iago
 
+Respondido em 29/12/2026 21:14. As tres respostas estao em
+`docs/v3/DECISOES-DO-IAGO.md`: GitHub liberado (pode sobrescrever o README
+remoto, manter o e-mail configurado), MVP FORA da v3 (decisao das
+21:30 substitui a aprovacao das 21:14: a B6 fica so com o desempenho), `csharp-lsp` segue sem ativacao.
+
+
 - **Enviar para o GitHub.** Nada foi enviado. O repositório público já tem um commit
   próprio (README) sem história em comum com a `main` daqui: um push normal é recusado, e
   resolver exige sobrescrever aquele commit ou juntar as histórias. Além disso, todos os
   commits daqui levam o e-mail pessoal dele, que ficaria público; o commit de lá usa outro.
-- **MVP** (item 4 da ordem): aprovar ou não. Sem resposta, fica de fora.
-- **`csharp-lsp`**: ativar antes da B7. Sem ele, a B7 segue do mesmo jeito.
 
 O medidor que funciona desde a B2 está em `scratchpad\rec\medidor` (tempos e capturas), com o caminho em `auditoria.md`, e tem
 cópia do código em `.git/medidor-v3`.

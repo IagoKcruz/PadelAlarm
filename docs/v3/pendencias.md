@@ -44,8 +44,78 @@ Anotado por `recursos`. Nada disto foi mudado, porque a regra era não mexer no 
 ## Decisões do Iago em 29/12/2026, 21:14
 
 Estão em `docs/v3/DECISOES-DO-IAGO.md`: envio ao GitHub liberado (pode
-sobrescrever o README remoto, manter o e-mail já configurado), MVP aprovado
-com as restrições do item 4.4, e `csharp-lsp` segue sem ativação.
+sobrescrever o README remoto, manter o e-mail já configurado), MVP fora da v3
+(decisão das 21:30), e `csharp-lsp` segue sem ativação.
+
+## Lançamento de versão (item 10)
+
+Anotado por `release`.
+
+### Falta no código do app (10.1)
+
+A versão já chega ao assembly: `empacotar.ps1` e o workflow passam `-p:Version=3.0.0`, tirado da tag. Sem tag nem
+`-Versao`, fica `1.0.0`, o padrão do .NET, igual à instalação de hoje.
+
+- **Ler:** `typeof(Program).Assembly.GetName().Version.ToString(3)` devolve `3.0.0`. Não usar
+  `AssemblyInformationalVersion`, que traz o código do commit junto (`3.0.0+d505e64...`).
+- **Mostrar sem mudar o visual:** no menu da bandeja, no texto do item que já existe (`Abrir` vira
+  `Abrir (versão 3.0.0)`). Texto em `Textos.resx`, com `{0}`. Os roteiros do `qa-app` podem usar esse nome: conferir.
+- **Registro:** uma linha na abertura, `PadelAlarm 3.0.0 aberto`, junto da linha da migração do config.
+- Dono sugerido: `atualizacao`, que já vai mexer na abertura.
+
+### Para o `atualizacao` (item 12)
+
+- Endereço da última versão: `https://github.com/IagoKcruz/PadelAlarm/releases/latest/download/versao.json`. O `.zip` fica
+  no mesmo endereço, com o nome do campo `arquivo`.
+- Formato: `{ "versao": "3.0.0", "data": "2027-01-15", "arquivo": "PadelAlarm-3.0.0.zip", "sha256": "..." }`. O `sha256`
+  é do `.zip`, em minúsculas. Pega download estragado, não um GitHub invadido: os dois arquivos vêm do mesmo lugar.
+- Os arquivos ficam na raiz do `.zip`, sem pasta por cima.
+- O `atualizar.cmd` pergunta a pasta e pede confirmação, então não roda escondido como está. Códigos de saída: 0
+  atualizou, 1 nada mudou, 2 ficou incompleto.
+- Lançamento de teste também vira "o mais recente", e o programa do clube o receberia.
+
+### Sons: duas regras, de propósito
+
+- `empacotar.ps1`, e o app com os dados no ProgramData, trocam o som de fábrica que o clube não mexeu (7.8).
+- `atualizar.cmd` só copia som que não existe (10.2.5), mais simples e seguro no `cmd` do Windows 7. Consequência: um som
+  de fábrica **melhorado com o mesmo nome não chega ao clube** por ele. Para chegar, dar nome novo ao som.
+- Pelo item 10.2.4, ele também não troca `LEIA-ME.txt`, `fabrica.txt` nem os outros `.cmd` da pasta do clube.
+
+### Para o `documentacao`
+
+**`CHANGELOG.md`:** o título da seção tem de ser `## 3.0.0 - 15/01/2027`. Sem ela, o lançamento falha.
+
+**`liberar-versao.md`**, respostas ao que está marcado com CONFERIR:
+
+- nome do zip: `PadelAlarm-3.0.0.zip`
+- pendrive: `powershell -ExecutionPolicy Bypass -File tools\empacotar.ps1 -Versao 3.0.0 -Lancamento C:\Pacotes` já entrega
+  o `.zip` e não encosta no PadelAlarm em uso
+- o `atualizar.cmd` pergunta a pasta; Enter vale `C:\PadelAlarm`
+- cópia da grade: `config.antes-de-atualizar-1.json`, depois `-2`, e assim por diante, ao lado do `config.json`
+- ele aceita voltar a versão: só mostra os dois números. A grade ainda precisa da troca do `config.json`
+
+**`LEIA-ME.txt`**, texto novo:
+
+```
+Atualizar (a grade, os cadeados, os sons e o registro ficam como estao):
+  1. Extraia o .zip da versao nova para uma pasta nova, nunca por cima desta.
+  2. Desligue o PadelAlarm: botao direito no icone, "Desligar programa".
+  3. Na pasta nova, dois cliques em "atualizar.cmd". Ele pergunta onde esta o
+     PadelAlarm (Enter vale C:\PadelAlarm) e pede para confirmar com S.
+  4. Leia o final. "PRONTO": abra o PadelAlarm pela pasta de sempre. "NADA FOI
+     MUDADO": ele diz o motivo; resolva e rode de novo. "FICOU INCOMPLETA": nao abra
+     o PadelAlarm e rode o atualizar.cmd outra vez.
+  Antes de comecar ele guarda a grade em config.antes-de-atualizar-1.json (depois 2,
+  3...).
+```
+
+No trecho "Levar para outro PC", acrescentar: "Para atualizar, nao copie a pasta por cima: use o atualizar.cmd."
+
+### Só se confirma no primeiro envio ao GitHub
+
+- Os testes de MP3 e de áudio podem precisar de peças que o Windows Server do GitHub traz desligadas. O `ci.yml` liga o
+  Media Foundation e o serviço de áudio em vez de pular teste. Se algum falhar lá, nada é publicado.
+- O `atualizar.cmd` foi testado no Windows 11, não no Windows 7.
 
 ## Cadeado, toast e volume
 
