@@ -1,15 +1,31 @@
-# Tag v3.0.0 enviada: confere tudo e publica o PadelAlarm-3.0.0.zip e o versao.json. Se algo falhar, nada e publicado.
+# Confere tudo e publica o PadelAlarm-X.Y.Z.zip e o versao.json. Dois jeitos de lancar:
+#   - botao "Run workflow" na aba Actions, escolhendo patch, minor ou major: calcula o numero, fecha o CHANGELOG.md e
+#     cria a tag sozinho;
+#   - enviar uma tag vX.Y.Z feita a mao.
+# Se algo falhar antes do passo que envia a tag, nada muda no repositorio e nada e publicado.
 name: Lancamento
 
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tipo:
+        description: 'patch = so conserto (3.0.1), minor = novidade (3.1.0), major = mudanca grande (4.0.0)'
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+
+# Dois lancamentos ao mesmo tempo calculariam o mesmo numero.
+concurrency: lancamento
 
 permissions:
   contents: read
 
 jobs:
   conferir:
+    # O botao deixa escolher qualquer branch; so a main vira versao.
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
     uses: ./.github/workflows/ci.yml
 
   publicar:
@@ -17,7 +33,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 15
     permissions:
-      # So para criar o lancamento.
+      # Para criar o lancamento e, pelo botao, enviar o CHANGELOG.md e a tag.
       contents: write
     defaults:
       run:
@@ -26,14 +42,35 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+          # Com as tags, para saber qual foi a ultima versao.
+          fetch-depth: 0
 
       - uses: actions/setup-dotnet@v6.1.0
         with:
           global-json-file: global.json
 
+      - name: Calcular a versao e fechar o CHANGELOG.md
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          TIPO: ${{ inputs.tipo }}
+        run: |
+          $versao = .\tools\preparar-versao.ps1 -Tipo $env:TIPO
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "release: versao $versao" -- CHANGELOG.md
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          git tag "v$versao"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          "TAG=v$versao" | Out-File $env:GITHUB_ENV -Append -Encoding ascii
+
+      - name: Usar a tag enviada
+        if: github.event_name == 'push'
+        run: |
+          "TAG=$env:GITHUB_REF_NAME" | Out-File $env:GITHUB_ENV -Append -Encoding ascii
+
       - name: Tirar a versao da tag e as notas do CHANGELOG.md
         run: |
-          if ($env:GITHUB_REF_NAME -notmatch '^v(\d+\.\d+\.\d+)$') { "A tag tem de ser como v3.0.0: $env:GITHUB_REF_NAME"; exit 1 }
+          if ($env:TAG -notmatch '^v(\d+\.\d+\.\d+)$') { "A tag tem de ser como v3.0.0: $env:TAG"; exit 1 }
           $versao = $Matches[1]
           "VERSAO=$versao" | Out-File $env:GITHUB_ENV -Append -Encoding ascii
           .\tools\notas-da-versao.ps1 -Versao $versao -Saida "$env:RUNNER_TEMP\notas.md"
@@ -41,10 +78,19 @@ jobs:
       - name: Montar o pacote
         run: .\tools\empacotar.ps1 -Versao $env:VERSAO -Lancamento "$env:RUNNER_TEMP\lancamento"
 
+      # So com o pacote pronto. As duas coisas vao juntas ou nenhuma vai: se a main mudou no meio, para aqui.
+      - name: Enviar o CHANGELOG.md e a tag
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git push --atomic origin HEAD:refs/heads/main "refs/tags/$env:TAG"
+
       - name: Publicar
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           $pasta = "$env:RUNNER_TEMP\lancamento"
-          gh release create $env:GITHUB_REF_NAME "$pasta\PadelAlarm-$env:VERSAO.zip" "$pasta\versao.json" --verify-tag --title "PadelAlarm $env:VERSAO" --notes-file "$env:RUNNER_TEMP\notas.md"
+          gh release create $env:TAG "$pasta\PadelAlarm-$env:VERSAO.zip" "$pasta\versao.json" --verify-tag --title "PadelAlarm $env:VERSAO" --notes-file "$env:RUNNER_TEMP\notas.md"

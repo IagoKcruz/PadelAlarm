@@ -119,4 +119,5 @@ ao lado, indicado depois de "a regra fica em".
 | Abrir junto com o Windows | `empacotamento/Iniciar com o Windows.cmd`; registro em `Desktop/Startup/ChaveDeInicioDoWindows.cs` |
 | Corrigir o início automático se a pasta do programa mudou de lugar | `Infrastructure/Atualizacao/CorretorDoInicioAutomatico.cs` |
 | Montar a pasta para levar ao clube | `tools/empacotar.ps1` |
+| Lançar versão pelo GitHub (patch, minor, major) | `.github/workflows/release.yml`; número e `CHANGELOG.md` em `tools/preparar-versao.ps1` |
 | Ferramenta de medição (tempos da grade e comparação) | `tools/PadelAlarm.Medidor/Program.cs` → `Main` |

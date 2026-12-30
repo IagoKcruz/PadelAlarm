@@ -1,7 +1,7 @@
 # O que mudou em cada versão
 
-Escrito para o Iago. Para lançar, troque "Ainda não lançada" pelo número e pela data, assim:
-`## 3.0.0 - 15/01/2027`. O texto da seção vira a descrição da versão no GitHub, e sem ela a versão não é publicada.
+Escreva em "Ainda não lançada" o que mudou, em português comum. No lançamento, o GitHub põe o número e a data, e o texto
+vira a descrição da versão. Sem texto, a versão não é publicada.
 
 ## Ainda não lançada
 

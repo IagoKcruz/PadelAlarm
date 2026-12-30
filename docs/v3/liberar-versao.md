@@ -1,16 +1,31 @@
 # Como liberar uma versão
 
-Há duas rotas, e a diferença é só como o `.zip` chega ao clube. A parte 3, no PC do clube, é igual nas duas.
+Há três rotas, e a diferença é só como o `.zip` é gerado e chega ao clube. A parte 3, no PC do clube, é igual em todas.
 
 | Rota | Quando usar | Faça |
 |---|---|---|
-| **GitHub** | O normal, depois que o repositório estiver no ar | Partes 1, 2A e 3 |
+| **Botão no GitHub** | O normal | Logo abaixo, e a parte 3 |
+| **Tag feita à mão** | Para escolher um número diferente do que o botão calcularia | Partes 1, 2A e 3 |
 | **Pendrive** | Sem GitHub, ou se o PC do clube não conseguir baixar | Partes 1, 2B e 3 |
 
-> Conferido lendo os scripts, em 30/12/2026. Ainda falta ver funcionando:
+> Ainda falta ver funcionando:
 >
-> - o lançamento pelo GitHub, que só se confirma no primeiro envio de tag
+> - o lançamento pelo GitHub, que só se confirma no primeiro
 > - o `atualizar.cmd` no Windows 7
+
+## O botão no GitHub
+
+1. No `CHANGELOG.md`, escreva em "Ainda não lançada" o que mudou. Não ponha número nem data. Envie para a `main`.
+2. Abra <https://github.com/IagoKcruz/PadelAlarm/actions/workflows/release.yml>, clique em **Run workflow**, deixe a branch
+   em `main` e escolha o tipo:
+   - **patch**, só conserto: `1.2.0` vira `1.2.1`
+   - **minor**, novidade: `1.2.0` vira `1.3.0`
+   - **major**, mudança grande: `1.2.0` vira `2.0.0`
+
+   No primeiro lançamento o tipo não importa: ele é sempre o `3.0.0`.
+3. O GitHub testa tudo, põe o número e a data no `CHANGELOG.md`, cria a tag e publica o `.zip`. Se ficar vermelho antes do
+   passo "Enviar o CHANGELOG.md e a tag", nada mudou: conserte e clique de novo.
+4. No seu PC, rode `git pull`: o GitHub fez um commit na `main`.
 
 ## Parte 1. Preparar, no seu PC
 
