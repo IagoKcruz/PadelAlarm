@@ -23,6 +23,8 @@ Outros documentos:
 - `docs/funcionamento.md`: tela por tela, o que o app faz hoje
 - `docs/testes.md`: como testar, validacao manual e o que esta em aberto
 - `docs/pesquisa.md`: referencias de audio, Windows 7 e watchdog
+- `MAPA.md`: de assunto para arquivo e metodo
+- `docs/v3/liberar-versao.md`: como lancar uma versao e atualizar o PC do clube
 
 ## 1. Problema
 
@@ -49,8 +51,8 @@ organizador do clube.
 - amplificador Hayonik MS-4000, multi-setor (SETOR 1 a 4), entrada em LINE;
   painel tem VOLUME MIC, VOLUME AUX/USB, VOLUME MASTER, MIC 1 e 2 e GONGO
 - no mesmo PC roda o Gripo (gestao.gripo.com.br), sistema de gestao do clube
-- instalacao por pendrive, arquivos em C:\PadelAlarm\ (exe, config.json, /sons,
-  /logs tudo junto)
+- instalacao pelo .zip da versao, baixado do GitHub ou levado em pendrive. Exe,
+  config.json, /sons e /logs ficam juntos; C:\PadelAlarm\ e a pasta recomendada
 
 ### Maquina de desenvolvimento (verificado em 27/12/2026)
 
@@ -124,9 +126,11 @@ seguem o padrao.
   cadeado e o menu de 3 pontinhos
 - cadeado ABERTO: a alteracao e temporaria; quando o dia acaba, tudo volta com os
   bips marcados
-- cadeado FECHADO: guarda exatamente o que a celula mostra e nao muda sozinho, nem
-  se o horario ou o padrao global mudarem. So "aplicar a todos" passa por cima.
-  Abrir o cadeado desfaz a alteracao na hora
+- cadeado FECHADO: e a regra maxima. A celula travada nao muda por nenhum caminho,
+  nem por "aplicar a todos", nem pelo dialogo com escopo em Sim. Guarda os bips,
+  o inicio, o fim e os minutos que mostra (o som segue o padrao global) e impede
+  remover o horario. Abrir o cadeado desfaz a alteracao na hora
+- operacao em lote pula as travadas e diz quantas ficaram de fora
 
 O cadeado e a peca mais importante do sistema para o Iago: de manha o pessoal
 desativa o bip e ninguem avisa nem reclama.
@@ -148,14 +152,17 @@ desativa o bip e ninguem avisa nem reclama.
 - dois escopos, cada um Sim/Nao: todos os dias deste horario, e todos os dias e
   horarios. O segundo manda no primeiro
 - com os dois em Nao, muda so aquela celula
-- com escopo em Sim: IGNORA o cadeado, e permanente (grava no horario) e aplica so
-  o que foi alterado no dialogo
+- com escopo em Sim: e permanente (grava no horario), aplica so o que foi alterado
+  no dialogo e nao mexe em celula travada
 
 ### Cadastro e horario por dia
 
 - a lista de horarios e o MOLDE da semana, cadastrada na mao, um por vez.
   "Configurar para os dias da semana" leva o molde para segunda a domingo; sem
   isso o horario nao toca
+- cada horario tem uma caixa de marcar, e o botao age so nos marcados: os 7 dias
+  voltam ao molde, apagando o que tinham de proprio, menos os travados. Pergunta
+  antes; se houver sobreposicao, recusa tudo
 - cada dia pode ter inicio, fim e minutos proprios. Vale toda semana, com cadeado
   aberto ou fechado, ate "voltar ao molde"
 - a sobreposicao e validada POR DIA, inclusive na passagem de um dia para o outro
@@ -164,7 +171,8 @@ desativa o bip e ninguem avisa nem reclama.
 
 - o PC fica na copa: o app abre com a edicao DESLIGADA e nenhum clique muda nada.
   Nao persiste entre execucoes, e fechar a janela desliga
-- ligado, uma faixa amarela aparece em todas as abas
+- ligado, o botao do topo fica amarelo e a janela ganha uma borda amarela
+- o resultado de cada acao aparece em um aviso no canto, que some em 3 segundos
 
 ### Sons
 
@@ -185,6 +193,9 @@ desativa o bip e ninguem avisa nem reclama.
 ### Janela e processo
 
 - roda em segundo plano com icone na bandeja; clicar no icone abre a janela
+- a versao aparece no menu da bandeja e no registro, a cada abertura
+- iniciar com o Windows e escolha explicita (.cmd do pacote). Se o programa apontado
+  nao existir mais, o app corrige o caminho ao abrir; nunca liga o que esta desligado
 - fechar a janela (continua rodando) e "desligar programa" (encerra de verdade,
   com confirmacao) sao comandos distintos
 - pausar pela bandeja funciona com o Modo Edicao desligado, mas pede confirmacao;
@@ -197,7 +208,18 @@ desativa o bip e ninguem avisa nem reclama.
 ## 6. Decisoes tecnicas
 
 - nome do app e da solution: PadelAlarm
-- app desktop puro: nada online, sem publicacao, sem acesso remoto, sem custo
+- app desktop puro: o app nao acessa a internet, sem acesso remoto, sem custo
+- versao pela tag do git (vX.Y.Z): o GitHub Actions testa e publica o .zip, com as
+  notas do CHANGELOG.md; teste que falha nao publica. No clube, o atualizar.cmd
+  troca so o programa
+- arquivos na pasta do executavel; se ela nao aceitar gravacao, em
+  %ProgramData%\PadelAlarm. Caminhos so em CaminhosDoApp
+- config.json com versaoDoEsquema, o numero do formato, independente da versao do
+  app. Uma migracao por salto, com backup antes e um config de exemplo de cada
+  formato nos testes. Arquivo mais novo ou que nao converte nao e alterado, e sem
+  ler o config o volume da musica nao vai a 100%
+- textos visiveis em .resx (Textos no Desktop, Mensagens no Core), nao no codigo
+- analisadores no build; aviso quebra o build
 - codigo misto: termos de negocio em portugues (Horario, Quadra, Bip), termos
   tecnicos em ingles (Dictionary, string, service)
 - injecao de dependencia com Microsoft.Extensions.DependencyInjection
@@ -219,6 +241,7 @@ PadelAlarm.sln
 │   ├── Domain/                Horario, GradeSemanal, Bip, DiaDaSemana
 │   └── Application/           GradeService, AgendadorService, interfaces
 ├── PadelAlarm.Infrastructure  (netstandard2.0)
+│   ├── Atualizacao/           correcao do inicio automatico com o Windows
 │   ├── Audio/                 NAudio + Core Audio por sessao, cadastro de sons
 │   ├── Registro/              log dos bips e marcador da ultima verificacao
 │   ├── Relogio/               hora do sistema
@@ -247,17 +270,20 @@ fica preso ao Framework 4.8.
 - chaves sempre em linha nova, mesmo em if de uma linha
 - comentario so para explicar o porque, nunca o obvio
 - nada de abreviacao: configuracao, nao cfg
+- nenhuma classe passa de cerca de 300 linhas; passou, divida por responsabilidade
+- mudou algo de lugar, atualize o MAPA.md
 
 ## 7. Estado e proximos passos
 
-Pronto: tudo o que as secoes 4 e 5 descrevem, menos o empacotamento.
+Pronto: o que as secoes 4 e 5 descrevem, o pacote (.zip, atualizar.cmd e inicio
+com o Windows) e o bloqueio de segunda copia.
 
-Falta, no empacotamento:
+Falta:
 
-- build Release e pasta C:\PadelAlarm\ com os sons de exemplo
-- iniciar junto com o Windows (registro do Windows)
+- sons de exemplo: hoje ha 2, bip simples e bip duplo
 - watchdog: reabrir sozinho se alguem fechar, sem desfazer o "desligar programa"
-- impedir duas copias abertas, que tocariam o bip em dobro
+- impedir a segunda copia tambem em outro usuario do Windows ou outra pasta, quando
+  a pasta do programa aceita gravacao
 - teste no PC do clube (roteiro em `docs/testes.md`)
 
 ### Como o projeto muda
