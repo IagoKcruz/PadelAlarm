@@ -8,11 +8,6 @@ mudança sem commit é de um agente interrompido no meio da etapa. Valem, nesta 
 
 Parado a pedido do Iago e **retomado em 30/12/2026, 2:10**. O Iago está dormindo: seguir até o fim sem perguntas.
 
-- **B6 parou no meio da D4** (repintar só o que mudou). Cópia: `scratchpad\b6`, branch `v3-desempenho`. Medidor, D1, D2 e
-  D3 já commitados lá (`ebcf55e` a `eeaf216`), ainda não juntados na v3. A D4 está sem commit na cópia, **sem build nem
-  teste conferidos**, e guardada na branch `v3-desempenho-parcial` (apagar quando a D4 estiver commitada)
-- **Para retomar:** terminar a D4, fazer a D5 e `desempenho.md`, juntar na v3 com `git cherry-pick a3ffd71..v3-desempenho`,
-  medir os tempos com o PC livre (`tools/PadelAlarm.Medidor/comparar-tempos.ps1`)
 - **Autonomia, pedida pelo Iago nesta parada:** finalizar a v3 inteira sem ele, sem parar para perguntar. Decisão simples:
   decidir e anotar em "Decidido sem o Iago". O que não der para fazer sem ele vira pendência, e o resto continua. Comando
   negado pelo modo automático não se contorna: anotar e seguir
@@ -25,7 +20,10 @@ Parado a pedido do Iago e **retomado em 30/12/2026, 2:10**. O Iago está dormind
 
 ### Decidido sem o Iago
 
-- (nada ainda)
+- **Abrir o Cadastro ficou cerca de 57 ms mais lento** (D5), em troca de "aplicar a todos" 67% mais rápido: aceito, não dá
+  para perceber. Desfazer: reverter `35e54bf`
+- **`TelaDeCadastro` fora do MVP:** passa por pouco da régua; vai para a trilha técnica da próxima versão
+- **Música quase muda (até 5%) sem volume gravado** volta em 30% depois do bip, como a tela já fazia
 
 ### Respondido pelo Iago antes de dormir
 
@@ -49,12 +47,12 @@ Parado a pedido do Iago e **retomado em 30/12/2026, 2:10**. O Iago está dormind
 | `pesquisa` do item 12.3, `supervisor-pesquisa` | feito: 12.1 aprovado com condições, 12.2 reprovado na v3 (`parecer-atualizacao.md`) |
 | B4 `mudancas` | feito (`105fd2b`, `d4829d1`, `a7890e1`), 592 testes; nova base de capturas em `scratchpad\capturas-b4` |
 | B5 `novidades` | feito (`95081e3`), 608 testes; nova base em `scratchpad\capturas-b5` |
-| B6 `tecnologias` | em andamento, em `scratchpad\b6` (branch `v3-desempenho`) |
+| B6 `tecnologias` | feito (`f1ec9bb` a `986799b`), 745 testes; números em `desempenho.md`; base de capturas em `scratchpad\capturas-v3` |
 | B7 `estrutura-core` | feito (`827d7f0` a `a73c800`); `GradeService` de 677 para 310 linhas; acertar a linha 25 do `MAPA.md` no fechamento |
 | Revisão final, parte 1 (Core, Infrastructure, `release`, abertura) | feita sobre `a73c800` e corrigida (`c751560`, `079e613` a `0fb7f7d`), 656 testes; a parte 2 é o Desktop, depois da B8, e inclui a leitura dessas correções |
-| MVP (`tecnologias`) | `DialogoDeHorario` e `TelaDeConfiguracaoGlobal` feitos (`ae6020d`, `6b8a3d0`), 719 testes; falta `TelaDeGrade`, depois da B6. `TelaDeCadastro` fica de fora: passa por pouco da régua (42%, ou 39% sem 5 linhas discutíveis) |
+| MVP (`tecnologias`) | `DialogoDeHorario` e `TelaDeConfiguracaoGlobal` feitos; `TelaDeGrade` em andamento, em `scratchpad\g1` (branch `v3-g1`). `TelaDeCadastro` fica de fora |
 | Acentos nos `.resx` e Cadastro em branco | feito, 720 testes |
-| B8 `estrutura-ui` | `TelaDeConfiguracaoGlobal` feita (421 para 305 linhas; volume e saídas viraram cartões); `MatrizDaGrade` e `JanelaPrincipal` depois da B6 e do MVP da Grade |
+| B8 `estrutura-ui` | `TelaDeConfiguracaoGlobal` feita; `MatrizDaGrade` em `scratchpad\g2` (`v3-g2`) e `JanelaPrincipal` em `scratchpad\g3` (`v3-g3`), em andamento |
 | B9 `atualizacao` | feito (`7b3feee`), 631 testes; falta o T5 no PC do clube (roteiro vai para `docs/testes.md` no fechamento) |
 | Fechamento do adendo | falta |
 

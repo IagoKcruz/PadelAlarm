@@ -162,3 +162,9 @@ Tem 405 linhas, acima do limite de cerca de 300 (11.2). Ficou fora da B7, que o 
 - **Palavras fixas** do registro ("TOCOU", "NAO TOCOU", "FALHA", "AVISO") em `RegistroDeBipsEmArquivo.cs`; `LinhaDoLog.cs` lê
 - **Tamanho:** `ControleDaMusica` tem 370 linhas
 - **`release.yml`** recompila em vez de publicar o pacote testado (mesmo commit); actions fixadas por tag, não por hash
+
+## Teste do aviso que falhou uma vez
+
+`ToastTests.ApareceNoCantoSemFocoNemRepintarAGradeInteira` falhou uma vez na B6 (a grade mudou de 599 para 585 pixels de
+altura no meio do teste) e passou em mais de 50 repetições depois. Causa desconhecida. Se voltar, investigar a barra de
+rolagem ou a fonte mudando durante o teste.
