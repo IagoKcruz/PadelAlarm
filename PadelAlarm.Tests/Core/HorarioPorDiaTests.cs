@@ -33,8 +33,9 @@ namespace PadelAlarm.Tests
             Assert.Same(anterior, _cenario.Configuracao.Atual);
             Assert.Equal(DiaDaSemana.Terca, erro.Detalhe.Dia);
             Assert.Equal(inicio + "-" + fim, erro.Horario.ToString());
-            Assert.Contains(inicio + "-" + fim + " de terca", erro.Message);
-            Assert.Contains(erro.Conflito + " de " + erro.Detalhe.DiaDoConflito.ToString().ToLowerInvariant(), erro.Message);
+            Assert.Contains(inicio + "-" + fim + " de terça", erro.Message);
+            string diaDoConflito = erro.Detalhe.DiaDoConflito.ToString().ToLowerInvariant().Replace("terca", "terça");
+            Assert.Contains(erro.Conflito + " de " + diaDoConflito, erro.Message);
         }
 
         [Theory]
@@ -253,7 +254,7 @@ namespace PadelAlarm.Tests
             Alterar(_cenario.Primeiro, DiaDaSemana.Terca, "06:00", "06:50");
             ArgumentException erro = Assert.Throws<MinutosNaoCabemException>(
                 () => _cenario.Grade.ConfigurarPreFinal(_cenario.Primeiro, null, 55, false));
-            Assert.Contains("06:00-06:50 de terca", erro.Message);
+            Assert.Contains("06:00-06:50 de terça", erro.Message);
         }
 
         [Fact]

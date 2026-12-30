@@ -49,10 +49,10 @@
     <value>O horário {0} se sobrepõe ao horário {1}.</value>
   </data>
   <data name="ConteudoSobrandoNoArquivo" xml:space="preserve">
-    <value>Ha conteudo sobrando depois do fim do JSON.</value>
+    <value>Há conteúdo sobrando depois do fim do JSON.</value>
   </data>
   <data name="DataInvalidaNoArquivo" xml:space="preserve">
-    <value>Data invalida: "{0}". Use o formato 2027-01-31 00:00:00.</value>
+    <value>Data inválida: "{0}". Use o formato 2027-01-31 00:00:00.</value>
   </data>
   <data name="DescarteAppFechado" xml:space="preserve">
     <value>o PadelAlarm estava fechado</value>
@@ -160,7 +160,7 @@
     <value>A grade está vazia, e existe uma cópia anterior em {0}. Cadastre os horários de novo ou recupere essa cópia.</value>
   </data>
   <data name="HoraInvalidaNoArquivo" xml:space="preserve">
-    <value>Hora invalida: "{0}". Use o formato 07:15.</value>
+    <value>Hora inválida: "{0}". Use o formato 07:15.</value>
   </data>
   <data name="HorarioDeUmDia" xml:space="preserve">
     <value>{0} de {1}</value>
@@ -205,7 +205,7 @@
     <value>Não há migração a partir da versão {0}.</value>
   </data>
   <data name="MinutosForaDoLimite" xml:space="preserve">
-    <value>Os minutos do pre-final devem estar entre 1 e 1439.</value>
+    <value>Os minutos do pré-final devem estar entre 1 e 1439.</value>
   </data>
   <data name="MinutosNaoCabemNoHorario" xml:space="preserve">
     <value>Os minutos do pré-final devem ser menores que a duração do horário {0}.</value>
@@ -215,6 +215,27 @@
   </data>
   <data name="NenhumSomEscolhido" xml:space="preserve">
     <value>Nenhum som foi escolhido.</value>
+  </data>
+  <data name="NomeDoDiaDomingo" xml:space="preserve">
+    <value>domingo</value>
+  </data>
+  <data name="NomeDoDiaQuarta" xml:space="preserve">
+    <value>quarta</value>
+  </data>
+  <data name="NomeDoDiaQuinta" xml:space="preserve">
+    <value>quinta</value>
+  </data>
+  <data name="NomeDoDiaSabado" xml:space="preserve">
+    <value>sábado</value>
+  </data>
+  <data name="NomeDoDiaSegunda" xml:space="preserve">
+    <value>segunda</value>
+  </data>
+  <data name="NomeDoDiaSexta" xml:space="preserve">
+    <value>sexta</value>
+  </data>
+  <data name="NomeDoDiaTerca" xml:space="preserve">
+    <value>terça</value>
   </data>
   <data name="PastaComGradeAntiga" xml:space="preserve">
     <value>O config.json sumiu de {1}, e o PadelAlarm voltou a usar a grade guardada em {0}, que pode ser antiga. Confira os horários.</value>
@@ -232,7 +253,7 @@
     <value>Nenhuma alteração será guardada: o PadelAlarm não consegue gravar em {0} nem usar {1}. Libere a gravação em {1} e abra o programa de novo.</value>
   </data>
   <data name="PeriodoNaoDesativavel" xml:space="preserve">
-    <value>So a manha e a tarde podem ser desativadas.</value>
+    <value>Só a manhã e a tarde podem ser desativadas.</value>
   </data>
   <data name="RegistroDeBipDescartado" xml:space="preserve">
     <value>{0}, previsto para {1}: {2}</value>
@@ -298,7 +319,7 @@
     <value>O arquivo "{0}" é um WAV de um tipo que o programa não aceita. Salve o som de novo como WAV PCM de 16 bits.</value>
   </data>
   <data name="VersaoAusenteNoArquivo" xml:space="preserve">
-    <value>Falta o campo "{0}" com um numero inteiro.</value>
+    <value>Falta o campo "{0}" com um número inteiro.</value>
   </data>
   <data name="VolumeForaDoLimite" xml:space="preserve">
     <value>O volume deve estar entre 0 e 100.</value>
