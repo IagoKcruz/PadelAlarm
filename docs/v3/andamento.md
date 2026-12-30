@@ -1,3 +1,6 @@
+> ANTES DE SEGUIR: ler docs/v3/LEIA-AO-RETOMAR.md e
+> ORDEM-DE-SERVICO-v3-ADENDO.md na raiz. — Iago, 29/12 18:07
+
 # Andamento da v3
 
 Para retomar de onde parou. Conferir sempre com `git log --oneline v2..v3` e `git status`:
