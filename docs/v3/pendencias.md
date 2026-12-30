@@ -160,7 +160,7 @@ Tem 405 linhas, acima do limite de cerca de 300 (11.2). Ficou fora da B7, que o 
   próxima versão (29/12/2026)
 - **Aviso permanente** quando há um `config.json` diferente no ProgramData: não dá para dispensar. `PastaDeDados.cs`
 - **Palavras fixas** do registro ("TOCOU", "NAO TOCOU", "FALHA", "AVISO") em `RegistroDeBipsEmArquivo.cs`; `LinhaDoLog.cs` lê
-- **Tamanho:** `ControleDaMusica` tem 370 linhas
+- **Tamanho:** `ControleDaMusica` tem 393 linhas
 - **`release.yml`** recompila em vez de publicar o pacote testado (mesmo commit); actions fixadas por tag, não por hash
 
 ## Teste do aviso que falhou uma vez
@@ -174,3 +174,11 @@ rolagem ou a fonte mudando durante o teste.
 Abrir o cadeado de uma célula que não tinha alteração diz "voltou à configuração do horário", mesmo sem nada ter mudado. O
 texto próprio para esse caso (`CadeadoAbertoSemMudanca`) existe, mas nunca aparece, porque toda célula travada guarda os bips
 (`RegraDoCadeado.CompletarTravadas`). Achado no MVP da Grade; mudar altera um texto na tela.
+
+## Achados da revisão final, parte 2, que ficam para depois
+
+- **Dois avisos para o mesmo problema:** com os dados no ProgramData, se o `config.json` sumir e houver cópia, aparecem
+  `PastaSemGrade` e `GradeSumidaComCopia` juntos. Deixar só o segundo
+- **O aviso de grade possivelmente antiga dura uma abertura** (`PastaComGradeAntiga`); depois fica só no registro. O certo é
+  mantê-lo até alguém mudar a grade
+- **Tamanho:** `JanelaPrincipal` tem 356 linhas; `TelaDeCadastro`, 310; `TelaDeConfiguracaoGlobal`, 305

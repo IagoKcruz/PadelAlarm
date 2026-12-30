@@ -53,7 +53,7 @@ Parado a pedido do Iago e **retomado em 30/12/2026, 2:10**. O Iago está dormind
 | MVP (`tecnologias`) | feito nas três telas (`TelaDeGrade` de 317 para 164 linhas), 766 testes. `TelaDeCadastro` fica de fora |
 | Acentos nos `.resx` e Cadastro em branco | feito, 720 testes |
 | B8 `estrutura-ui` | `TelaDeConfiguracaoGlobal` e `JanelaPrincipal` (603 para 356 linhas) feitas; `MatrizDaGrade` em andamento, em `scratchpad\g2` (`v3-g2`) |
-| Revisão final, parte 2 | telas, controles e correções da parte 1 em andamento, sobre a v3 com 766 testes; `Grade/` depois da `MatrizDaGrade` |
+| Revisão final, parte 2 | telas revisadas, nada impede o envio; quatro correções pequenas em `scratchpad\r2` (`v3-r2`); `Grade/` depois da `MatrizDaGrade` |
 | B9 `atualizacao` | feito (`7b3feee`), 631 testes; falta o T5 no PC do clube (roteiro vai para `docs/testes.md` no fechamento) |
 | Fechamento do adendo | falta |
 
