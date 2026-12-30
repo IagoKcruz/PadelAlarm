@@ -104,6 +104,17 @@ namespace PadelAlarm.Medidor
                     Fotografar(app.Matriz, "grade-mouse-" + Limpar(alvo));
                 }
 
+                // Nas de cima o Windows ja tirou o mouse da grade antes da foto; nestas o realce aparece.
+                app.Contador.SegurarMouse = true;
+                foreach (string alvo in new[] { "Segunda, desativar dia", "Terça 06:00-07:15, opções", "Quinta 09:45-11:00, opções" })
+                {
+                    app.MoverMouse(app.PontoDe(alvo));
+                    Fotografar(app.Matriz, "grade-realce-" + Limpar(alvo));
+                }
+
+                app.TirarMouse();
+                app.Contador.SegurarMouse = false;
+
                 app.MoverMouse(new Point(2, 2));
                 Acionar(app, "Terça 06:00-07:15, bip final", "grade-acao-checkbox");
                 Acionar(app, "Terça 06:00-07:15, todos os bips", "grade-acao-todos");

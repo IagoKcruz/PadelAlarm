@@ -26,6 +26,12 @@ namespace PadelAlarm.Medidor
         /// <summary>A matriz vai pintar agora; a regiao a pintar ainda esta marcada na janela.</summary>
         public event EventHandler MatrizVaiPintar;
 
+        /// <summary>
+        /// O Windows avisa logo que o mouse saiu, porque o de verdade nao esta na grade, e o realce sumiria antes da
+        /// pintura. Ligado, esse aviso nao chega.
+        /// </summary>
+        public bool SegurarMouse { get; set; }
+
         private Contagem Atual { get; set; } = new Contagem();
 
         /// <summary>Passa a escutar os controles criados depois: uma aba so ganha os dela quando abre.</summary>
@@ -91,6 +97,11 @@ namespace PadelAlarm.Medidor
 
             protected override void WndProc(ref Message m)
             {
+                if (m.Msg == Nativo.WmMouseLeave && _daMatriz && _dono.SegurarMouse)
+                {
+                    return;
+                }
+
                 if (m.Msg != Nativo.WmPaint)
                 {
                     base.WndProc(ref m);

@@ -220,6 +220,15 @@ namespace PadelAlarm.Medidor
             Nativo.SendMessage(Matriz.Handle, Nativo.WmMouseMove, IntPtr.Zero, Nativo.Juntar(ponto));
         }
 
+        /// <summary>Tira o mouse da grade, mesmo com ele segurado nela.</summary>
+        public void TirarMouse()
+        {
+            bool segurado = Contador.SegurarMouse;
+            Contador.SegurarMouse = false;
+            Nativo.SendMessage(Matriz.Handle, Nativo.WmMouseLeave, IntPtr.Zero, IntPtr.Zero);
+            Contador.SegurarMouse = segurado;
+        }
+
         /// <summary>Menu guardado em um campo do objeto, o unico jeito de chegar nele: menu nao e filho da janela.</summary>
         public static ContextMenuStrip AcharMenu(object dono)
         {

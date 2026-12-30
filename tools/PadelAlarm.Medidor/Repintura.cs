@@ -81,6 +81,7 @@ namespace PadelAlarm.Medidor
         {
             IGradeService grade = _app.Grade;
             PararAtualizacaoSozinha();
+            _app.Contador.SegurarMouse = true;
             _app.DefinirEdicao(true);
 
             // O horario das 09:45 esta em andamento na segunda; terca e vizinha dele.
@@ -112,7 +113,10 @@ namespace PadelAlarm.Medidor
             Mover("mouse no cabecalho", _app.PontoDe("Quarta, desativar tarde"));
             Mover("mouse no checkbox", _app.PontoDe("Quarta 09:45-11:00, bip final"));
             Mover("mouse no menu outra vez", _app.PontoDe("Quarta 09:45-11:00, opções"));
-            Fazer("mouse saiu", false, () => Nativo.SendMessage(_app.Matriz.Handle, Nativo.WmMouseLeave, IntPtr.Zero, IntPtr.Zero));
+            Fazer("mouse saiu", false, _app.TirarMouse);
+            Mover("mouse no cabecalho outra vez", _app.PontoDe("Sexta, desativar dia"));
+            Clicar("Sexta, desativar dia", true);
+            Clicar("Sexta, desativar dia", true);
             Mover("mouse no menu antes de atualizar", _app.PontoDe("Quarta 09:45-11:00, opções"));
             Atualizar("atualizar sem mudanca, com realce");
             Atualizar("atualizar sem mudanca");
