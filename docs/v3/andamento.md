@@ -4,6 +4,21 @@ Para retomar de onde parou. Conferir sempre com `git log --oneline v2..v3` e `gi
 mudança sem commit é de um agente interrompido no meio da etapa. Valem, nesta ordem:
 `docs/v3/LEIA-AO-RETOMAR.md`, `ORDEM-DE-SERVICO-v3-ADENDO.md` e `ORDEM-DE-SERVICO-v3.md`.
 
+## Ponto de parada: 29/12/2026, 23:57
+
+Parado a pedido do Iago; retomada combinada para 30/12/2026, 2:10. Nenhum agente rodando.
+
+- **B6 parou no meio da D4** (repintar só o que mudou). Cópia: `scratchpad\b6`, branch `v3-desempenho`. Medidor, D1, D2 e
+  D3 já commitados lá (`ebcf55e` a `eeaf216`), ainda não juntados na v3. A D4 está sem commit na cópia, **sem build nem
+  teste conferidos**, e guardada na branch `v3-desempenho-parcial` (apagar quando a D4 estiver commitada)
+- **Para retomar:** terminar a D4, fazer a D5 e `desempenho.md`, juntar na v3 com `git cherry-pick a3ffd71..v3-desempenho`,
+  medir os tempos com o PC livre (`tools/PadelAlarm.Medidor/comparar-tempos.ps1`)
+- **Antes do envio ao GitHub:** o Iago ainda não respondeu se quer testar no PC dele primeiro. Perguntar também sobre tirar a
+  linha "É a v3, em andamento." do `CHANGELOG.md`, negada ao agente `release`, e completar o texto dessa versão
+- **No fechamento:** `liberar-versao.md` e `LEIA-ME.txt` têm trechos velhos sobre a versão na tela e o início automático;
+  `resumo.md`, com as ideias para a próxima versão (duas trilhas, plano no Opus e execução no Sonnet, uma conversa por
+  assunto, `TelaDeCadastro` em MVP)
+
 | Etapa | Situação |
 |---|---|
 | Passo 0, `auditor`, `pesquisa`, `supervisor-pesquisa` | feito |
