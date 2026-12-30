@@ -132,6 +132,12 @@ namespace PadelAlarm.Core.Domain
             return new GradeSemanal(Horarios, celulas, Excecoes);
         }
 
+        /// <param name="atual">A propria instancia que esta na grade.</param>
+        internal GradeSemanal TrocarCelula(CelulaGrade atual, CelulaGrade nova)
+        {
+            return ComCelulas(Celulas.Select(celula => ReferenceEquals(celula, atual) ? nova : celula));
+        }
+
         private static void ValidarIds(IReadOnlyList<Horario> horarios)
         {
             IGrouping<int, Horario> repetido = horarios

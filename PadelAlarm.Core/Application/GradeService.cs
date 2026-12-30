@@ -127,7 +127,7 @@ namespace PadelAlarm.Core.Application
                 }
 
                 resultado = new ResultadoDoLote(1, 0);
-                return AplicarNaCelula(configuracao, horarioId, dia, alteracao);
+                return BipsDaCelula.Aplicar(configuracao, horarioId, dia, alteracao, _relogio.Agora);
             });
             return resultado;
         }
@@ -164,15 +164,14 @@ namespace PadelAlarm.Core.Application
 
         public void DefinirBipDaCelula(int horarioId, DiaDaSemana dia, TipoBip tipo, bool ligado)
         {
-            AlterarCelula(horarioId, dia, (configuracao, horario, celula) => tipo == TipoBip.PreFinal
-                ? CriarCelulaAlterada(configuracao, horario, celula, ligado, celula.FinalLigado)
-                : CriarCelulaAlterada(configuracao, horario, celula, celula.PreFinalLigado, ligado));
+            Alterar(configuracao => BipsDaCelula.Definir(
+                configuracao, horarioId, dia, tipo, ligado, _relogio.Agora));
         }
 
         public void DefinirTodosOsBipsDaCelula(int horarioId, DiaDaSemana dia, bool ligado)
         {
-            AlterarCelula(horarioId, dia, (configuracao, horario, celula) =>
-                CriarCelulaAlterada(configuracao, horario, celula, ligado, ligado));
+            Alterar(configuracao => BipsDaCelula.DefinirTodos(
+                configuracao, horarioId, dia, ligado, _relogio.Agora));
         }
 
         public void DefinirCadeado(int horarioId, DiaDaSemana dia, bool fechado)
@@ -191,8 +190,8 @@ namespace PadelAlarm.Core.Application
 
                     if (fechado)
                     {
-                        return configuracao.ComGrade(TrocarCelula(
-                            grade, atual, RegraDoCadeado.Fechar(configuracao.PadraoGlobal, grade, atual, _relogio.Agora)));
+                        return configuracao.ComGrade(grade.TrocarCelula(
+                            atual, RegraDoCadeado.Fechar(configuracao.PadraoGlobal, grade, atual, _relogio.Agora)));
                     }
 
                     aberta = atual;
@@ -249,99 +248,6 @@ namespace PadelAlarm.Core.Application
             {
                 throw new ArgumentOutOfRangeException(nameof(periodo), Mensagens.PeriodoNaoDesativavel);
             }
-        }
-
-        private static GradeSemanal TrocarCelula(GradeSemanal grade, CelulaGrade atual, CelulaGrade nova)
-        {
-            return SubstituirCelulas(grade, celula => ReferenceEquals(celula, atual) ? nova : celula);
-        }
-
-        private static GradeSemanal SubstituirCelulas(GradeSemanal grade, Func<CelulaGrade, CelulaGrade> substituicao)
-        {
-            return grade.ComCelulas(grade.Celulas.Select(substituicao));
-        }
-
-        private ConfiguracaoDoApp AplicarNaCelula(
-            ConfiguracaoDoApp configuracao,
-            int horarioId,
-            DiaDaSemana dia,
-            AlteracaoDeBip alteracao)
-        {
-            GradeSemanal grade = configuracao.Grade;
-            DateTime agora = _relogio.Agora;
-            Horario horario = grade.ObterHorarioDoDia(horarioId, dia);
-            CelulaGrade atual = grade.ObterCelula(horarioId, dia);
-            CelulaGrade vigente = ExpiracaoDeCelula.LimparSeVencida(atual, agora);
-            ConfiguracaoBip efetiva = CascataDeConfiguracao.Resolver(
-                configuracao.PadraoGlobal, horario, vigente, agora);
-
-            // O dialogo pode mandar todos os campos: o que nao mudou nao vira valor proprio da celula.
-            bool mudaPreFinal = (alteracao.PreFinalLigado ?? efetiva.PreFinalLigado) != efetiva.PreFinalLigado;
-            bool mudaFinal = (alteracao.FinalLigado ?? efetiva.FinalLigado) != efetiva.FinalLigado;
-            bool mudaMinutos = (alteracao.MinutosPreFinal ?? efetiva.MinutosPreFinal) != efetiva.MinutosPreFinal;
-
-            if (mudaPreFinal || mudaFinal)
-            {
-                CelulaGrade nova = CriarCelulaAlterada(
-                    configuracao,
-                    horario,
-                    vigente,
-                    mudaPreFinal ? alteracao.PreFinalLigado : vigente.PreFinalLigado,
-                    mudaFinal ? alteracao.FinalLigado : vigente.FinalLigado);
-                grade = TrocarCelula(grade, atual, nova);
-            }
-
-            if (mudaMinutos)
-            {
-                ConfiguracaoBip doMolde = CascataDeConfiguracao.Resolver(
-                    configuracao.PadraoGlobal, grade.ObterHorario(horarioId), null, agora);
-                grade = AjusteDoDia.AlterarMinutos(
-                    grade,
-                    horarioId,
-                    dia,
-                    alteracao.MinutosPreFinal == doMolde.MinutosPreFinal ? null : alteracao.MinutosPreFinal,
-                    agora);
-            }
-
-            return ReferenceEquals(grade, configuracao.Grade) ? configuracao : configuracao.ComGrade(grade);
-        }
-
-        private CelulaGrade CriarCelulaAlterada(
-            ConfiguracaoDoApp configuracao,
-            Horario horario,
-            CelulaGrade celula,
-            bool? preFinalLigado,
-            bool? finalLigado)
-        {
-            // Remarcar o que ja e o valor herdado desfaz a alteracao, senao ela esconderia mudancas no horario.
-            DateTime agora = _relogio.Agora;
-            ConfiguracaoBip herdada = CascataDeConfiguracao.Resolver(configuracao.PadraoGlobal, horario, null, agora);
-            return new CelulaGrade(
-                celula.HorarioId,
-                celula.Dia,
-                preFinalLigado == herdada.PreFinalLigado ? null : preFinalLigado,
-                finalLigado == herdada.FinalLigado ? null : finalLigado,
-                false,
-                ExpiracaoDeCelula.Calcular(horario, celula.Dia, agora));
-        }
-
-        private void AlterarCelula(
-            int horarioId,
-            DiaDaSemana dia,
-            Func<ConfiguracaoDoApp, Horario, CelulaGrade, CelulaGrade> alteracao)
-        {
-            Alterar(configuracao =>
-            {
-                ValidacaoDaGrade.ExigirCelula(configuracao.Grade, horarioId, dia);
-                RegraDoCadeado.ExigirAberto(configuracao.Grade, horarioId, dia);
-                Horario horario = configuracao.Grade.ObterHorarioDoDia(horarioId, dia);
-                CelulaGrade atual = configuracao.Grade.ObterCelula(horarioId, dia);
-
-                CelulaGrade nova = alteracao(configuracao, horario, ExpiracaoDeCelula.LimparSeVencida(atual, _relogio.Agora));
-                return ReferenceEquals(atual, nova)
-                    ? configuracao
-                    : configuracao.ComGrade(TrocarCelula(configuracao.Grade, atual, nova));
-            });
         }
 
         private ResultadoDoLote DesativarCelulas(DiaDaSemana dia, Func<Horario, bool> pertence)
