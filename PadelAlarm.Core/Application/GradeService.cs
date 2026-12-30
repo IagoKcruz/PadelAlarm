@@ -66,7 +66,7 @@ namespace PadelAlarm.Core.Application
                 ValidacaoDaGrade.RecusarConflito(horarios, grade.Celulas, grade.Excecoes, horarioId);
                 GradeSemanal nova = new GradeSemanal(horarios, grade.Celulas, grade.Excecoes);
                 ValidacaoDaGrade.ExigirMinutosNaDuracao(nova, horarioId);
-                return AcompanharPeriodos(grade, nova);
+                return ExpiracaoDeCelula.AcompanharPeriodos(grade, nova, _relogio.Agora);
             });
             return resultado;
         }
@@ -289,7 +289,7 @@ namespace PadelAlarm.Core.Application
                 return RegraDoCadeado.AlterarLivres(
                     grade,
                     celula => celula.CadeadoFechado || ExpiracaoDeCelula.EstaVencida(celula, agora),
-                    celula => LimparSeVencida(celula, agora),
+                    celula => ExpiracaoDeCelula.LimparSeVencida(celula, agora),
                     out resultado);
             });
             return resultado;
@@ -369,7 +369,7 @@ namespace PadelAlarm.Core.Application
             ValidacaoDaGrade.RecusarConflito(grade.Horarios, grade.Celulas, excecoes, horarioId, dia);
             GradeSemanal alterada = new GradeSemanal(grade.Horarios, grade.Celulas, excecoes);
             ValidacaoDaGrade.ExigirMinutosNaDuracao(alterada.ObterHorarioDoDia(horarioId, dia), dia);
-            return AcompanharPeriodos(grade, alterada);
+            return ExpiracaoDeCelula.AcompanharPeriodos(grade, alterada, _relogio.Agora);
         }
 
         /// <summary>
@@ -477,23 +477,6 @@ namespace PadelAlarm.Core.Application
                 : null;
         }
 
-        private static CelulaGrade LimparSeVencida(CelulaGrade celula, DateTime agora)
-        {
-            return ExpiracaoDeCelula.EstaVencida(celula, agora)
-                ? new CelulaGrade(celula.HorarioId, celula.Dia)
-                : celula;
-        }
-
-        private GradeSemanal AcompanharPeriodos(GradeSemanal anterior, GradeSemanal nova)
-        {
-            DateTime agora = _relogio.Agora;
-            return SubstituirCelulas(nova, celula => ExpiracaoDeCelula.AcompanharPeriodo(
-                celula,
-                anterior.ObterHorarioDoDia(celula.HorarioId, celula.Dia),
-                nova.ObterHorarioDoDia(celula.HorarioId, celula.Dia),
-                agora));
-        }
-
         private ConfiguracaoDoApp AplicarNaCelula(
             ConfiguracaoDoApp configuracao,
             int horarioId,
@@ -504,7 +487,7 @@ namespace PadelAlarm.Core.Application
             DateTime agora = _relogio.Agora;
             Horario horario = grade.ObterHorarioDoDia(horarioId, dia);
             CelulaGrade atual = grade.ObterCelula(horarioId, dia);
-            CelulaGrade vigente = LimparSeVencida(atual, agora);
+            CelulaGrade vigente = ExpiracaoDeCelula.LimparSeVencida(atual, agora);
             ConfiguracaoBip efetiva = CascataDeConfiguracao.Resolver(
                 configuracao.PadraoGlobal, horario, vigente, agora);
 
@@ -569,7 +552,7 @@ namespace PadelAlarm.Core.Application
                 Horario horario = configuracao.Grade.ObterHorarioDoDia(horarioId, dia);
                 CelulaGrade atual = configuracao.Grade.ObterCelula(horarioId, dia);
 
-                CelulaGrade nova = alteracao(configuracao, horario, LimparSeVencida(atual, _relogio.Agora));
+                CelulaGrade nova = alteracao(configuracao, horario, ExpiracaoDeCelula.LimparSeVencida(atual, _relogio.Agora));
                 return ReferenceEquals(atual, nova)
                     ? configuracao
                     : configuracao.ComGrade(TrocarCelula(configuracao.Grade, atual, nova));

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using PadelAlarm.Core.Domain;
 
 namespace PadelAlarm.Core.Application
@@ -52,6 +53,21 @@ namespace PadelAlarm.Core.Application
                 celula.FinalLigado,
                 false,
                 celula.ExpiraEm + diferenca);
+        }
+
+        /// <summary>AcompanharPeriodo em todas as celulas, depois de uma alteracao no periodo de algum horario.</summary>
+        internal static GradeSemanal AcompanharPeriodos(GradeSemanal anterior, GradeSemanal nova, DateTime agora)
+        {
+            return nova.ComCelulas(nova.Celulas.Select(celula => AcompanharPeriodo(
+                celula,
+                anterior.ObterHorarioDoDia(celula.HorarioId, celula.Dia),
+                nova.ObterHorarioDoDia(celula.HorarioId, celula.Dia),
+                agora)));
+        }
+
+        internal static CelulaGrade LimparSeVencida(CelulaGrade celula, DateTime agora)
+        {
+            return EstaVencida(celula, agora) ? new CelulaGrade(celula.HorarioId, celula.Dia) : celula;
         }
 
         public static bool EstaVencida(CelulaGrade celula, DateTime momento)
