@@ -31,22 +31,15 @@ namespace PadelAlarm.Desktop.Telas
         private readonly TelaDeCadastro _cadastro;
         private readonly TelaDeConfiguracaoGlobal _configuracaoGlobal;
         private readonly TelaDeLog _log;
-        private readonly List<TelaBase> _telas = new List<TelaBase>();
-
-        /// <summary>Abas escondidas durante uma mudanca: so se atualizam quando alguem as abre.</summary>
-        private readonly HashSet<TelaBase> _atrasadas = new HashSet<TelaBase>();
-        private readonly List<Botao> _navegacao = new List<Botao>();
-        private readonly Panel _conteudo = new Panel { Dock = DockStyle.Fill, Padding = new Padding(16, 12, 16, 12) };
+        private readonly AbasDaJanela _abas;
         private readonly PainelDeAvisos _avisos = new PainelDeAvisos { Dock = DockStyle.Top };
         private readonly CabecalhoDaJanela _cabecalho;
         private readonly Toast _toast = new Toast();
         private readonly List<Panel> _moldura = new List<Panel>();
-        private readonly FlowLayoutPanel _abas;
         private readonly Timer _timer = new Timer { Interval = IntervaloDeAtualizacaoEmMilissegundos };
         private readonly Icon _icone = IconeDoApp.Criar(32, false);
         private readonly Bitmap _logotipo;
 
-        private int _telaAtual;
         private int _recuoDaMoldura;
         private bool _minimizada;
         private string _horaDoUltimoBip;
@@ -87,23 +80,15 @@ namespace PadelAlarm.Desktop.Telas
             ClientSize = new Size(1280, 690);
             MinimumSize = new Size(960, 480);
 
-            _abas = new FlowLayoutPanel
-            {
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                WrapContents = false,
-                Anchor = AnchorStyles.Left,
-                Margin = new Padding(14, 0, 0, 0),
-                AccessibleName = Textos.LeitorAbas
-            };
-            AdicionarTela(Textos.AbaGrade, _grade);
-            AdicionarTela(Textos.AbaCadastro, _cadastro);
-            AdicionarTela(Textos.AbaConfiguracao, _configuracaoGlobal);
-            AdicionarTela(Textos.AbaRegistro, _log);
-            AdicionarTela(Textos.AbaRegras, new TelaDeRegras(mensageiro, _modoEdicao));
+            _abas = new AbasDaJanela(MostrarTela, _toast.Mostrar);
+            _abas.Adicionar(Textos.AbaGrade, _grade);
+            _abas.Adicionar(Textos.AbaCadastro, _cadastro);
+            _abas.Adicionar(Textos.AbaConfiguracao, _configuracaoGlobal);
+            _abas.Adicionar(Textos.AbaRegistro, _log);
+            _abas.Adicionar(Textos.AbaRegras, new TelaDeRegras(mensageiro, _modoEdicao));
             _logotipo = _icone.ToBitmap();
-            _cabecalho = new CabecalhoDaJanela(_logotipo, _abas);
-            Controls.Add(_conteudo);
+            _cabecalho = new CabecalhoDaJanela(_logotipo, _abas.Botoes);
+            Controls.Add(_abas.Conteudo);
             Controls.Add(_avisos);
             AdicionarMoldura(DockStyle.Left);
             AdicionarMoldura(DockStyle.Right);
@@ -165,9 +150,9 @@ namespace PadelAlarm.Desktop.Telas
 
         public void Atualizar()
         {
-            AtualizarOuAdiar(_grade);
-            AtualizarOuAdiar(_cadastro);
-            AtualizarOuAdiar(_configuracaoGlobal);
+            _abas.AtualizarOuAdiar(_grade);
+            _abas.AtualizarOuAdiar(_cadastro);
+            _abas.AtualizarOuAdiar(_configuracaoGlobal);
             MostrarAvisos();
             AtualizarEstado();
         }
@@ -180,16 +165,7 @@ namespace PadelAlarm.Desktop.Telas
 
         internal void MostrarTela(int indice)
         {
-            _telaAtual = indice;
-
-            // Antes de aparecer, para ninguem ver o estado antigo.
-            AtualizarSeAtrasada(_telas[indice]);
-            for (int posicao = 0; posicao < _telas.Count; posicao++)
-            {
-                _telas[posicao].Visible = posicao == indice;
-                _navegacao[posicao].Selecionado = posicao == indice;
-            }
-
+            _abas.Escolher(indice);
             PrepararTelaAtual();
         }
 
@@ -275,7 +251,7 @@ namespace PadelAlarm.Desktop.Telas
         protected override void OnMouseWheel(MouseEventArgs e)
         {
             base.OnMouseWheel(e);
-            _telas[_telaAtual].Rolar(e.Delta);
+            _abas.Atual.Rolar(e.Delta);
         }
 
         protected override void WndProc(ref Message m)
@@ -303,28 +279,6 @@ namespace PadelAlarm.Desktop.Telas
             base.Dispose(disposing);
         }
 
-        private void AdicionarTela(string titulo, TelaBase tela)
-        {
-            int indice = _telas.Count;
-            Botao botao = Aparencia.CriarBotao(titulo, EstiloDeBotao.Navegacao);
-            botao.Selecionado = indice == 0;
-            botao.Click += (remetente, argumentos) => MostrarTela(indice);
-            tela.Visible = indice == 0;
-            _navegacao.Add(botao);
-            _telas.Add(tela);
-            botao.AccessibleRole = AccessibleRole.PageTab;
-            tela.AccessibleName = Modelo.Preencher(Textos.LeitorConteudoDaAba, titulo);
-            tela.ResultadoAlterado += (remetente, argumentos) =>
-            {
-                if (_telaAtual == indice)
-                {
-                    _toast.Mostrar(tela.Resultado);
-                }
-            };
-            _abas.Controls.Add(botao);
-            _conteudo.Controls.Add(tela);
-        }
-
         /// <summary>Barra amarela em volta de tudo enquanto o Modo Edicao estiver ligado.</summary>
         private void AdicionarMoldura(DockStyle lado)
         {
@@ -349,8 +303,8 @@ namespace PadelAlarm.Desktop.Telas
         private void DescontarMoldura(int recuo)
         {
             int diferenca = recuo - _recuoDaMoldura;
-            Padding margem = _conteudo.Padding;
-            _conteudo.Padding = new Padding(
+            Padding margem = _abas.Conteudo.Padding;
+            _abas.Conteudo.Padding = new Padding(
                 margem.Left - diferenca, margem.Top, margem.Right - diferenca, margem.Bottom - diferenca);
             _recuoDaMoldura = recuo;
         }
@@ -367,7 +321,7 @@ namespace PadelAlarm.Desktop.Telas
         /// </summary>
         private void OrdenarPaineis()
         {
-            List<Control> ordem = new List<Control> { _toast, _conteudo, _avisos };
+            List<Control> ordem = new List<Control> { _toast, _abas.Conteudo, _avisos };
             ordem.AddRange(_moldura);
             ordem.Add(_cabecalho);
             for (int posicao = 0; posicao < ordem.Count; posicao++)
@@ -395,41 +349,20 @@ namespace PadelAlarm.Desktop.Telas
                 // Adiado: so depois deste evento a grade tem o tamanho final.
                 BeginInvoke((Action)(() =>
                 {
-                    AtualizarSeAtrasada(_grade);
+                    _abas.AtualizarSeAtrasada(_grade);
                     _grade.CentralizarAgora();
                 }));
-            }
-        }
-
-        private void AtualizarOuAdiar(TelaBase tela)
-        {
-            // Pela aba escolhida, e nao por Visible, que e falso enquanto a janela esta na bandeja.
-            if (_telas[_telaAtual] == tela)
-            {
-                tela.Atualizar();
-            }
-            else
-            {
-                _atrasadas.Add(tela);
-            }
-        }
-
-        private void AtualizarSeAtrasada(TelaBase tela)
-        {
-            if (_atrasadas.Remove(tela))
-            {
-                tela.Atualizar();
             }
         }
 
         private void PrepararTelaAtual()
         {
             _configuracaoGlobal.TentarGravarPendencias();
-            if (_telas[_telaAtual] == _configuracaoGlobal)
+            if (_abas.Atual == _configuracaoGlobal)
             {
                 _configuracaoGlobal.RecarregarListas();
             }
-            else if (_telas[_telaAtual] == _log)
+            else if (_abas.Atual == _log)
             {
                 _log.Atualizar();
             }
@@ -467,7 +400,7 @@ namespace PadelAlarm.Desktop.Telas
             {
                 _horaDoUltimoBip = argumentos.TocadoEm.ToString("HH:mm", CultureInfo.InvariantCulture);
                 AtualizarEstado();
-                AtualizarOuAdiar(_grade);
+                _abas.AtualizarOuAdiar(_grade);
                 _log.Atualizar();
             });
         }
