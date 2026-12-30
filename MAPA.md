@@ -55,7 +55,7 @@ ao lado, indicado depois de "a regra fica em".
 | Assunto | Onde |
 |---|---|
 | Todas as cores, a fonte e o estilo de botão | `Desktop/Desenho/Aparencia.cs` → as cores, `CriarFonte`, `CriarBotao` |
-| Desenho da grade inteira | `Desktop/Grade/PintorDaMatriz.cs` → `Desenhar` (o `MatrizDaGrade.cs` → `OnPaint` só chama o pintor) |
+| Desenho da grade inteira | `Desktop/Grade/PintorDaMatriz.cs` → `Pintar` (o `MatrizDaGrade.cs` → `OnPaint` só chama o pintor) |
 | Desenho de uma célula | `Desktop/Grade/PintorDaCelula.cs` → `Desenhar` |
 | Desenho do cabeçalho dos dias | `Desktop/Grade/PintorDoCabecalho.cs` → `Desenhar` |
 | Campo novo desenhado na célula: ele tem que entrar aqui também | `Desktop/Grade/AreaAlterada.cs` → `Obter`, `MudaTudo` |
@@ -93,7 +93,7 @@ ao lado, indicado depois de "a regra fica em".
 | Textos das mensagens do Core | `Core/Mensagens.resx` |
 | Mensagens de erro | `Desktop/Mensagens/DescricaoDeErro.cs` → `Descrever` |
 | Ligar o Modo Edição e travar os controles | `Desktop/Telas/ModoEdicao.cs` → `Alternar`; `TelaBase.cs` → `AplicarTrava` |
-| Faixa amarela do Modo Edição | `Desktop/Telas/MolduraDaEdicao.cs` |
+| Borda amarela do Modo Edição | `Desktop/Telas/MolduraDaEdicao.cs` |
 | Menu do ícone perto do relógio | `Desktop/Bandeja/AplicativoNaBandeja.cs` → construtor |
 
 ## Mudar o que fica gravado
