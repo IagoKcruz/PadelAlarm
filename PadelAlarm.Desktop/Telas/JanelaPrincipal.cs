@@ -38,17 +38,10 @@ namespace PadelAlarm.Desktop.Telas
         private readonly List<Botao> _navegacao = new List<Botao>();
         private readonly Panel _conteudo = new Panel { Dock = DockStyle.Fill, Padding = new Padding(16, 12, 16, 12) };
         private readonly PainelDeAvisos _avisos = new PainelDeAvisos { Dock = DockStyle.Top };
-        private readonly TableLayoutPanel _cabecalho;
-        private readonly Etiqueta _estado = new Etiqueta { Anchor = AnchorStyles.Right };
+        private readonly CabecalhoDaJanela _cabecalho;
         private readonly Toast _toast = new Toast();
         private readonly List<Panel> _moldura = new List<Panel>();
         private readonly FlowLayoutPanel _abas;
-        private readonly Botao _pausa =
-            Aparencia.CriarBotao(Textos.PausarOsBips, EstiloDeBotao.Secundario, Textos.LeitorPausarOuRetomar);
-
-        private readonly Botao _edicao = Aparencia.CriarBotao(
-            Textos.ModoEdicaoDesligado, EstiloDeBotao.Secundario, Textos.ModoEdicao);
-
         private readonly Timer _timer = new Timer { Interval = IntervaloDeAtualizacaoEmMilissegundos };
         private readonly Icon _icone = IconeDoApp.Criar(32, false);
         private readonly Bitmap _logotipo;
@@ -109,7 +102,7 @@ namespace PadelAlarm.Desktop.Telas
             AdicionarTela(Textos.AbaRegistro, _log);
             AdicionarTela(Textos.AbaRegras, new TelaDeRegras(mensageiro, _modoEdicao));
             _logotipo = _icone.ToBitmap();
-            _cabecalho = MontarCabecalho();
+            _cabecalho = new CabecalhoDaJanela(_logotipo, _abas);
             Controls.Add(_conteudo);
             Controls.Add(_avisos);
             AdicionarMoldura(DockStyle.Left);
@@ -119,11 +112,9 @@ namespace PadelAlarm.Desktop.Telas
             Controls.Add(_cabecalho);
             ResumeLayout(true);
 
-            _estado.Name = "EstadoDosBips";
             _avisos.AccessibleName = Textos.LeitorAvisos;
-            _edicao.AccessibleRole = AccessibleRole.CheckButton;
-            _pausa.Click += (remetente, argumentos) => SolicitarPausa();
-            _edicao.Click += (remetente, argumentos) => _modoEdicao.Alternar();
+            _cabecalho.PausaClicada += (remetente, argumentos) => SolicitarPausa();
+            _cabecalho.EdicaoClicada += (remetente, argumentos) => _modoEdicao.Alternar();
             _modoEdicao.Alterado += (remetente, argumentos) => MostrarModo();
             MostrarModo();
             Identificador.Preencher(this);
@@ -183,23 +174,8 @@ namespace PadelAlarm.Desktop.Telas
 
         public void AtualizarEstado()
         {
-            bool pausado = _agendador.Pausado;
-            _cabecalho.BackColor = pausado ? Aparencia.FundoDePerigo : Color.White;
-            _pausa.Text = pausado ? Textos.RetomarOsBips : Textos.PausarOsBips;
-            _pausa.Estilo = pausado ? EstiloDeBotao.Primario : EstiloDeBotao.Secundario;
-            if (pausado)
-            {
-                _estado.Mostrar(Textos.EstadoPausado, Color.White, Aparencia.Perigo);
-            }
-            else
-            {
-                string rodando = _horaDoUltimoBip == null
-                    ? Textos.EstadoRodando
-                    : Modelo.Preencher(Textos.EstadoRodandoComUltimoBip, _horaDoUltimoBip);
-                _estado.Mostrar(rodando, Aparencia.LigadoSobMouse, Aparencia.FundoLigado);
-            }
-
-            ArrumarCabecalho();
+            _cabecalho.MostrarEstado(_agendador.Pausado, _horaDoUltimoBip);
+            _cabecalho.Arrumar(ClientSize.Width);
         }
 
         internal void MostrarTela(int indice)
@@ -245,7 +221,7 @@ namespace PadelAlarm.Desktop.Telas
             // Antes do base, que ja precisa da altura certa do cabecalho para posicionar o resto.
             if (_cabecalho != null)
             {
-                ArrumarCabecalho();
+                _cabecalho.Arrumar(ClientSize.Width);
             }
 
             base.OnLayout(levent);
@@ -327,61 +303,6 @@ namespace PadelAlarm.Desktop.Telas
             base.Dispose(disposing);
         }
 
-        private TableLayoutPanel MontarCabecalho()
-        {
-            TableLayoutPanel cabecalho = new TableLayoutPanel
-            {
-                Dock = DockStyle.Top,
-                AutoSize = true,
-                ColumnCount = 6,
-                Padding = new Padding(16, 7, 16, 8),
-                BackColor = Color.White
-            };
-            cabecalho.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            cabecalho.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            cabecalho.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            cabecalho.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            cabecalho.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            cabecalho.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            cabecalho.Paint += (remetente, argumentos) =>
-            {
-                using (Pen linha = new Pen(Aparencia.Linha))
-                {
-                    argumentos.Graphics.DrawLine(linha, 0, cabecalho.Height - 1, cabecalho.Width, cabecalho.Height - 1);
-                }
-            };
-
-            cabecalho.Controls.Add(
-                new PictureBox
-                {
-                    Image = _logotipo,
-                    SizeMode = PictureBoxSizeMode.Zoom,
-                    Size = new Size(26, 26),
-                    Anchor = AnchorStyles.Left,
-                    Margin = new Padding(0)
-                },
-                0,
-                0);
-            cabecalho.Controls.Add(
-                new Label
-                {
-                    Text = Textos.NomeDoApp,
-                    AutoSize = true,
-                    Font = Aparencia.CriarFonteForte(12.5F),
-                    Anchor = AnchorStyles.Left,
-                    Margin = new Padding(6, 0, 0, 0)
-                },
-                1,
-                0);
-            cabecalho.Controls.Add(_abas, 2, 0);
-            cabecalho.Controls.Add(_estado, 3, 0);
-            cabecalho.Controls.Add(_pausa, 4, 0);
-            cabecalho.Controls.Add(_edicao, 5, 0);
-            _pausa.Margin = new Padding(10, 3, 0, 3);
-            _edicao.Margin = new Padding(8, 3, 0, 3);
-            return cabecalho;
-        }
-
         private void AdicionarTela(string titulo, TelaBase tela)
         {
             int indice = _telas.Count;
@@ -416,10 +337,7 @@ namespace PadelAlarm.Desktop.Telas
         {
             bool ligado = _modoEdicao.Ligado;
             SuspendLayout();
-            _edicao.Text = ligado ? Textos.DesligarModoEdicao : Textos.ModoEdicaoDesligado;
-            _edicao.Estilo = ligado ? EstiloDeBotao.Edicao : EstiloDeBotao.Secundario;
-            _edicao.Selecionado = ligado;
-            _pausa.Travado = !ligado;
+            _cabecalho.MostrarModo(ligado);
             _toast.Esconder();
             _moldura.ForEach(barra => barra.Visible = ligado);
             DescontarMoldura(ligado ? _moldura[0].Width : 0);
@@ -467,28 +385,6 @@ namespace PadelAlarm.Desktop.Telas
             {
                 PausaSolicitada?.Invoke(this, EventArgs.Empty);
             }
-        }
-
-        /// <summary>As abas descem para uma segunda linha quando nao cabem ao lado dos botoes.</summary>
-        private void ArrumarCabecalho()
-        {
-            int ocupado = _cabecalho.Padding.Horizontal;
-            foreach (Control controle in _cabecalho.Controls)
-            {
-                ocupado += controle.PreferredSize.Width + controle.Margin.Horizontal;
-            }
-
-            bool cabe = ocupado <= ClientSize.Width;
-            if (cabe == (_cabecalho.GetRow(_abas) == 0))
-            {
-                return;
-            }
-
-            _cabecalho.SuspendLayout();
-            _cabecalho.SetCellPosition(_abas, new TableLayoutPanelCellPosition(cabe ? 2 : 0, cabe ? 0 : 1));
-            _cabecalho.SetColumnSpan(_abas, cabe ? 1 : _cabecalho.ColumnCount);
-            _abas.Margin = cabe ? new Padding(14, 0, 0, 0) : new Padding(0, 4, 0, 0);
-            _cabecalho.ResumeLayout(true);
         }
 
         /// <summary>So ao abrir: durante o uso, a rolagem e de quem esta mexendo.</summary>
