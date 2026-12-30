@@ -32,6 +32,9 @@ namespace PadelAlarm.Desktop.Telas
         private readonly TelaDeConfiguracaoGlobal _configuracaoGlobal;
         private readonly TelaDeLog _log;
         private readonly List<TelaBase> _telas = new List<TelaBase>();
+
+        /// <summary>Abas escondidas durante uma mudanca: so se atualizam quando alguem as abre.</summary>
+        private readonly HashSet<TelaBase> _atrasadas = new HashSet<TelaBase>();
         private readonly List<Botao> _navegacao = new List<Botao>();
         private readonly Panel _conteudo = new Panel { Dock = DockStyle.Fill, Padding = new Padding(16, 12, 16, 12) };
         private readonly PainelDeAvisos _avisos = new PainelDeAvisos { Dock = DockStyle.Top };
@@ -171,9 +174,9 @@ namespace PadelAlarm.Desktop.Telas
 
         public void Atualizar()
         {
-            _grade.Atualizar();
-            _cadastro.Atualizar();
-            _configuracaoGlobal.Atualizar();
+            AtualizarOuAdiar(_grade);
+            AtualizarOuAdiar(_cadastro);
+            AtualizarOuAdiar(_configuracaoGlobal);
             MostrarAvisos();
             AtualizarEstado();
         }
@@ -202,6 +205,9 @@ namespace PadelAlarm.Desktop.Telas
         internal void MostrarTela(int indice)
         {
             _telaAtual = indice;
+
+            // Antes de aparecer, para ninguem ver o estado antigo.
+            AtualizarSeAtrasada(_telas[indice]);
             for (int posicao = 0; posicao < _telas.Count; posicao++)
             {
                 _telas[posicao].Visible = posicao == indice;
@@ -491,7 +497,32 @@ namespace PadelAlarm.Desktop.Telas
             if (IsHandleCreated)
             {
                 // Adiado: so depois deste evento a grade tem o tamanho final.
-                BeginInvoke((Action)_grade.CentralizarAgora);
+                BeginInvoke((Action)(() =>
+                {
+                    AtualizarSeAtrasada(_grade);
+                    _grade.CentralizarAgora();
+                }));
+            }
+        }
+
+        private void AtualizarOuAdiar(TelaBase tela)
+        {
+            // Pela aba escolhida, e nao por Visible, que e falso enquanto a janela esta na bandeja.
+            if (_telas[_telaAtual] == tela)
+            {
+                tela.Atualizar();
+            }
+            else
+            {
+                _atrasadas.Add(tela);
+            }
+        }
+
+        private void AtualizarSeAtrasada(TelaBase tela)
+        {
+            if (_atrasadas.Remove(tela))
+            {
+                tela.Atualizar();
             }
         }
 
@@ -540,7 +571,7 @@ namespace PadelAlarm.Desktop.Telas
             {
                 _horaDoUltimoBip = argumentos.TocadoEm.ToString("HH:mm", CultureInfo.InvariantCulture);
                 AtualizarEstado();
-                _grade.Atualizar();
+                AtualizarOuAdiar(_grade);
                 _log.Atualizar();
             });
         }
