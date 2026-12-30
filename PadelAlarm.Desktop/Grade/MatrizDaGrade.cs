@@ -257,16 +257,24 @@ namespace PadelAlarm.Desktop.Grade
                 return;
             }
 
+            bool mudaRealce = PossuiRealce(_alvoSobMouse) || PossuiRealce(alvo);
             _alvoSobMouse = alvo;
             _dica.SetToolTip(this, ObterDica(alvo));
-            Invalidate();
+            if (mudaRealce)
+            {
+                Invalidate();
+            }
         }
 
         protected override void OnMouseLeave(EventArgs e)
         {
             base.OnMouseLeave(e);
+            bool mudaRealce = PossuiRealce(_alvoSobMouse);
             _alvoSobMouse = null;
-            Invalidate();
+            if (mudaRealce)
+            {
+                Invalidate();
+            }
         }
 
         protected override void OnMouseWheel(MouseEventArgs e)
@@ -349,6 +357,12 @@ namespace PadelAlarm.Desktop.Grade
         {
             return _editavel && _alvoSobMouse != null
                 && _alvoSobMouse.EhIgual(new AlvoDaMatriz(elemento, linha, dia));
+        }
+
+        /// <summary>So o menu e os botoes do cabecalho mudam de cor com o mouse em cima, e so com a edicao ligada.</summary>
+        private bool PossuiRealce(AlvoDaMatriz alvo)
+        {
+            return _editavel && alvo != null && (alvo.EhDoCabecalho || alvo.Elemento == ElementoDaMatriz.Menu);
         }
 
         private void CriarFontes()
