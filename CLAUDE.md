@@ -1,19 +1,5 @@
 # PadelAlarm
 
-## OBRIGATORIO AO RETOMAR A v3
-
-Antes de seguir para a B4, ler `ORDEM-DE-SERVICO-v3-ADENDO.md` na raiz.
-Ele acrescenta os itens 10 a 13 a MESMA v3, muda a ordem das levas,
-define zonas de arquivo com dono exclusivo e traz uma regra critica de
-commit (nunca `git add -A`, `git add .` nem `git commit -a` enquanto
-houver trabalho de outro agente sem commit na pasta). Tambem manda
-disparar os agentes `release` e `documentacao` em paralelo, assim que a
-B3 for retomada. O adendo substitui o fechamento do documento original.
-A instrucao que o Iago deixou por escrito para a retomada esta em
-`docs/v3/LEIA-AO-RETOMAR.md`.
-
-(Bloco colocado pelo Iago em 29/12/2026. Remover quando a v3 terminar.)
-
 App desktop Windows que toca um bip avisando o fim do horario das quadras de
 padel de um clube, abaixando a musica automaticamente. Escopo fechado. Este
 arquivo e a fonte da verdade: nao mude nada daqui sem o Iago aprovar.
@@ -307,7 +293,8 @@ arquivos | commit.
 - nada de API que nao exista no .NET Framework 4.8 / Windows 7
 - cada agente faz o proprio commit, mensagem comecando pelo nome do agente:
   `core: entidades e cascata dos 3 niveis`
-- git e so local nesta fase; o repositorio privado no GitHub entra depois
+- o codigo fica em github.com/IagoKcruz/PadelAlarm; enviar para la, criar tag ou
+  lancar versao, so com o sim do Iago
 
 ## 9. Fora do escopo
 
