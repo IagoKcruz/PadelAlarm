@@ -103,6 +103,7 @@ namespace PadelAlarm.Desktop.Telas
             if (_configuracaoService.ArquivoProtegido)
             {
                 _configuracaoService.ManterVolumeEmMemoria(volume);
+                AplicarNoChrome(volume);
                 return;
             }
 
@@ -126,6 +127,10 @@ namespace PadelAlarm.Desktop.Telas
 
                 throw;
             }
+
+            // Um bip que comecou durante o ajuste ia devolver a musica ao volume antigo: avisado de novo, ele volta
+            // para este.
+            AplicarNoChrome(volume);
         }
     }
 }

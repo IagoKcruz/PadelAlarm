@@ -119,7 +119,7 @@ namespace PadelAlarm.Tests.Interface
             });
 
             Assert.Empty(_cenario.Mensageiro.Mensagens);
-            Assert.Equal(new[] { "volume 40", "testar bip-duplo.wav" }, _cenario.Chamadas);
+            Assert.Equal(new[] { "volume 40", "volume 40", "testar bip-duplo.wav" }, _cenario.Chamadas);
             Assert.Equal(40, _cenario.Base.Configuracao.Atual.Audio.VolumeMusica);
         }
 

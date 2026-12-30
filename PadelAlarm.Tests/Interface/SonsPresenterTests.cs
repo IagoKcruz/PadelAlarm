@@ -69,7 +69,7 @@ namespace PadelAlarm.Tests.Interface
             await Presenter.TestarAsync(TipoBip.Final);
 
             Assert.Equal(
-                new[] { "volume 40", "testar bip-simples.wav", "testar bip-duplo.wav" }, _cenario.Interface.Chamadas);
+                new[] { "volume 40", "volume 40", "testar bip-simples.wav", "testar bip-duplo.wav" }, _cenario.Interface.Chamadas);
             Assert.Equal(40, _cenario.Interface.Audio.AudioDoUltimoTeste.VolumeMusica);
             Assert.Equal(17, _cenario.Padrao.MinutosPreFinal);
         }

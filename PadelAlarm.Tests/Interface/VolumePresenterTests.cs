@@ -138,6 +138,25 @@ namespace PadelAlarm.Tests.Interface
             Assert.False(_cenario.Audio.VolumeConhecido);
         }
 
+        /// <summary>O bip que comecou no meio do ajuste volta para o volume antigo se ninguem avisar de novo.</summary>
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void DepoisDeGravarOVolumeVaiDeNovoParaOChrome(bool protegido)
+        {
+            if (protegido)
+            {
+                _cenario.Interface.Protegido();
+            }
+
+            _cenario.MoverVolume(40);
+            _cenario.DoVolume.Vencer();
+            _cenario.DoVolume.Vencer();
+
+            Assert.Equal(new[] { "volume 40", "volume 40" }, _cenario.Interface.Chamadas);
+            Assert.False(_cenario.DoVolume.Contando);
+        }
+
         private void DesconhecerVolume()
         {
             _cenario.Interface.Base.Configuracao.Alterar(
