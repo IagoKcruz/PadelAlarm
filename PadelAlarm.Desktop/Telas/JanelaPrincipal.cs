@@ -27,11 +27,8 @@ namespace PadelAlarm.Desktop.Telas
         private readonly CaminhosDoApp _caminhos;
 
         private readonly ModoEdicao _modoEdicao = new ModoEdicao();
-        private readonly TelaDeGrade _grade;
-        private readonly TelaDeCadastro _cadastro;
-        private readonly TelaDeConfiguracaoGlobal _configuracaoGlobal;
-        private readonly TelaDeLog _log;
         private readonly AbasDaJanela _abas;
+        private readonly TelasDaJanela _telas;
         private readonly PainelDeAvisos _avisos = new PainelDeAvisos { Dock = DockStyle.Top };
         private readonly CabecalhoDaJanela _cabecalho;
         private readonly Toast _toast = new Toast();
@@ -62,11 +59,10 @@ namespace PadelAlarm.Desktop.Telas
             _relogio = relogio;
             _caminhos = caminhos;
 
-            _grade = new TelaDeGrade(gradeService, configuracaoService, relogio, mensageiro, _modoEdicao);
-            _cadastro = new TelaDeCadastro(gradeService, configuracaoService, relogio, mensageiro, _modoEdicao);
-            _configuracaoGlobal = new TelaDeConfiguracaoGlobal(
-                configuracaoService, audioService, cadastroDeSons, seletor, caminhos, mensageiro, _modoEdicao);
-            _log = new TelaDeLog(registro, relogio, mensageiro, _modoEdicao);
+            _abas = new AbasDaJanela(MostrarTela, _toast.Mostrar);
+            _telas = new TelasDaJanela(
+                _abas, configuracaoService, gradeService, audioService, cadastroDeSons, registro, relogio, caminhos,
+                mensageiro, seletor, _modoEdicao);
 
             SuspendLayout();
             Font = Aparencia.CriarFonte();
@@ -80,12 +76,7 @@ namespace PadelAlarm.Desktop.Telas
             ClientSize = new Size(1280, 690);
             MinimumSize = new Size(960, 480);
 
-            _abas = new AbasDaJanela(MostrarTela, _toast.Mostrar);
-            _abas.Adicionar(Textos.AbaGrade, _grade);
-            _abas.Adicionar(Textos.AbaCadastro, _cadastro);
-            _abas.Adicionar(Textos.AbaConfiguracao, _configuracaoGlobal);
-            _abas.Adicionar(Textos.AbaRegistro, _log);
-            _abas.Adicionar(Textos.AbaRegras, new TelaDeRegras(mensageiro, _modoEdicao));
+            _telas.AdicionarAsAbas();
             _logotipo = _icone.ToBitmap();
             _cabecalho = new CabecalhoDaJanela(_logotipo, _abas.Botoes);
             Controls.Add(_abas.Conteudo);
@@ -150,9 +141,7 @@ namespace PadelAlarm.Desktop.Telas
 
         public void Atualizar()
         {
-            _abas.AtualizarOuAdiar(_grade);
-            _abas.AtualizarOuAdiar(_cadastro);
-            _abas.AtualizarOuAdiar(_configuracaoGlobal);
+            _telas.Atualizar();
             MostrarAvisos();
             AtualizarEstado();
         }
@@ -166,13 +155,13 @@ namespace PadelAlarm.Desktop.Telas
         internal void MostrarTela(int indice)
         {
             _abas.Escolher(indice);
-            PrepararTelaAtual();
+            _telas.PrepararAtual();
         }
 
         /// <summary>Lanca excecao se nao conseguir gravar.</summary>
         public void GravarPendencias()
         {
-            _configuracaoGlobal.GravarPendencias();
+            _telas.GravarPendencias();
         }
 
         /// <summary>Depois disto nenhum aviso dos services chega mais na tela.</summary>
@@ -208,7 +197,7 @@ namespace PadelAlarm.Desktop.Telas
             base.OnVisibleChanged(e);
             if (Visible)
             {
-                PrepararTelaAtual();
+                _telas.PrepararAtual();
                 Atualizar();
                 CentralizarGrade();
             }
@@ -347,24 +336,7 @@ namespace PadelAlarm.Desktop.Telas
             if (IsHandleCreated)
             {
                 // Adiado: so depois deste evento a grade tem o tamanho final.
-                BeginInvoke((Action)(() =>
-                {
-                    _abas.AtualizarSeAtrasada(_grade);
-                    _grade.CentralizarAgora();
-                }));
-            }
-        }
-
-        private void PrepararTelaAtual()
-        {
-            _configuracaoGlobal.TentarGravarPendencias();
-            if (_abas.Atual == _configuracaoGlobal)
-            {
-                _configuracaoGlobal.RecarregarListas();
-            }
-            else if (_abas.Atual == _log)
-            {
-                _log.Atualizar();
+                BeginInvoke((Action)_telas.CentralizarGrade);
             }
         }
 
@@ -400,8 +372,7 @@ namespace PadelAlarm.Desktop.Telas
             {
                 _horaDoUltimoBip = argumentos.TocadoEm.ToString("HH:mm", CultureInfo.InvariantCulture);
                 AtualizarEstado();
-                _abas.AtualizarOuAdiar(_grade);
-                _log.Atualizar();
+                _telas.AtualizarDepoisDoBip();
             });
         }
 
