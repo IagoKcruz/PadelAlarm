@@ -5,7 +5,7 @@ using PadelAlarm.Desktop.Desenho;
 namespace PadelAlarm.Desktop.Controles
 {
     /// <summary>Bloco branco de cantos arredondados que agrupa um assunto da tela.</summary>
-    internal sealed class Cartao : Panel
+    internal class Cartao : Panel
     {
         public Cartao()
         {
