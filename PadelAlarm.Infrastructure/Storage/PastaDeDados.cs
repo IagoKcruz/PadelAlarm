@@ -49,13 +49,13 @@ namespace PadelAlarm.Infrastructure.Storage
                 return HaOutraGrade() ? Avisar(_doExecutavel, Mensagens.PastaComOutraGrade) : _doExecutavel;
             }
 
-            string copia = null;
+            CaminhosDoApp emUso = null;
             bool pronta = CriarAlternativa(liberarParaTodos)
                 && AceitaGravacao(_alternativa.PastaBase)
-                && ArquivoAtomico.TentarSemLancar(() => copia = TrazerDados());
+                && ArquivoAtomico.TentarSemLancar(() => emUso = TrazerDados());
             if (pronta)
             {
-                return copia == null ? _alternativa : Avisar(_alternativa, Mensagens.PastaSemGrade, copia);
+                return emUso;
             }
 
             // Sem poder gravar, ao menos os bips da grade que existir tocam.
@@ -116,36 +116,60 @@ namespace PadelAlarm.Infrastructure.Storage
             }
 
             bool iguais = false;
-            ArquivoAtomico.TentarSemLancar(() => iguais = File.Exists(_doExecutavel.ArquivoDeConfiguracao)
-                && File.ReadAllBytes(_alternativa.ArquivoDeConfiguracao)
-                    .SequenceEqual(File.ReadAllBytes(_doExecutavel.ArquivoDeConfiguracao)));
+            ArquivoAtomico.TentarSemLancar(
+                () => iguais = File.Exists(_doExecutavel.ArquivoDeConfiguracao) && AsGradesSaoIguais());
             return !iguais;
         }
 
         /// <summary>
-        /// A grade do programa e so a semente da alternativa. Devolve a copia de seguranca mais nova se a grade sumiu de la,
-        /// caso em que nada e trazido.
+        /// Acontece se alguem mudou a grade com o programa aberto como administrador. No uso normal a da alternativa e a
+        /// gravada por ultimo, entao o aviso some na abertura seguinte a qualquer alteracao.
         /// </summary>
-        private string TrazerDados()
+        private bool AGradeDoProgramaEMaisNova()
+        {
+            bool maisNova = false;
+            ArquivoAtomico.TentarSemLancar(() => maisNova = File.Exists(_doExecutavel.ArquivoDeConfiguracao)
+                && File.GetLastWriteTimeUtc(_doExecutavel.ArquivoDeConfiguracao)
+                    > File.GetLastWriteTimeUtc(_alternativa.ArquivoDeConfiguracao)
+                && !AsGradesSaoIguais());
+            return maisNova;
+        }
+
+        private bool AsGradesSaoIguais()
+        {
+            return File.ReadAllBytes(_alternativa.ArquivoDeConfiguracao)
+                .SequenceEqual(File.ReadAllBytes(_doExecutavel.ArquivoDeConfiguracao));
+        }
+
+        /// <summary>
+        /// A grade do programa e so a semente da alternativa: se ela sumiu de la e ha copia de seguranca, nada e trazido.
+        /// Devolve a alternativa com o que houver a avisar.
+        /// </summary>
+        private CaminhosDoApp TrazerDados()
         {
             SonsDaAlternativa.Atualizar(_doExecutavel, _alternativa);
             if (File.Exists(_alternativa.ArquivoDeConfiguracao))
             {
-                return null;
+                return AGradeDoProgramaEMaisNova() ? Avisar(_alternativa, Mensagens.PastaComGradeMaisNova) : _alternativa;
             }
 
             string copia = _alternativa.ListarCopiasDaConfiguracao().FirstOrDefault();
-            if (copia == null)
+            if (copia != null)
             {
-                // Sem o marcador, o app so nao sabe o que venceu enquanto estava fechado.
-                ArquivoAtomico.TentarSemLancar(
-                    () => CopiarSeFaltar(_doExecutavel.MarcadorDeVerificacao, _alternativa.MarcadorDeVerificacao));
-
-                // Por ultimo: enquanto ele faltar, a proxima abertura recomeca a copia.
-                CopiarSeFaltar(_doExecutavel.ArquivoDeConfiguracao, _alternativa.ArquivoDeConfiguracao);
+                return Avisar(_alternativa, Mensagens.PastaSemGrade, copia);
             }
 
-            return copia;
+            // Sem o marcador, o app so nao sabe o que venceu enquanto estava fechado.
+            ArquivoAtomico.TentarSemLancar(
+                () => CopiarSeFaltar(_doExecutavel.MarcadorDeVerificacao, _alternativa.MarcadorDeVerificacao));
+
+            // Por ultimo: enquanto ele faltar, a proxima abertura recomeca a copia.
+            CopiarSeFaltar(_doExecutavel.ArquivoDeConfiguracao, _alternativa.ArquivoDeConfiguracao);
+
+            // O marcador nao serve de prova: a primeira copia, interrompida, ja o deixa la.
+            return File.Exists(_alternativa.ArquivoDeConfiguracao) && _alternativa.TemRegistroDeBips()
+                ? Avisar(_alternativa, Mensagens.PastaComGradeAntiga)
+                : _alternativa;
         }
 
         private static void CopiarSeFaltar(string origem, string destino)

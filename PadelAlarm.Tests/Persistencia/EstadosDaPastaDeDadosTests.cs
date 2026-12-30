@@ -105,6 +105,37 @@ namespace PadelAlarm.Tests.Persistencia
             Assert.Equal(gradeNaAlternativa ? "da alternativa" : semGradePropria, LerGrade(_alternativa));
         }
 
+        /// <summary>
+        /// Refina a linha "alternativa grava, com grade" da tabela, em que a da alternativa e sempre a gravada por ultimo.
+        /// </summary>
+        [Theory]
+        [InlineData(1, "do programa", "da alternativa", true)]
+        [InlineData(1, "igual", "igual", false)]
+        [InlineData(0, "do programa", "da alternativa", false)]
+        [InlineData(-1, "do programa", "da alternativa", false)]
+        public void GradeDoProgramaMaisNovaQueAEmUsoGeraAviso(
+            int diasAMais,
+            string noPrograma,
+            string naAlternativa,
+            bool avisa)
+        {
+            DateTime data = new DateTime(2027, 1, 10, 12, 0, 0, DateTimeKind.Utc);
+            File.WriteAllText(_programa.ArquivoDeConfiguracao, noPrograma);
+            File.WriteAllText(_alternativa.ArquivoDeConfiguracao, naAlternativa);
+            File.SetLastWriteTimeUtc(_programa.ArquivoDeConfiguracao, data.AddDays(diasAMais));
+            File.SetLastWriteTimeUtc(_alternativa.ArquivoDeConfiguracao, data);
+            PermissaoDeTeste.NegarGravacao(_programa.PastaBase);
+
+            CaminhosDoApp caminhos =
+                PastaDeDados.Localizar(_programa.PastaBase, _alternativa.PastaBase).Preparar(pasta => { });
+
+            Assert.Equal(_alternativa.PastaBase, caminhos.PastaBase);
+            Assert.Equal(avisa ? 1 : 0, caminhos.Avisos.Count);
+            Assert.All(caminhos.Avisos, aviso => Assert.Contains("é mais nova", aviso));
+            Assert.Equal(noPrograma, LerGrade(_programa));
+            Assert.Equal(naAlternativa, LerGrade(_alternativa));
+        }
+
         private static string LerGrade(CaminhosDoApp caminhos)
         {
             return File.Exists(caminhos.ArquivoDeConfiguracao) ? File.ReadAllText(caminhos.ArquivoDeConfiguracao) : null;

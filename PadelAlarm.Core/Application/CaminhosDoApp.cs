@@ -69,6 +69,12 @@ namespace PadelAlarm.Core.Application
                 PastaLogs, "bips-" + data.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + ".txt");
         }
 
+        /// <summary>O programa ja rodou com esta pasta: cada abertura grava uma linha no registro do dia.</summary>
+        public bool TemRegistroDeBips()
+        {
+            return Directory.Exists(PastaLogs) && Directory.EnumerateFiles(PastaLogs, "bips-*.txt").Any();
+        }
+
         /// <summary>Copia do config.json feita antes de migrar a partir desta versao do formato.</summary>
         public string ObterBackupDaVersao(int versao)
         {

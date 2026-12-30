@@ -152,6 +152,33 @@ namespace PadelAlarm.Tests.Persistencia
         }
 
         [Fact]
+        public void UsoNormalNaAlternativaNuncaGanhaAviso()
+        {
+            Assert.Empty(AbrirSemPermissao().Avisos);
+            Directory.CreateDirectory(_alternativa.PastaLogs);
+            File.WriteAllText(_alternativa.ObterArquivoDeLog(DateTime.Today), "registro");
+            Assert.Empty(AbrirSemPermissao().Avisos);
+
+            File.WriteAllText(_alternativa.ArquivoDeConfiguracao, "grade editada");
+            Assert.Empty(AbrirSemPermissao().Avisos);
+        }
+
+        [Fact]
+        public void GradeQueSumiuSemCopiaVoltaDaPastaDoProgramaComAviso()
+        {
+            AbrirSemPermissao();
+            Directory.CreateDirectory(_alternativa.PastaLogs);
+            File.WriteAllText(_alternativa.ObterArquivoDeLog(new DateTime(2027, 1, 10)), "registro");
+            File.Delete(_alternativa.ArquivoDeConfiguracao);
+
+            CaminhosDoApp caminhos = AbrirSemPermissao();
+
+            Assert.Equal(_alternativa.PastaBase, caminhos.PastaBase);
+            Assert.Contains("sumiu", Assert.Single(caminhos.Avisos));
+            Assert.Equal("grade", File.ReadAllText(_alternativa.ArquivoDeConfiguracao));
+        }
+
+        [Fact]
         public void ProgramaInstaladoNaPropriaAlternativaUsaATravaDosDados()
         {
             PastaDeDados dados = PastaDeDados.Localizar(

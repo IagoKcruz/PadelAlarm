@@ -213,6 +213,12 @@
   <data name="NenhumSomEscolhido" xml:space="preserve">
     <value>Nenhum som foi escolhido.</value>
   </data>
+  <data name="PastaComGradeAntiga" xml:space="preserve">
+    <value>O config.json sumiu de {1}, e o PadelAlarm voltou a usar a grade guardada em {0}, que pode ser antiga. Confira os horários.</value>
+  </data>
+  <data name="PastaComGradeMaisNova" xml:space="preserve">
+    <value>O PadelAlarm está usando a grade de {1}, mas a de {0} é mais nova. Confira os horários. Se a certa for a mais nova, desligue o programa e copie o config.json de {0} para {1}.</value>
+  </data>
   <data name="PastaComOutraGrade" xml:space="preserve">
     <value>Esta cópia do PadelAlarm usa a grade de {0}, e há outra em {1}. Se o programa foi aberto como administrador, desligue e abra normalmente.</value>
   </data>
