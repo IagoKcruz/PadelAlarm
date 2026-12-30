@@ -49,7 +49,7 @@ namespace PadelAlarm.Tests
                 cenario.Grade.AdicionarHorario(inicio, new TimeSpan((inicio + duracao).Ticks % UmDia.Ticks));
             }
 
-            cenario.Grade.ReplicarParaSemana();
+            cenario.ReplicarFaltantes();
 
             Assert.Equal("23:30-00:45", cenario.Configuracao.Atual.Grade.Horarios.Last().ToString());
             Assert.Equal(15, cenario.Configuracao.Atual.Grade.Horarios.Count);

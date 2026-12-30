@@ -30,6 +30,7 @@ namespace PadelAlarm.Tests
                 ["reativar manha"] = cenario => cenario.Grade.ReativarPeriodo(Travado, PeriodoDoDia.Manha),
                 ["molde"] = cenario => cenario.Grade.AtualizarHorario(cenario.Primeiro, Hora("05:00"), Hora("06:00")),
                 ["padrao global do horario"] = cenario => cenario.Grade.RestaurarPadraoDoHorario(cenario.Primeiro),
+                ["replicar"] = cenario => cenario.Grade.ReplicarParaSemana(new[] { cenario.Primeiro, cenario.Segundo }),
                 ["reset"] = cenario =>
                 {
                     cenario.Relogio.Agora = CenarioDeGrade.Segunda.AddDays(40);

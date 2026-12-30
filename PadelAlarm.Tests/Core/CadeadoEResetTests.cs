@@ -121,7 +121,7 @@ namespace PadelAlarm.Tests
         public void HorarioQueAtravessaAMeiaNoiteSoVoltaDepoisDoFim(string inicio, string fim, int minutosDoFim)
         {
             int noturno = _cenario.Grade.AdicionarHorario(CenarioDeGrade.Hora(inicio), CenarioDeGrade.Hora(fim)).Id;
-            _cenario.Grade.ReplicarParaSemana();
+            _cenario.ReplicarFaltantes();
             _cenario.Grade.DefinirBipDaCelula(noturno, DiaDaSemana.Segunda, TipoBip.Final, false);
             DateTime momentoDoFim = CenarioDeGrade.Segunda.AddDays(1).AddMinutes(minutosDoFim);
 
@@ -136,7 +136,7 @@ namespace PadelAlarm.Tests
         public void AlteracaoDepoisDaMeiaNoiteNoHorarioDeOntemEmAndamentoValeSoParaEle()
         {
             int noturno = _cenario.Grade.AdicionarHorario(CenarioDeGrade.Hora("23:30"), CenarioDeGrade.Hora("00:45")).Id;
-            _cenario.Grade.ReplicarParaSemana();
+            _cenario.ReplicarFaltantes();
             DateTime terca = CenarioDeGrade.Segunda.AddDays(1);
             _cenario.IrPara(terca.AddMinutes(10));
 

@@ -24,7 +24,7 @@ namespace PadelAlarm.Tests.Interface
                 _cenario.Base.Grade.AdicionarHorario(System.TimeSpan.FromHours(hora), System.TimeSpan.FromHours(hora + 1));
             }
 
-            _cenario.Base.Grade.ReplicarParaSemana();
+            _cenario.Base.ReplicarFaltantes();
             _cenario.Base.Relogio.Agora = CenarioDeGrade.Segunda.AddHours(15.5);
             ThreadDeTela.Executar(() =>
             {
@@ -389,7 +389,7 @@ namespace PadelAlarm.Tests.Interface
         private int Cadastrar(string inicio, string fim)
         {
             int id = _cenario.Base.Grade.AdicionarHorario(CenarioDeGrade.Hora(inicio), CenarioDeGrade.Hora(fim)).Id;
-            _cenario.Base.Grade.ReplicarParaSemana();
+            _cenario.Base.ReplicarFaltantes();
             return id;
         }
 

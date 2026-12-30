@@ -10,11 +10,12 @@ namespace PadelAlarm.Desktop.Telas
     /// <summary>Um horario do molde como a aba de cadastro mostra.</summary>
     internal sealed class ItemDoCadastro
     {
-        private ItemDoCadastro(Horario horario, string bips, string dias, bool precisaDeAtencao)
+        private ItemDoCadastro(Horario horario, string bips, string dias, bool faltaReplicar, bool precisaDeAtencao)
         {
             Horario = horario;
             Bips = bips;
             Dias = dias;
+            FaltaReplicar = faltaReplicar;
             PrecisaDeAtencao = precisaDeAtencao;
         }
 
@@ -25,6 +26,9 @@ namespace PadelAlarm.Desktop.Telas
 
         /// <summary>Se ja toca e quais dias tem horario proprio.</summary>
         public string Dias { get; }
+
+        /// <summary>Ainda nao toca em algum dia, porque nunca foi levado para ele.</summary>
+        public bool FaltaReplicar { get; }
 
         public bool PrecisaDeAtencao { get; }
 
@@ -47,6 +51,7 @@ namespace PadelAlarm.Desktop.Telas
                 faltaReplicar
                     ? Textos.CadastroNaoReplicado
                     : DescreverDiasProprios(configuracao, horario.Id),
+                faltaReplicar,
                 naoCabe || faltaReplicar);
         }
 

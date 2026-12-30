@@ -106,17 +106,18 @@ namespace PadelAlarm.Core.Application
             });
         }
 
-        public void ReplicarParaSemana()
+        public AlcanceDaReplicacao PreverReplicacao(IReadOnlyCollection<int> horarioIds)
         {
-            AlterarGrade(grade =>
-            {
-                List<CelulaGrade> novas = grade.Horarios
-                    .SelectMany(horario => Calendario.DiasDaSemana
-                        .Where(dia => grade.ObterCelula(horario.Id, dia) == null)
-                        .Select(dia => new CelulaGrade(horario.Id, dia)))
-                    .ToList();
-                return novas.Count == 0 ? grade : grade.ComCelulas(grade.Celulas.Concat(novas));
-            });
+            AlcanceDaReplicacao alcance;
+            ReplicacaoDoMolde.Aplicar(_configuracaoService.Atual.Grade, horarioIds, out alcance);
+            return alcance;
+        }
+
+        public ResultadoDoLote ReplicarParaSemana(IReadOnlyCollection<int> horarioIds)
+        {
+            AlcanceDaReplicacao alcance = null;
+            AlterarGrade(grade => ReplicacaoDoMolde.Aplicar(grade, horarioIds, out alcance));
+            return alcance.Celulas;
         }
 
         public ResultadoDoLote ConfigurarPreFinal(

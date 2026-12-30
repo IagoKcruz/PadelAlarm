@@ -132,9 +132,6 @@
   <data name="BotaoReativarTarde" xml:space="preserve">
     <value>Reativar tarde</value>
   </data>
-  <data name="CadastreHorariosPrimeiro" xml:space="preserve">
-    <value>Cadastre os horários primeiro.</value>
-  </data>
   <data name="CadastroBipsComFinalDesligado" xml:space="preserve">
     <value>{0}  ·  final desligado</value>
   </data>
@@ -225,6 +222,12 @@
   <data name="ConfiguracaoExplicacao" xml:space="preserve">
     <value>O teste de som abaixa a música e toca de verdade, igual ao bip. As alterações desta tela são salvas sozinhas.</value>
   </data>
+  <data name="Configurar" xml:space="preserve">
+    <value>Configurar</value>
+  </data>
+  <data name="ConfigurarMarcadosParaOsDias" xml:space="preserve">
+    <value>Configurar para os dias da semana ({0})</value>
+  </data>
   <data name="ConfigurarParaOsDias" xml:space="preserve">
     <value>Configurar para os dias da semana</value>
   </data>
@@ -266,6 +269,9 @@
   </data>
   <data name="DiaSabado" xml:space="preserve">
     <value>Sábado</value>
+  </data>
+  <data name="DiasDaSemanaContados" xml:space="preserve">
+    <value>{0} dias da semana</value>
   </data>
   <data name="DiaSegunda" xml:space="preserve">
     <value>Segunda</value>
@@ -434,6 +440,9 @@ Clique para abrir: a alteração é desfeita na hora.</value>
   <data name="HorarioRemovido" xml:space="preserve">
     <value>Horário {0} removido.</value>
   </data>
+  <data name="HorariosContados" xml:space="preserve">
+    <value>{0} horários</value>
+  </data>
   <data name="HorarioSeguePadraoGlobal" xml:space="preserve">
     <value>Horário {0} segue o padrão global.</value>
   </data>
@@ -505,6 +514,9 @@ Clique para abrir: a alteração é desfeita na hora.</value>
   </data>
   <data name="LeitorHorariosCadastrados" xml:space="preserve">
     <value>Horários cadastrados</value>
+  </data>
+  <data name="LeitorMarcarHorario" xml:space="preserve">
+    <value>Marcar {0} para configurar nos dias da semana</value>
   </data>
   <data name="LeitorMinutosDoPreFinal" xml:space="preserve">
     <value>Minutos do pré-final</value>
@@ -641,6 +653,9 @@ Clique para abrir: a alteração é desfeita na hora.</value>
   <data name="PerguntaRemoverHorario" xml:space="preserve">
     <value>Remover o horário {0} de todos os dias? Os bips dele deixam de tocar.</value>
   </data>
+  <data name="PerguntaReplicar" xml:space="preserve">
+    <value>Configurar {0} para {1}?</value>
+  </data>
   <data name="PerguntaTodaAGrade" xml:space="preserve">
     <value>Aplicar a todos os dias e horários?</value>
   </data>
@@ -756,6 +771,9 @@ Clique para abrir: a alteração é desfeita na hora.</value>
   </data>
   <data name="Remover" xml:space="preserve">
     <value>Remover</value>
+  </data>
+  <data name="ReplicarApagaAjustes" xml:space="preserve">
+    <value>O que esses dias têm de próprio será apagado: início, fim, minutos e bips ligados ou desligados.</value>
   </data>
   <data name="RetomarOsBips" xml:space="preserve">
     <value>Retomar os bips</value>
@@ -879,6 +897,12 @@ Clique para abrir: a alteração é desfeita na hora.</value>
   </data>
   <data name="UmaTravadaNaoMudou" xml:space="preserve">
     <value>1 célula travada não mudou.</value>
+  </data>
+  <data name="UmDiaDaSemana" xml:space="preserve">
+    <value>1 dia da semana</value>
+  </data>
+  <data name="UmHorario" xml:space="preserve">
+    <value>1 horário</value>
   </data>
   <data name="VaiAplicarParte" xml:space="preserve">
     <value>Vai aplicar: {0}. O resto fica como está em cada célula.</value>

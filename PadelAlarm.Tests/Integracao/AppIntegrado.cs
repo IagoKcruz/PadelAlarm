@@ -55,7 +55,7 @@ namespace PadelAlarm.Tests.Integracao
         public int CadastrarHorario(string inicio, string fim)
         {
             int id = Grade.AdicionarHorario(CenarioDeGrade.Hora(inicio), CenarioDeGrade.Hora(fim)).Id;
-            Grade.ReplicarParaSemana();
+            Grade.ReplicarParaSemana(new[] { id });
             return id;
         }
 

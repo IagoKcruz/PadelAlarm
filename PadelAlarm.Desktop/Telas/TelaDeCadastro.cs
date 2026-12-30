@@ -14,10 +14,32 @@ namespace PadelAlarm.Desktop.Telas
     /// <summary>O molde da semana: a lista de horarios e o botao que os leva para os dias.</summary>
     internal sealed class TelaDeCadastro : TelaBase
     {
+        private const int MargemDasLinhas = 12;
+        private const int MargemDasCaixas = 3;
+
         private readonly IGradeService _gradeService;
         private readonly IConfiguracaoService _configuracaoService;
         private readonly IRelogio _relogio;
-        private readonly Panel _lista = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Color.White };
+        private readonly Botao _replicar = Aparencia.CriarBotao(Textos.ConfigurarParaOsDias);
+
+        /// <summary>
+        /// Com Dock a margem nao move nada: ela so guarda, ja ajustado ao DPI, onde as linhas divisorias comecam. A lista
+        /// em si comeca antes, para a caixa de marcar caber sem empurrar o resto.
+        /// </summary>
+        private readonly Panel _lista = new Panel
+        {
+            Dock = DockStyle.Fill,
+            AutoScroll = true,
+            BackColor = Color.White,
+            Margin = new Padding(MargemDasLinhas, 0, 0, 0)
+        };
+
+        private readonly Cartao _cartao = new Cartao
+        {
+            Dock = DockStyle.Fill,
+            Padding = new Padding(MargemDasCaixas, 6, 8, 10)
+        };
+
         private readonly Label _vazio;
 
         public TelaDeCadastro(
@@ -34,8 +56,7 @@ namespace PadelAlarm.Desktop.Telas
 
             Botao adicionar = Aparencia.CriarBotao(Textos.AdicionarHorario, EstiloDeBotao.Primario);
             adicionar.Click += (remetente, argumentos) => SeEditando(() => AbrirCadastro(null));
-            Botao replicar = Aparencia.CriarBotao(Textos.ConfigurarParaOsDias);
-            replicar.Click += (remetente, argumentos) => ReplicarParaSemana();
+            _replicar.Click += (remetente, argumentos) => ReplicarParaSemana();
 
             FlowLayoutPanel barra = new FlowLayoutPanel
             {
@@ -44,7 +65,7 @@ namespace PadelAlarm.Desktop.Telas
                 Padding = new Padding(0, 0, 0, 8)
             };
             barra.Controls.Add(adicionar);
-            barra.Controls.Add(replicar);
+            barra.Controls.Add(_replicar);
             barra.Controls.Add(new Label
             {
                 Text = Textos.CadastroExplicacao,
@@ -62,16 +83,24 @@ namespace PadelAlarm.Desktop.Telas
                 Text = Textos.CadastroVazio,
                 AutoSize = true,
                 ForeColor = Aparencia.TextoSecundario,
-                Location = new Point(8, 12)
+                Location = new Point(8 + MargemDasLinhas - MargemDasCaixas, 12)
             };
 
-            Cartao cartao = new Cartao { Dock = DockStyle.Fill, Padding = new Padding(12, 6, 8, 10) };
-            cartao.Controls.Add(_lista);
-            Controls.Add(cartao);
+            _cartao.Controls.Add(_lista);
+            Controls.Add(_cartao);
             Controls.Add(barra);
 
-            modoEdicao.Alterado += (remetente, argumentos) => AplicarTrava();
+            modoEdicao.Alterado += (remetente, argumentos) =>
+            {
+                AplicarTrava();
+                if (!modoEdicao.Ligado)
+                {
+                    // Marca esquecida nao pode esperar a proxima pessoa: replicar apaga ajustes.
+                    VoltarAsMarcasIniciais();
+                }
+            };
             AplicarTrava();
+            MostrarQuantidade();
         }
 
         internal IEnumerable<LinhaDoCadastro> Linhas
@@ -104,11 +133,34 @@ namespace PadelAlarm.Desktop.Telas
         {
             SeEditando(() =>
             {
-                if (Tentar(_gradeService.ReplicarParaSemana))
+                List<int> marcados = Linhas.Where(linha => linha.Marcado).Select(linha => linha.Item.Horario.Id).ToList();
+                AlcanceDaReplicacao alcance = null;
+                if (marcados.Count == 0 || !Tentar(() => alcance = _gradeService.PreverReplicacao(marcados)))
                 {
-                    MostrarResultado(_configuracaoService.Atual.Grade.Horarios.Count == 0
-                        ? Textos.CadastreHorariosPrimeiro
-                        : Textos.HorariosConfigurados);
+                    return;
+                }
+
+                if (alcance.Celulas.TudoTravado)
+                {
+                    Mensageiro.Informar(Textos.TudoTravadoNadaMudou);
+                    return;
+                }
+
+                bool confirmado = Mensageiro.Confirmar(DescricaoDaReplicacao.Perguntar(alcance), Textos.Configurar);
+
+                // De novo: a janela pode ter ido para a bandeja com a pergunta aberta.
+                ResultadoDoLote resultado = null;
+                if (confirmado
+                    && ModoEdicao.Ligado
+                    && Tentar(() => resultado = _gradeService.ReplicarParaSemana(marcados)))
+                {
+                    foreach (LinhaDoCadastro linha in Linhas.Where(linha => marcados.Contains(linha.Item.Horario.Id)))
+                    {
+                        linha.Marcado = false;
+                    }
+
+                    MostrarResultado(DescricaoDaAlteracaoDeBip.AcrescentarTravadas(
+                        Textos.HorariosConfigurados, resultado));
                 }
             });
         }
@@ -155,8 +207,27 @@ namespace PadelAlarm.Desktop.Telas
                 .ToList();
         }
 
+        private void VoltarAsMarcasIniciais()
+        {
+            foreach (LinhaDoCadastro linha in Linhas)
+            {
+                linha.Marcado = linha.Item.FaltaReplicar;
+            }
+        }
+
+        private void MostrarQuantidade()
+        {
+            int marcados = Linhas.Count(linha => linha.Marcado);
+            _replicar.Text = marcados == 0
+                ? Textos.ConfigurarParaOsDias
+                : Modelo.Preencher(Textos.ConfigurarMarcadosParaOsDias, marcados);
+            _replicar.AccessibleName = _replicar.Text;
+            _replicar.Enabled = marcados > 0;
+        }
+
         private void RecriarLinhas(IReadOnlyList<ItemDoCadastro> itens)
         {
+            Dictionary<int, bool> marcas = Linhas.ToDictionary(linha => linha.Item.Horario.Id, linha => linha.Marcado);
             _lista.SuspendLayout();
             foreach (Control antigo in _lista.Controls.Cast<Control>().Where(controle => controle != _vazio).ToList())
             {
@@ -175,12 +246,15 @@ namespace PadelAlarm.Desktop.Telas
             // Com Dock Top, o ultimo adicionado fica em cima.
             foreach (ItemDoCadastro item in itens.Reverse())
             {
-                _lista.Controls.Add(CriarLinha(item));
+                bool marcado;
+                _lista.Controls.Add(CriarLinha(
+                    item, marcas.TryGetValue(item.Horario.Id, out marcado) ? marcado : item.FaltaReplicar));
             }
 
             AjustarOrdemDoTab(itens.Count);
             _lista.ResumeLayout(true);
             AplicarTrava();
+            MostrarQuantidade();
         }
 
         private void AjustarOrdemDoTab(int quantidade)
@@ -203,10 +277,12 @@ namespace PadelAlarm.Desktop.Telas
             }
         }
 
-        private LinhaDoCadastro CriarLinha(ItemDoCadastro item)
+        private LinhaDoCadastro CriarLinha(ItemDoCadastro item, bool marcado)
         {
-            LinhaDoCadastro linha = new LinhaDoCadastro();
+            LinhaDoCadastro linha = new LinhaDoCadastro(_lista.Margin.Left - _cartao.Padding.Left);
             linha.Mostrar(item);
+            linha.Marcado = marcado;
+            linha.MarcacaoAlterada += (remetente, argumentos) => MostrarQuantidade();
             linha.Alterar += (remetente, argumentos) => SeEditando(() => AbrirCadastro(linha.Item.Horario));
             linha.Restaurar += (remetente, argumentos) => RestaurarPadrao(linha.Item.Horario);
             linha.Remover += (remetente, argumentos) => Remover(linha.Item.Horario);

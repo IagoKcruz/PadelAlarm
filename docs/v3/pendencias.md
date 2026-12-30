@@ -134,3 +134,18 @@ Anotado por `mudancas`. Nada disto foi mexido, por estar fora do escopo dele.
   antes de alguém mexer na barrinha.
 - **Medidor de capturas:** `DrawToBitmap` pinta os controles na ordem inversa, e o toast não sai na
   foto da janela sem ser pintado à parte.
+
+## Replicação seletiva (item 2)
+
+Anotado por `novidades`. Nada disto foi mexido, por estar fora do escopo dele.
+
+- **Roteiros do app aberto (`tools/PadelAlarm.UiTests`):**
+  - `RoteiroDoCadastro.cs`, linha 40: depois de `ConfigurarParaOsDiasDaSemana` agora vem uma pergunta; falta clicar em
+    "Configurar".
+  - `RoteiroTravado.cs`, linha 19: o botão `ConfigurarParaOsDiasDaSemana` fica desabilitado sem nenhum horário marcado.
+- **`MAPA.md`:** a regra do "Configurar para os dias da semana" agora está em `Core/Application/ReplicacaoDoMolde.cs` →
+  `Aplicar`.
+- **`docs/funcionamento.md`** ainda diz que o botão "não mexe no que já existe", e o `CLAUDE.md` não fala da caixa de
+  marcar.
+- **Já existia antes da v3:** com a grade vazia, a aba Cadastro abre em branco. O texto "Nenhum horário cadastrado..." só
+  aparece depois de remover o último horário, porque `TelaDeCadastro.Atualizar` compara duas listas vazias e não monta nada.

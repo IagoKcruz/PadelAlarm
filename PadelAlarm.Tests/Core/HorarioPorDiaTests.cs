@@ -84,7 +84,7 @@ namespace PadelAlarm.Tests
         {
             Alterar(_cenario.Primeiro, DiaDaSemana.Segunda, "05:00", "06:15");
             int noturno = _cenario.Grade.AdicionarHorario(Hora("22:00"), Hora("23:15")).Id;
-            _cenario.Grade.ReplicarParaSemana();
+            _cenario.ReplicarFaltantes();
 
             ConflitoDeHorario conflito = _cenario.Grade.ObterConflitoNoDia(
                 noturno, DiaDaSemana.Domingo, Hora("23:00"), Hora("05:30"));
@@ -102,7 +102,7 @@ namespace PadelAlarm.Tests
         public void ComecoDoDiaEComparadoComAMadrugadaDaVespera(DiaDaSemana dia, DiaDaSemana vespera)
         {
             int noturno = _cenario.Grade.AdicionarHorario(Hora("22:00"), Hora("23:15")).Id;
-            _cenario.Grade.ReplicarParaSemana();
+            _cenario.ReplicarFaltantes();
             Alterar(noturno, vespera, "23:30", "00:45");
 
             foreach (string inicio in new[] { "00:00", "00:44" })
@@ -122,7 +122,7 @@ namespace PadelAlarm.Tests
         public void HorarioDaMadrugadaNaoPodeInvadirEleMesmoNoDiaSeguinte()
         {
             int noturno = _cenario.Grade.AdicionarHorario(Hora("23:30"), Hora("00:45")).Id;
-            _cenario.Grade.ReplicarParaSemana();
+            _cenario.ReplicarFaltantes();
 
             ConflitoDeHorario conflito = _cenario.Grade.ObterConflitoNoDia(
                 noturno, DiaDaSemana.Terca, Hora("00:15"), Hora("01:30"));

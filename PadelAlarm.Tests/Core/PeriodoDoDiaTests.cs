@@ -134,7 +134,7 @@ namespace PadelAlarm.Tests
         private int Adicionar(string inicio, string fim)
         {
             int id = _cenario.Grade.AdicionarHorario(Hora(inicio), Hora(fim)).Id;
-            _cenario.Grade.ReplicarParaSemana();
+            _cenario.ReplicarFaltantes();
             return id;
         }
 

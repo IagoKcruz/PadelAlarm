@@ -65,7 +65,7 @@ namespace PadelAlarm.Tests
         public void HorarioDeDomingoQueAtravessaTocaNaSegundaComACelulaDeDomingo()
         {
             int noturno = _cenario.Grade.AdicionarHorario(CenarioDeGrade.Hora("23:30"), CenarioDeGrade.Hora("00:45")).Id;
-            _cenario.Grade.ReplicarParaSemana();
+            _cenario.ReplicarFaltantes();
             _cenario.IrPara(ProximaSegunda.AddMinutes(10));
 
             Assert.All(

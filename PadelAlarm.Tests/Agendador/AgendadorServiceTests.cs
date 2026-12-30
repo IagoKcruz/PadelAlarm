@@ -422,7 +422,7 @@ namespace PadelAlarm.Tests.Agendador
         private int AdicionarHorario(string inicio, string fim)
         {
             int id = _cenario.Base.Grade.AdicionarHorario(CenarioDeGrade.Hora(inicio), CenarioDeGrade.Hora(fim)).Id;
-            _cenario.Base.Grade.ReplicarParaSemana();
+            _cenario.Base.ReplicarFaltantes();
             return id;
         }
 

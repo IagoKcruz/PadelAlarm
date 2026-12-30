@@ -37,7 +37,7 @@ namespace PadelAlarm.Tests
         public void HorarioQueAtravessaAMeiaNoiteTocaNoDiaSeguinte()
         {
             _cenario.Grade.AdicionarHorario(CenarioDeGrade.Hora("23:30"), CenarioDeGrade.Hora("00:45"));
-            _cenario.Grade.ReplicarParaSemana();
+            _cenario.ReplicarFaltantes();
             DateTime terca = CenarioDeGrade.Segunda.AddDays(1);
 
             IReadOnlyList<Bip> bips = _cenario.Grade.ObterBips(terca, terca.AddHours(1));
@@ -61,7 +61,8 @@ namespace PadelAlarm.Tests
             _cenario.Grade.DefinirCadeado(_cenario.Primeiro, DiaDaSemana.Domingo, true);
             _cenario.Grade.AdicionarHorario(CenarioDeGrade.Hora("10:00"), CenarioDeGrade.Hora("11:15"));
 
-            _cenario.Grade.ReplicarParaSemana();
+            _cenario.Grade.ReplicarParaSemana(
+                _cenario.Configuracao.Atual.Grade.Horarios.Select(horario => horario.Id).ToList());
 
             Assert.Equal(21, _cenario.Configuracao.Atual.Grade.Celulas.Count);
             Assert.True(_cenario.Grade.ObterEstadoDaCelula(_cenario.Primeiro, DiaDaSemana.Domingo).CadeadoFechado);

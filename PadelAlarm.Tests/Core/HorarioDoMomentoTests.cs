@@ -43,7 +43,7 @@ namespace PadelAlarm.Tests
         {
             int id = _cenario.Grade.AdicionarHorario(CenarioDeGrade.Hora("23:30"), CenarioDeGrade.Hora("00:45")).Id;
             Assert.Null(Atual(CenarioDeGrade.Segunda.AddHours(23.75)));
-            _cenario.Grade.ReplicarParaSemana();
+            _cenario.ReplicarFaltantes();
 
             HorarioNaData atual = Atual(CenarioDeGrade.Segunda.AddDays(1).AddMinutes(30));
 

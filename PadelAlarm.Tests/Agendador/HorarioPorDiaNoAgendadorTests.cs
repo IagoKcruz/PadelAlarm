@@ -71,7 +71,7 @@ namespace PadelAlarm.Tests.Agendador
         public async Task PassarOMoldeParaAMadrugadaNaoReligaOBipDesativadoAntesDoFim()
         {
             int noturno = _cenario.Base.Grade.AdicionarHorario(Hora("22:00"), Hora("23:15")).Id;
-            _cenario.Base.Grade.ReplicarParaSemana();
+            _cenario.Base.ReplicarFaltantes();
             _cenario.IniciarEm(CenarioDoAgendador.Em("20:00:00"));
             _cenario.Base.Grade.DefinirTodosOsBipsDaCelula(noturno, DiaDaSemana.Segunda, false);
             _cenario.Base.Grade.AtualizarHorario(noturno, Hora("23:30"), Hora("00:45"));

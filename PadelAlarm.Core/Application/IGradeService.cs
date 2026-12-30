@@ -44,8 +44,15 @@ namespace PadelAlarm.Core.Application
         /// <summary>Lanca CelulaTravadaException, com os dias, se algum dia dele estiver com cadeado fechado.</summary>
         void RemoverHorario(int horarioId);
 
-        /// <summary>Botao "configurar para os dias da semana". Preserva as celulas que ja existem.</summary>
-        void ReplicarParaSemana();
+        /// <summary>
+        /// Botao "configurar para os dias da semana". Os horarios pedidos voltam ao molde nos 7 dias, sem os ajustes
+        /// proprios de cada dia, menos nas celulas travadas; os outros horarios nao mudam. Lanca
+        /// HorarioSobrepostoException, sem gravar nada, se em algum dia o lugar do molde estiver ocupado.
+        /// </summary>
+        ResultadoDoLote ReplicarParaSemana(IReadOnlyCollection<int> horarioIds);
+
+        /// <summary>O que ReplicarParaSemana faria, sem gravar. Lanca HorarioSobrepostoException nos mesmos casos.</summary>
+        AlcanceDaReplicacao PreverReplicacao(IReadOnlyCollection<int> horarioIds);
 
         /// <summary>
         /// Menu de 3 pontinhos. Parametro null significa nao mexer naquele campo. Com aplicarEmTodos, vale para

@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Linq;
 using PadelAlarm.Core.Application;
 using PadelAlarm.Core.Domain;
 
@@ -18,7 +19,7 @@ namespace PadelAlarm.Tests.Apoio
             Grade = new GradeService(Configuracao, Relogio);
             Primeiro = Grade.AdicionarHorario(Hora("06:00"), Hora("07:15")).Id;
             Segundo = Grade.AdicionarHorario(Hora("07:15"), Hora("08:30")).Id;
-            Grade.ReplicarParaSemana();
+            ReplicarFaltantes();
         }
 
         public RelogioFalso Relogio { get; }
@@ -41,6 +42,15 @@ namespace PadelAlarm.Tests.Apoio
         public ConfiguracaoBip Efetiva(int horarioId, DiaDaSemana dia)
         {
             return Grade.ObterEstadoDaCelula(horarioId, dia).Configuracao;
+        }
+
+        /// <summary>Leva para os dias so os horarios que ainda nao foram, como a aba de cadastro ja vem marcada.</summary>
+        public void ReplicarFaltantes()
+        {
+            Grade.ReplicarParaSemana(Configuracao.Atual.Grade.Horarios
+                .Select(horario => horario.Id)
+                .Where(id => Calendario.DiasDaSemana.Any(dia => Grade.ObterEstadoDaCelula(id, dia) == null))
+                .ToList());
         }
 
         public void IrPara(DateTime momento)

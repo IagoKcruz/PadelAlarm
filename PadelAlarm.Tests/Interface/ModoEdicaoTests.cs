@@ -56,6 +56,13 @@ namespace PadelAlarm.Tests.Interface
                 {
                     Horario horario = tela.Linhas.First().Item.Horario;
                     Marcar();
+                    foreach (CaixaDeMarcar caixa in Descendentes(tela).OfType<CaixaDeMarcar>())
+                    {
+                        caixa.AccessibilityObject.DoDefaultAction();
+                    }
+
+                    Assert.DoesNotContain(tela.Linhas, linha => linha.Marcado);
+                    tela.Linhas.First().Marcado = true;
                     foreach (Botao botao in Descendentes(tela).OfType<Botao>())
                     {
                         botao.PerformClick();
