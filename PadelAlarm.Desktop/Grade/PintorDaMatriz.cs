@@ -46,7 +46,8 @@ namespace PadelAlarm.Desktop.Grade
         {
             for (int linha = 0; linha < conteudo.Linhas.Count; linha++)
             {
-                Rectangle horario = geometria.ObterHorario(linha);
+                // A folga e do contorno do horario em andamento, que passa um pixel da linha.
+                Rectangle horario = Rectangle.Inflate(geometria.ObterHorario(linha), 0, 1);
                 if (horario.Bottom > Math.Max(geometria.AlturaDoCabecalho, recorte.Y)
                     && horario.Y < Math.Min(area.Height, recorte.Bottom))
                 {

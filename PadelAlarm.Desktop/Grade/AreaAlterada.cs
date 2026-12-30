@@ -7,8 +7,9 @@ using PadelAlarm.Core.Domain;
 namespace PadelAlarm.Desktop.Grade
 {
     /// <summary>
-    /// Que pedaco da grade precisa ser pintado de novo depois de uma mudanca. Tudo o que a MatrizDaGrade desenha tem de ser
-    /// comparado aqui: um campo esquecido deixa a celula velha na tela.
+    /// Que pedaco da grade precisa ser pintado de novo depois de uma mudanca. Tudo o que PintorDaMatriz,
+    /// PintorDaCelula e PintorDoCabecalho desenham tem de ser comparado aqui: um campo esquecido deixa a celula velha na
+    /// tela.
     /// </summary>
     internal static class AreaAlterada
     {
