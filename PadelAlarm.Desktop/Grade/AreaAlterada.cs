@@ -61,7 +61,7 @@ namespace PadelAlarm.Desktop.Grade
         public static Rectangle Obter(EstadosDoCabecalho antes, EstadosDoCabecalho depois, GeometriaDaMatriz geometria)
         {
             return Calendario.DiasDaSemana
-                .Where(dia => MatrizDaGrade.BotoesDoCabecalho.Any(elemento =>
+                .Where(dia => BotaoDoCabecalho.Todos.Any(elemento =>
                     antes.EstaDesativado(dia, elemento) != depois.EstaDesativado(dia, elemento)))
                 .Select(geometria.ObterCabecalho)
                 .Aggregate(Rectangle.Empty, Juntar);

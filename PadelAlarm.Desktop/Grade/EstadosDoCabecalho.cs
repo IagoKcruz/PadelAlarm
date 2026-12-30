@@ -15,7 +15,7 @@ namespace PadelAlarm.Desktop.Grade
         public EstadosDoCabecalho(IReadOnlyList<LinhaDaMatriz> linhas)
         {
             _desativados = Calendario.DiasDaSemana
-                .Select(dia => new HashSet<ElementoDaMatriz>(MatrizDaGrade.BotoesDoCabecalho.Where(elemento =>
+                .Select(dia => new HashSet<ElementoDaMatriz>(BotaoDoCabecalho.Todos.Where(elemento =>
                     MontadorDaMatriz.EstaDesativado(linhas, dia, BotaoDoCabecalho.ObterPeriodo(elemento)))))
                 .ToArray();
         }

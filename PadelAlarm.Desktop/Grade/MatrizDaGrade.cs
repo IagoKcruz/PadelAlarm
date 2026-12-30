@@ -22,20 +22,6 @@ namespace PadelAlarm.Desktop.Grade
         /// <summary>Pixels em volta do que mudou, para nenhuma borda ficar pela metade.</summary>
         private const int FolgaDaRepintura = 2;
 
-        internal static readonly IReadOnlyList<ElementoDaMatriz> BotoesDoCabecalho = new[]
-        {
-            ElementoDaMatriz.Dia,
-            ElementoDaMatriz.Manha,
-            ElementoDaMatriz.Tarde
-        };
-
-        private static readonly ElementoDaMatriz[] CheckBoxes =
-        {
-            ElementoDaMatriz.TodosOsBips,
-            ElementoDaMatriz.BipFinal,
-            ElementoDaMatriz.BipPreFinal
-        };
-
         // Guardados aqui para a pintura nao ler recurso.
         private static readonly string TextoSemHorarios = Textos.GradeSemHorarios;
         private static readonly string TituloDosHorarios = Textos.GradeColunaHorario;
@@ -142,7 +128,7 @@ namespace PadelAlarm.Desktop.Grade
                 _geometria = null;
             }
 
-            AtualizarAlvos();
+            Alvos = AlvosDaMatriz.Atualizar(Alvos, linhas);
             AjustarRolagem();
             Repintar(area);
         }
@@ -169,11 +155,7 @@ namespace PadelAlarm.Desktop.Grade
 
         internal AlvoDaMatriz LocalizarAlvo(Point ponto)
         {
-            GeometriaDaMatriz geometria = Geometria;
-            bool noCabecalho = ponto.Y < geometria.AlturaDoCabecalho;
-            return Alvos.FirstOrDefault(alvo => alvo.Elemento != ElementoDaMatriz.Horario
-                && alvo.EhDoCabecalho == noCabecalho
-                && geometria.Obter(alvo).Contains(ponto));
+            return AlvosDaMatriz.Localizar(Alvos, Geometria, ponto);
         }
 
         internal LinhaDaMatriz ObterLinha(AlvoDaMatriz alvo)
@@ -342,29 +324,6 @@ namespace PadelAlarm.Desktop.Grade
             base.Dispose(disposing);
         }
 
-        private void AtualizarAlvos()
-        {
-            List<AlvoDaMatriz> alvos = Calendario.DiasDaSemana
-                .SelectMany(dia => BotoesDoCabecalho.Select(elemento => new AlvoDaMatriz(elemento, -1, dia)))
-                .ToList();
-            for (int linha = 0; linha < _conteudo.Linhas.Count; linha++)
-            {
-                alvos.Add(new AlvoDaMatriz(ElementoDaMatriz.Horario, linha, null));
-                foreach (DiaDaSemana dia in Calendario.DiasDaSemana.Where(dia => _conteudo.Linhas[linha].Estados[dia] != null))
-                {
-                    alvos.AddRange(CheckBoxes.Select(elemento => new AlvoDaMatriz(elemento, linha, dia)));
-                    alvos.Add(new AlvoDaMatriz(ElementoDaMatriz.Cadeado, linha, dia));
-                    alvos.Add(new AlvoDaMatriz(ElementoDaMatriz.Menu, linha, dia));
-                }
-            }
-
-            // Trocar a lista a cada gravacao faria o leitor de tela perder o elemento em que ele esta.
-            if (alvos.Count != Alvos.Count || !alvos.Zip(Alvos, (novo, atual) => novo.EhIgual(atual)).All(igual => igual))
-            {
-                Alvos = alvos;
-            }
-        }
-
         private bool EstaSobMouse(ElementoDaMatriz elemento, int linha, DiaDaSemana dia)
         {
             return _editavel && _alvoSobMouse != null
@@ -394,7 +353,7 @@ namespace PadelAlarm.Desktop.Grade
             _fonteForte = Aparencia.CriarFonteForte(Font.SizeInPoints);
             _fontePequena = new Font(Font.FontFamily, Font.SizeInPoints * 0.85F);
             _fonteDoHorario = Aparencia.CriarFonteForte(Font.SizeInPoints * 1.15F);
-            _larguraDoRotulo = CheckBoxes.Max(elemento => TextRenderer.MeasureText(
+            _larguraDoRotulo = MarcacaoDaCelula.CheckBoxes.Max(elemento => TextRenderer.MeasureText(
                 MarcacaoDaCelula.ObterRotulo(elemento), Font, Size.Empty, TextFormatFlags.NoPadding).Width);
             _alturaDaFonte = Font.Height;
             _geometria = null;
@@ -521,7 +480,7 @@ namespace PadelAlarm.Desktop.Grade
                 diaDesativado ? Aparencia.TextoSecundario : corAtiva,
                 geometria.ObterNomeDoDia(dia));
 
-            foreach (ElementoDaMatriz elemento in BotoesDoCabecalho)
+            foreach (ElementoDaMatriz elemento in BotaoDoCabecalho.Todos)
             {
                 DesenharBotaoDoCabecalho(graphics, geometria, dia, elemento);
             }
@@ -702,7 +661,7 @@ namespace PadelAlarm.Desktop.Grade
                 DesenharFaixa(graphics, geometria, geometria.ObterFaixa(linha, dia), estado);
             }
 
-            foreach (ElementoDaMatriz elemento in CheckBoxes)
+            foreach (ElementoDaMatriz elemento in MarcacaoDaCelula.CheckBoxes)
             {
                 DesenharCheckBox(graphics, geometria, geometria.ObterCheckBox(linha, dia, elemento), elemento, estado);
             }

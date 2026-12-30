@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Windows.Forms;
 using PadelAlarm.Core.Domain;
 
@@ -6,6 +7,14 @@ namespace PadelAlarm.Desktop.Grade
     /// <summary>Os 3 checkboxes da celula: marcado significa que o bip toca.</summary>
     internal static class MarcacaoDaCelula
     {
+        /// <summary>De cima para baixo.</summary>
+        internal static readonly IReadOnlyList<ElementoDaMatriz> CheckBoxes = new[]
+        {
+            ElementoDaMatriz.TodosOsBips,
+            ElementoDaMatriz.BipFinal,
+            ElementoDaMatriz.BipPreFinal
+        };
+
         // Guardados aqui porque a grade pede os rotulos a cada pintura.
         private static readonly string RotuloFinal = Textos.CheckBoxFinal;
         private static readonly string RotuloPreFinal = Textos.CheckBoxPreFinal;

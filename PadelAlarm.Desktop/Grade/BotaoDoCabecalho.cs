@@ -6,6 +6,14 @@ namespace PadelAlarm.Desktop.Grade
     /// <summary>Os 3 botoes no cabecalho de cada dia: dia inteiro, manha e tarde.</summary>
     internal static class BotaoDoCabecalho
     {
+        /// <summary>De cima para baixo.</summary>
+        internal static readonly IReadOnlyList<ElementoDaMatriz> Todos = new[]
+        {
+            ElementoDaMatriz.Dia,
+            ElementoDaMatriz.Manha,
+            ElementoDaMatriz.Tarde
+        };
+
         // Guardados aqui porque a grade pede estes textos a cada pintura.
         private static readonly Dictionary<ElementoDaMatriz, string> Desativar = new Dictionary<ElementoDaMatriz, string>
         {
