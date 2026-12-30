@@ -4,7 +4,9 @@ param([Parameter(Mandatory)][string]$Zip)
 
 $ErrorActionPreference = 'Stop'
 $programa = 'PadelAlarm.Teste.exe'
-$base = Join-Path $env:TEMP ('PadelAlarm-atualizar-' + [Guid]::NewGuid().ToString('N'))
+# No GitHub o TEMP vem com nome curto (RUNNER~1), mas os arquivos sao listados com o longo: o Get-Retrato cortaria errado.
+$temp = (Get-Item -LiteralPath $env:TEMP).FullName
+$base = Join-Path $temp ('PadelAlarm-atualizar-' + [Guid]::NewGuid().ToString('N'))
 $modelo = Join-Path $base 'pacote'
 $programData = $env:ProgramData
 $windows = Join-Path $env:SystemRoot 'System32'
