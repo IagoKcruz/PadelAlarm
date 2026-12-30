@@ -12,12 +12,12 @@ mudança sem commit é de um agente interrompido no meio da etapa. Valem, nesta 
 | B3 `recursos` | feito (`0424372` a `01ce62d`) |
 | `release` (item 10) | feito (`ade9818`, `2db89af`, `c372ec9`); falta a versão na tela e no registro, que fica com a B9 |
 | `documentacao` (13.1, 12.4, 12.5) | feito (`7255844`); o `MAPA.md` é atualizado depois da B9 |
-| `pesquisa` do item 12.3, depois `supervisor-pesquisa` | pesquisa feita, com lacunas; parecer em andamento, em `parecer-atualizacao.md` |
+| `pesquisa` do item 12.3, `supervisor-pesquisa` | feito: 12.1 aprovado com condições, 12.2 reprovado na v3 (`parecer-atualizacao.md`) |
 | B4 `mudancas` | feito (`105fd2b`, `d4829d1`, `a7890e1`), 592 testes; nova base de capturas em `scratchpad\capturas-b4` |
 | B5 `novidades` | em andamento |
 | B6 `tecnologias` ∥ B7 `estrutura-core` | falta; B6 só com o desempenho (D1 a D5) |
 | B8 `estrutura-ui` | falta; comparar capturas a cada divisão |
-| B9 `atualizacao` | falta; depende do parecer do 12.3 |
+| B9 `atualizacao` | falta; só o 12.1 e a versão na bandeja e no registro |
 | Fechamento do adendo | falta |
 
 ## Combinados com o Iago
