@@ -87,6 +87,23 @@ namespace PadelAlarm.Core.Application
         }
 
         /// <summary>
+        /// Desfaz a alteracao na hora: a celula volta a seguir o horario. Lanca HorarioSobrepostoException se o lugar
+        /// dela estiver ocupado.
+        /// </summary>
+        public static GradeSemanal Abrir(GradeSemanal grade, CelulaGrade travada)
+        {
+            CelulaGrade aberta = new CelulaGrade(travada.HorarioId, travada.Dia);
+            List<CelulaGrade> celulas = grade.Celulas
+                .Select(celula => ReferenceEquals(celula, travada) ? aberta : celula)
+                .ToList();
+
+            // O periodo do dia volta a ser o do molde ou o proprio, e outro horario pode ter ocupado esse lugar.
+            ValidacaoDaGrade.RecusarConflito(
+                grade.Horarios, celulas, grade.Excecoes, travada.HorarioId, travada.Dia);
+            return grade.ComCelulas(celulas);
+        }
+
+        /// <summary>
         /// Arquivo gravado antes de o cadeado guardar periodo e minutos: a travada fica com o que mostra agora.
         /// </summary>
         public static GradeSemanal CompletarTravadas(ConfiguracaoBip padraoGlobal, GradeSemanal grade)

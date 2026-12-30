@@ -253,7 +253,7 @@ namespace PadelAlarm.Core.Application
                     }
 
                     aberta = atual;
-                    return configuracao.ComGrade(AbrirCadeado(grade, atual));
+                    return configuracao.ComGrade(RegraDoCadeado.Abrir(grade, atual));
                 },
                 () => aberta);
         }
@@ -434,19 +434,6 @@ namespace PadelAlarm.Core.Application
             int travadas = RegraDoCadeado.Contar(grade, celula => pertenceAoEscopo(celula.HorarioId)).Travadas;
             int dias = grade.Horarios.Count(horario => pertenceAoEscopo(horario.Id)) * Calendario.DiasDaSemana.Count;
             return new ResultadoDoLote(dias - travadas, travadas);
-        }
-
-        private static GradeSemanal AbrirCadeado(GradeSemanal grade, CelulaGrade travada)
-        {
-            CelulaGrade aberta = new CelulaGrade(travada.HorarioId, travada.Dia);
-            List<CelulaGrade> celulas = grade.Celulas
-                .Select(celula => ReferenceEquals(celula, travada) ? aberta : celula)
-                .ToList();
-
-            // O periodo do dia volta a ser o do molde ou o proprio, e outro horario pode ter ocupado esse lugar.
-            ValidacaoDaGrade.RecusarConflito(
-                grade.Horarios, celulas, grade.Excecoes, travada.HorarioId, travada.Dia);
-            return grade.ComCelulas(celulas);
         }
 
         private static GradeSemanal TrocarCelula(GradeSemanal grade, CelulaGrade atual, CelulaGrade nova)
