@@ -111,7 +111,9 @@ namespace PadelAlarm.Desktop.Telas
         public override void Atualizar()
         {
             IReadOnlyList<ItemDoCadastro> itens = ItemDoCadastro.Listar(_configuracaoService.Atual, _relogio.Agora);
-            if (!Linhas.Select(linha => linha.Item.Horario.Id).SequenceEqual(itens.Select(item => item.Horario.Id)))
+            // Sem controle nenhum a lista nunca foi montada, e duas listas vazias passariam por iguais.
+            if (_lista.Controls.Count == 0
+                || !Linhas.Select(linha => linha.Item.Horario.Id).SequenceEqual(itens.Select(item => item.Horario.Id)))
             {
                 RecriarLinhas(itens);
                 return;

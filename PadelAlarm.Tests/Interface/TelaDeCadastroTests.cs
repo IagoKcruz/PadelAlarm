@@ -72,6 +72,23 @@ namespace PadelAlarm.Tests.Interface
         }
 
         [Fact]
+        public void SemNenhumHorarioAAbaJaAbreComOAvisoDeCadastroVazio()
+        {
+            _cenario.Base.Grade.RemoverHorario(_cenario.Base.Primeiro);
+            _cenario.Base.Grade.RemoverHorario(_cenario.Base.Segundo);
+            ThreadDeTela.Executar(() =>
+            {
+                using (TelaDeCadastro tela = _cenario.CriarTelaDeCadastro())
+                {
+                    Assert.Single(tela.Controls.Find("ListaVazia", true));
+
+                    _cenario.Base.Grade.AdicionarHorario(CenarioDeGrade.Hora("05:00"), CenarioDeGrade.Hora("06:00"));
+                    Assert.Empty(tela.Controls.Find("ListaVazia", true));
+                }
+            });
+        }
+
+        [Fact]
         public void SemMarcadosNaoPerguntaNemGrava()
         {
             ThreadDeTela.Executar(() =>
