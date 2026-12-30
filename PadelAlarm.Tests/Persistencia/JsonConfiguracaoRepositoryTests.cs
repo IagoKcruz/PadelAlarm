@@ -268,6 +268,56 @@ namespace PadelAlarm.Tests.Persistencia
             Assert.Null(repository.AvisoDeLeitura);
         }
 
+        [Theory]
+        [InlineData("config.json.bak")]
+        [InlineData("config.v2.bak.json")]
+        public void GradeVaziaComCopiaTambemVaziaNaoAvisa(string nome)
+        {
+            string copia = Path.Combine(_pasta.Caminho, nome);
+            File.WriteAllText(copia, CriarJson("[]"));
+            File.WriteAllText(_pasta.Config, CriarJson("[]"));
+            JsonConfiguracaoRepository repository = CriarRepository();
+
+            repository.Carregar();
+
+            Assert.Null(repository.AvisoDeLeitura);
+            Assert.Equal(CriarJson("[]"), File.ReadAllText(copia));
+            Assert.Equal(2, Directory.GetFiles(_pasta.Caminho).Length);
+            Assert.Empty(_registro.Falhas);
+        }
+
+        /// <summary>Uma copia vazia mais nova nao pode esconder a que ainda tem a grade.</summary>
+        [Fact]
+        public void GradeVaziaApontaACopiaQueTemHorarios()
+        {
+            string cheia = _pasta.Config + ".bak";
+            File.WriteAllText(cheia, CriarJson(DoisHorarios));
+            File.SetLastWriteTimeUtc(cheia, DateTime.UtcNow.AddDays(-1));
+            File.WriteAllText(Path.Combine(_pasta.Caminho, "config.v2.bak.json"), CriarJson("[]"));
+            File.WriteAllText(_pasta.Config, CriarJson("[]"));
+            JsonConfiguracaoRepository repository = CriarRepository();
+
+            repository.Carregar();
+
+            Assert.Contains(cheia, repository.AvisoDeLeitura);
+        }
+
+        [Fact]
+        public void GradeVaziaComCopiaQueNaoAbreAvisa()
+        {
+            string copia = _pasta.Config + ".bak";
+            File.WriteAllText(copia, CriarJson(DoisHorarios));
+            File.WriteAllText(_pasta.Config, CriarJson("[]"));
+            JsonConfiguracaoRepository repository = CriarRepository();
+
+            using (File.Open(copia, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                repository.Carregar();
+            }
+
+            Assert.Contains(copia, repository.AvisoDeLeitura);
+        }
+
         [Fact]
         public void ArquivoBloqueadoNaoESobrescrito()
         {

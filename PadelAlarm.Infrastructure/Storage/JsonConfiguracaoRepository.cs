@@ -104,7 +104,7 @@ namespace PadelAlarm.Infrastructure.Storage
         /// </summary>
         private ConfiguracaoDoApp ComecarSemArquivo()
         {
-            string copia = ObterCopiaMaisNova();
+            string copia = ObterCopiaMaisNova(qualquer => true);
             if (copia == null)
             {
                 return Criar(new ConfiguracaoDoApp());
@@ -115,11 +115,27 @@ namespace PadelAlarm.Infrastructure.Storage
             return Criar(CriarSemVolume());
         }
 
-        private string ObterCopiaMaisNova()
+        private string ObterCopiaMaisNova(Func<string, bool> serve)
         {
             string copia = null;
-            ArquivoAtomico.TentarSemLancar(() => copia = _caminhos.ListarCopiasDaConfiguracao().FirstOrDefault());
+            ArquivoAtomico.TentarSemLancar(
+                () => copia = _caminhos.ListarCopiasDaConfiguracao().FirstOrDefault(serve));
             return copia;
+        }
+
+        /// <summary>So le. A copia que nao abre ou esta com defeito conta: pode ser justamente a que tem a grade.</summary>
+        private bool PodeTerHorarios(string copia)
+        {
+            try
+            {
+                IReadOnlyList<IMigracao> saltos;
+                return _serializador.Desserializar(ArquivoAtomico.Ler(copia), out saltos).Grade.Horarios.Count > 0;
+            }
+            catch (Exception)
+            {
+                // Captura ampla de proposito: nenhum arquivo antigo pode impedir o app de abrir.
+                return true;
+            }
         }
 
         private ConfiguracaoDoApp Interpretar(byte[] conteudo)
@@ -145,7 +161,7 @@ namespace PadelAlarm.Infrastructure.Storage
                 GravarMigrada(configuracao, conteudo, saltos);
             }
 
-            string copia = configuracao.Grade.Horarios.Count == 0 ? ObterCopiaMaisNova() : null;
+            string copia = configuracao.Grade.Horarios.Count == 0 ? ObterCopiaMaisNova(PodeTerHorarios) : null;
             if (copia != null)
             {
                 // O aviso precisa sobreviver a reabrir o app: o arquivo novo, vazio, ja e valido.
