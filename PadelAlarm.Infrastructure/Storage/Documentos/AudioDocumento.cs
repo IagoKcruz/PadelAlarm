@@ -4,8 +4,9 @@ namespace PadelAlarm.Infrastructure.Storage.Documentos
 {
     internal sealed class AudioDocumento
     {
-        [JsonProperty(Required = Required.Always)]
-        public int VolumeMusica { get; set; }
+        /// <summary>Ausente depois de um arquivo com defeito, ate alguem mexer na barrinha.</summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public int? VolumeMusica { get; set; }
 
         public string DispositivoMusicaId { get; set; }
 

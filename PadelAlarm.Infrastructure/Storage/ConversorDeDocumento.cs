@@ -45,7 +45,7 @@ namespace PadelAlarm.Infrastructure.Storage
                 },
                 Audio = new AudioDocumento
                 {
-                    VolumeMusica = audio.VolumeMusica,
+                    VolumeMusica = audio.VolumeConhecido ? audio.VolumeMusica : (int?)null,
                     DispositivoMusicaId = audio.DispositivoMusicaId,
                     DispositivoBipId = audio.DispositivoBipId
                 },
@@ -77,7 +77,11 @@ namespace PadelAlarm.Infrastructure.Storage
                     padrao.SomPreFinal,
                     padrao.SomFinal),
                 new GradeSemanal(horarios, celulas, excecoes),
-                new ConfiguracaoDeAudio(audio.VolumeMusica, audio.DispositivoMusicaId, audio.DispositivoBipId));
+                audio.VolumeMusica.HasValue
+                    ? new ConfiguracaoDeAudio(
+                        audio.VolumeMusica.Value, audio.DispositivoMusicaId, audio.DispositivoBipId)
+                    : ConfiguracaoDeAudio.CriarComVolumeDesconhecido(
+                        audio.DispositivoMusicaId, audio.DispositivoBipId));
         }
 
         private static HorarioDocumento ParaDocumento(

@@ -54,7 +54,7 @@ namespace PadelAlarm.Infrastructure.Storage
             _protecao = null;
             if (!File.Exists(_caminho))
             {
-                return CriarComPadroes();
+                return Criar(new ConfiguracaoDoApp());
             }
 
             byte[] conteudo;
@@ -69,7 +69,7 @@ namespace PadelAlarm.Infrastructure.Storage
                 AvisoDeLeitura = Mensagens.GradeInacessivel;
                 _registro.RegistrarFalha(
                     Modelo.Preencher(Mensagens.FalhaAoLerConfiguracao, _caminho, excecao.Message));
-                return new ConfiguracaoDoApp();
+                return CriarSemVolume();
             }
 
             return Interpretar(conteudo);
@@ -137,7 +137,7 @@ namespace PadelAlarm.Infrastructure.Storage
                 ? protecao.Message
                 : Modelo.Preencher(
                     Mensagens.GradeNaoCarregadaComDetalhe, protecao.Message, protecao.InnerException.Message));
-            return new ConfiguracaoDoApp().ComAudio(ConfiguracaoDeAudio.CriarComVolumeDesconhecido());
+            return CriarSemVolume();
         }
 
         private ConfiguracaoDoApp RecomecarLimpo(Exception motivo)
@@ -155,10 +155,16 @@ namespace PadelAlarm.Infrastructure.Storage
             catch (Exception excecao) when (ArquivoAtomico.EhFalhaDeAcesso(excecao))
             {
                 _registro.RegistrarFalha(Modelo.Preencher(Mensagens.FalhaAoRenomearConfiguracao, excecao.Message));
-                return new ConfiguracaoDoApp();
+                return CriarSemVolume();
             }
 
-            return CriarComPadroes();
+            return Criar(CriarSemVolume());
+        }
+
+        /// <summary>O clube tinha um volume escolhido e ele se perdeu: 100% nao pode ir para o Chrome nem para o disco.</summary>
+        private static ConfiguracaoDoApp CriarSemVolume()
+        {
+            return new ConfiguracaoDoApp().ComAudio(ConfiguracaoDeAudio.CriarComVolumeDesconhecido());
         }
 
         private void PreservarArquivo()
@@ -191,9 +197,8 @@ namespace PadelAlarm.Infrastructure.Storage
             ArquivoAtomico.Mover(caminho, caminho + "." + numero);
         }
 
-        private ConfiguracaoDoApp CriarComPadroes()
+        private ConfiguracaoDoApp Criar(ConfiguracaoDoApp padrao)
         {
-            ConfiguracaoDoApp padrao = new ConfiguracaoDoApp();
             try
             {
                 Salvar(padrao);

@@ -40,3 +40,27 @@ Anotado por `recursos`. Nada disto foi mudado, porque a regra era não mexer no 
 - **`AvisoSemGravacao`, em `PastaDeDados`, continua no código**, por ordem recebida.
 - **`NomesDeDias`, `TextoDaCelula`, `DescricaoDeErro`, `DescricaoDeBip` e `AvisosDaConfiguracao`
   continuam existindo** (adendo, 11.4): o texto saiu, mas elas decidem qual mensagem usar.
+
+## Decisões do Iago em 29/12/2026, 21:14
+
+Estão em `docs/v3/DECISOES-DO-IAGO.md`: envio ao GitHub liberado (pode
+sobrescrever o README remoto, manter o e-mail já configurado), MVP aprovado
+com as restrições do item 4.4, e `csharp-lsp` segue sem ativação.
+
+## Cadeado, toast e volume
+
+Anotado por `mudancas`. Nada disto foi mexido, por estar fora do escopo dele.
+
+- **Conferências velhas dos roteiros do app aberto (`tools/PadelAlarm.UiTests`):**
+  - `RoteiroDaGrade.cs`, linha 17: espera `AvisoDeEdicaoLigada`, da faixa amarela que saiu.
+  - `RoteiroDaGrade.cs`, linha 45: lê `ResultadoDaAcao`, que agora é o toast e some em 3 segundos.
+  - `RoteiroDosDialogos.cs`, por volta das linhas 79 a 115: afirma que "aplicar a todos" passa por
+    cima do cadeado. Agora a célula travada fica de fora e é contada.
+  - `rodar.ps1`, linha 42: cita `FaixaDeEdicao`, que não existe mais.
+- **`CLAUDE.md`, `docs/funcionamento.md`, `docs/testes.md` e `.claude/agents`** ainda precisam ser
+  conferidos no fechamento: a regra antiga do cadeado (só "aplicar a todos" passa por cima) e a faixa amarela.
+- **Voltar para uma versão anterior do app:** ela não conhece `guardadoPeloCadeado`, e trata como
+  defeituoso o `config.json` sem `volumeMusica`, que só existe depois de um arquivo com defeito e
+  antes de alguém mexer na barrinha.
+- **Medidor de capturas:** `DrawToBitmap` pinta os controles na ordem inversa, e o toast não sai na
+  foto da janela sem ser pintado à parte.

@@ -61,6 +61,51 @@ namespace PadelAlarm.Tests.Interface
             Assert.Equal("volume 100", _cenario.Chamadas.Last());
         }
 
+        /// <summary>100 e tambem o que a barrinha mostra sem ninguem ter escolhido: escolhido, precisa ser gravado.</summary>
+        [Theory]
+        [InlineData(40)]
+        [InlineData(100)]
+        public void ComVolumeDesconhecidoMexerNaBarrinhaGrava(int volume)
+        {
+            DesconhecerVolume();
+            int gravacoes = _cenario.Base.Repository.QuantidadeDeGravacoes;
+            ComTela(tela =>
+            {
+                tela.MoverVolume(volume);
+                tela.TentarGravarPendencias();
+            });
+
+            Assert.Equal(gravacoes + 1, _cenario.Base.Repository.QuantidadeDeGravacoes);
+            Assert.True(_cenario.Base.Repository.Gravada.Audio.VolumeConhecido);
+            Assert.Equal(volume, _cenario.Base.Repository.Gravada.Audio.VolumeMusica);
+        }
+
+        [Fact]
+        public void ComVolumeDesconhecidoAFalhaAoGravarNaoLevaOChromeA100()
+        {
+            DesconhecerVolume();
+            _cenario.Base.Repository.FalhaAoSalvar = new IOException("em uso");
+            ComTela(tela =>
+            {
+                tela.MoverVolume(40);
+                tela.TentarGravarPendencias();
+            });
+
+            Assert.Equal(new[] { "volume 40" }, _cenario.Chamadas);
+        }
+
+        [Fact]
+        public void EscolherASaidaNaoTornaOVolumeConhecido()
+        {
+            ConfiguracaoDeAudio audio = ConfiguracaoDeAudio.CriarComVolumeDesconhecido().ComDispositivos("usb", "monitor");
+            Assert.False(audio.VolumeConhecido);
+            Assert.Equal("usb", audio.DispositivoMusicaId);
+            Assert.Equal("monitor", audio.DispositivoBipId);
+            audio = new ConfiguracaoDeAudio(35).ComDispositivos("usb", null);
+            Assert.True(audio.VolumeConhecido);
+            Assert.Equal(35, audio.VolumeMusica);
+        }
+
         [Fact]
         public void ComArquivoProtegidoABarrinhaValeSoEmMemoria()
         {
@@ -148,6 +193,12 @@ namespace PadelAlarm.Tests.Interface
             Assert.Equal(
                 esperada.HasValue ? new[] { esperada.Value } : Array.Empty<AcaoParaNomeExistente>(),
                 _cenario.CadastroDeSons.Acoes.Skip(1));
+        }
+
+        private void DesconhecerVolume()
+        {
+            _cenario.Base.Configuracao.Alterar(
+                atual => atual.ComAudio(ConfiguracaoDeAudio.CriarComVolumeDesconhecido()));
         }
 
         private void ComTela(System.Action<TelaDeConfiguracaoGlobal> acao)

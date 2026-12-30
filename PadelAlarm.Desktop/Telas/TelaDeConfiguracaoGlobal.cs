@@ -481,7 +481,7 @@ namespace PadelAlarm.Desktop.Telas
             _volume.MouseUp += (remetente, argumentos) => TentarGravarPendencias();
             _saidaDaMusica.SelectionChangeCommitted += (remetente, argumentos) => MudarSaidaDaMusica();
             _saidaDoBip.SelectionChangeCommitted += (remetente, argumentos) => AlterarAudio(audio =>
-                new ConfiguracaoDeAudio(audio.VolumeMusica, audio.DispositivoMusicaId, ObterSelecionado(_saidaDoBip)));
+                audio.ComDispositivos(audio.DispositivoMusicaId, ObterSelecionado(_saidaDoBip)));
 
             _testarPreFinal.Click += async (remetente, argumentos) => await TestarSomAsync(TipoBip.PreFinal);
             _testarFinal.Click += async (remetente, argumentos) => await TestarSomAsync(TipoBip.Final);
@@ -547,8 +547,8 @@ namespace PadelAlarm.Desktop.Telas
         private void MudarSaidaDaMusica()
         {
             string dispositivo = ObterSelecionado(_saidaDaMusica);
-            if (AlterarAudio(audio =>
-                new ConfiguracaoDeAudio(audio.VolumeMusica, dispositivo, audio.DispositivoBipId)))
+            if (AlterarAudio(audio => audio.ComDispositivos(dispositivo, audio.DispositivoBipId))
+                && (_gravacaoDoVolume.Pendente || _configuracaoService.Atual.Audio.VolumeConhecido))
             {
                 AplicarNoChrome(_volume.Valor);
             }
@@ -600,15 +600,22 @@ namespace PadelAlarm.Desktop.Telas
 
             try
             {
-                _configuracaoService.Alterar(configuracao => configuracao.Audio.VolumeMusica == volume
+                _configuracaoService.Alterar(configuracao =>
+                    configuracao.Audio.VolumeConhecido && configuracao.Audio.VolumeMusica == volume
                     ? configuracao
                     : configuracao.ComAudio(new ConfiguracaoDeAudio(
                         volume, configuracao.Audio.DispositivoMusicaId, configuracao.Audio.DispositivoBipId)));
             }
             catch (Exception)
             {
-                // A barrinha vai voltar para o valor gravado; a musica precisa voltar junto.
-                AplicarNoChrome(_configuracaoService.Atual.Audio.VolumeMusica);
+                // A barrinha vai voltar para o valor gravado; a musica precisa voltar junto. Desconhecido, a barrinha
+                // mostra 100%, que ninguem escolheu.
+                ConfiguracaoDeAudio gravado = _configuracaoService.Atual.Audio;
+                if (gravado.VolumeConhecido)
+                {
+                    AplicarNoChrome(gravado.VolumeMusica);
+                }
+
                 throw;
             }
         }

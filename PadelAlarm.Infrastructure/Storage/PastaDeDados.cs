@@ -15,11 +15,6 @@ namespace PadelAlarm.Infrastructure.Storage
     {
         private const int MidiaProtegidaContraGravacao = 19;
 
-        // Nos avisos desta classe, {0} e a pasta do programa, {1} a alternativa e {2} a copia encontrada.
-        private const string AvisoSemGravacao =
-            "Nenhuma alteração será guardada: o PadelAlarm não consegue gravar em {0} nem usar {1}. Libere a gravação em {1} "
-            + "e abra o programa de novo.";
-
         private readonly CaminhosDoApp _doExecutavel;
         private readonly CaminhosDoApp _alternativa;
         private readonly bool _programaAceitaGravacao;
@@ -65,7 +60,7 @@ namespace PadelAlarm.Infrastructure.Storage
 
             // Sem poder gravar, ao menos os bips da grade que existir tocam.
             return Avisar(
-                File.Exists(_alternativa.ArquivoDeConfiguracao) ? _alternativa : _doExecutavel, AvisoSemGravacao);
+                File.Exists(_alternativa.ArquivoDeConfiguracao) ? _alternativa : _doExecutavel, Mensagens.PastaSemGravacao);
         }
 
         private static bool EhAMesma(string primeira, string segunda)
@@ -163,6 +158,7 @@ namespace PadelAlarm.Infrastructure.Storage
             }
         }
 
+        /// <summary>Nos avisos, {0} e a pasta do programa, {1} a alternativa e {2} a copia encontrada.</summary>
         private CaminhosDoApp Avisar(CaminhosDoApp caminhos, string aviso, string copia = null)
         {
             string texto = string.Format(

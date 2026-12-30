@@ -204,6 +204,9 @@
   <data name="PastaSemGrade" xml:space="preserve">
     <value>O config.json não está em {1}, e o PadelAlarm começou com a configuração padrão. Há uma cópia da grade em {2}.</value>
   </data>
+  <data name="PastaSemGravacao" xml:space="preserve">
+    <value>Nenhuma alteração será guardada: o PadelAlarm não consegue gravar em {0} nem usar {1}. Libere a gravação em {1} e abra o programa de novo.</value>
+  </data>
   <data name="PeriodoNaoDesativavel" xml:space="preserve">
     <value>So a manha e a tarde podem ser desativadas.</value>
   </data>

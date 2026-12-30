@@ -88,6 +88,8 @@ namespace PadelAlarm.Tests.Persistencia
             Assert.Empty(configuracao.Grade.Horarios);
             Assert.Equal(ConfiguracaoBip.MinutosPreFinalPadrao, configuracao.PadraoGlobal.MinutosPreFinal);
             Assert.True(File.Exists(_pasta.Config));
+            Assert.True(configuracao.Audio.VolumeConhecido);
+            Assert.Contains("\"volumeMusica\": 100", File.ReadAllText(_pasta.Config));
             Assert.Empty(_registro.Falhas);
         }
 
@@ -194,7 +196,9 @@ namespace PadelAlarm.Tests.Persistencia
 
             using (File.Open(_pasta.Config, FileMode.Open, FileAccess.Read, FileShare.None))
             {
-                Assert.Empty(repository.Carregar().Grade.Horarios);
+                ConfiguracaoDoApp ilegivel = repository.Carregar();
+                Assert.Empty(ilegivel.Grade.Horarios);
+                Assert.False(ilegivel.Audio.VolumeConhecido);
                 Assert.Single(_registro.Falhas);
                 Assert.NotNull(repository.AvisoDeLeitura);
                 Assert.Throws<IOException>(() => repository.Salvar(new ConfiguracaoDoApp()));
@@ -380,9 +384,15 @@ namespace PadelAlarm.Tests.Persistencia
             Assert.Empty(configuracao.Grade.Horarios);
             Assert.Equal(conteudo, File.ReadAllText(_pasta.Config + ".bak"));
             Assert.NotEmpty(_registro.Falhas);
+            Assert.False(configuracao.Audio.VolumeConhecido);
+            Assert.DoesNotContain("volumeMusica", File.ReadAllText(_pasta.Config));
 
+            // Reaberto sem ninguem mexer na barrinha, o volume continua desconhecido; escolhido, e gravado.
             _registro.Falhas.Clear();
-            CriarRepository().Carregar();
+            JsonConfiguracaoRepository repository = CriarRepository();
+            Assert.False(repository.Carregar().Audio.VolumeConhecido);
+            repository.Salvar(CriarComVolume(ConfiguracaoDeAudio.VolumeMaximo));
+            Assert.True(CriarRepository().Carregar().Audio.VolumeConhecido);
             Assert.Empty(_registro.Falhas);
         }
     }
