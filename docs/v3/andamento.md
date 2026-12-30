@@ -36,10 +36,15 @@ remoto, manter o e-mail configurado), MVP FORA da v3 (decisao das
 21:30 substitui a aprovacao das 21:14: a B6 fica so com o desempenho), `csharp-lsp` segue sem ativacao.
 
 
-- **Enviar para o GitHub.** Nada foi enviado. O repositório público já tem um commit
-  próprio (README) sem história em comum com a `main` daqui: um push normal é recusado, e
-  resolver exige sobrescrever aquele commit ou juntar as histórias. Além disso, todos os
-  commits daqui levam o e-mail pessoal dele, que ficaria público; o commit de lá usa outro.
+Confirmado no chat em 29/12/2026, depois das 23h:
+
+- **GitHub: sim.** Sobrescrever o commit do README e deixar o e-mail visível. A v3 é a primeira
+  versão a ir para lá, só quando o trabalho terminar.
+- **12.1: sim** à versão restrita. O início automático só se corrige quando o programa apontado não
+  existir mais.
+- **Apagar a v1 e a v2 desta máquina quando a v3 terminar.** São as branches `main` (b77df83) e
+  `v2` (bf24f77); a v3 contém todos os commits delas. A pasta `Documents\AlarmePadel` tem a grade
+  real e NÃO entra nisso sem ele dizer.
 
 O medidor que funciona desde a B2 está em `scratchpad\rec\medidor` (tempos e capturas), com o caminho em `auditoria.md`, e tem
 cópia do código em `.git/medidor-v3`.
