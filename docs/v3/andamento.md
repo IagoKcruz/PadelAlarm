@@ -6,7 +6,7 @@ mudança sem commit é de um agente interrompido no meio da etapa. Valem, nesta 
 
 ## Ponto de parada: 29/12/2026, 23:57
 
-Parado a pedido do Iago; retomada combinada para 30/12/2026, 2:10. Nenhum agente rodando.
+Parado a pedido do Iago e **retomado em 30/12/2026, 2:10**. O Iago está dormindo: seguir até o fim sem perguntas.
 
 - **B6 parou no meio da D4** (repintar só o que mudou). Cópia: `scratchpad\b6`, branch `v3-desempenho`. Medidor, D1, D2 e
   D3 já commitados lá (`ebcf55e` a `eeaf216`), ainda não juntados na v3. A D4 está sem commit na cópia, **sem build nem
