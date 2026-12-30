@@ -16,6 +16,9 @@ namespace PadelAlarm.Medidor
         private const int Rodadas = 21;
         private const int Aquecimento = 5;
 
+        // Cada uma passa de 300 ms; com 21, a comparacao inteira ficaria longa demais.
+        private const int RodadasDasAbas = 9;
+
         /// <summary>Do inicio da montagem ate a primeira pintura completa, em um processo recem-aberto.</summary>
         public static double AberturaFria()
         {
@@ -137,16 +140,22 @@ namespace PadelAlarm.Medidor
                         ligado = !ligado;
                     })
             };
-            List<string> linhas = MedirEmRodizio(app, referencia, acoes).Concat(MedirEmRodizio(app, referencia, abas)).ToList();
+            List<string> linhas = MedirEmRodizio(app, referencia, acoes)
+                .Concat(MedirEmRodizio(app, referencia, abas, RodadasDasAbas))
+                .ToList();
             app.AbrirAba("Grade");
             return linhas;
         }
 
-        private static IEnumerable<string> MedirEmRodizio(AppMedido app, Referencia referencia, List<Acao> acoes)
+        private static IEnumerable<string> MedirEmRodizio(
+            AppMedido app,
+            Referencia referencia,
+            List<Acao> acoes,
+            int rodadas = Rodadas)
         {
             Contador contador = app.Contador;
             // Em rodizio, e nao uma acao inteira por vez: um engasgo do PC atinge todas, e nao so uma.
-            for (int rodada = 0; rodada < Aquecimento + Rodadas; rodada++)
+            for (int rodada = 0; rodada < Aquecimento + rodadas; rodada++)
             {
                 foreach (Acao acao in acoes)
                 {

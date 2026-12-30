@@ -1,4 +1,4 @@
-# Tempo, pinturas e area da grade antes e depois, medidos na mesma sessao. Rodar com a maquina livre.
+# Tempo, pinturas e area da grade antes e depois, na mesma sessao. Leva cerca de 1 min 20 s, com a maquina livre.
 #   comparar-tempos.ps1                      a3ffd71 (antes do trabalho de desempenho) contra esta pasta
 #   comparar-tempos.ps1 -Antes <commit>      outro ponto de partida
 #   comparar-tempos.ps1 -SoCompilar          deixa tudo compilado, para a medida comecar na hora

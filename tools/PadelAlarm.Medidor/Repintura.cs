@@ -32,6 +32,7 @@ namespace PadelAlarm.Medidor
         private Size _tamanho;
         private int _falhas;
         private int _acoes;
+        private bool _comMensagem;
 
         private Repintura(AppMedido app, string cenario, string pasta)
         {
@@ -111,6 +112,15 @@ namespace PadelAlarm.Medidor
 
             Clicar("Sábado, desativar tarde", true);
             Clicar("Domingo, desativar manhã", true);
+
+            // Cliques seguidos, com a mensagem do anterior ainda na tela: some junto com a mudanca, em uma pintura so.
+            Clicar("Sexta, desativar dia", false);
+            _comMensagem = true;
+            Clicar("Terça 08:30-09:45, bip final", false);
+            Clicar("Sexta, desativar dia", false);
+            Clicar("Terça 08:30-09:45, cadeado", false);
+            Clicar("Terça 08:30-09:45, cadeado", false);
+            _comMensagem = false;
 
             Mover("mouse no menu", _app.PontoDe("Terça 09:45-11:00, opções"));
             Mover("mouse no menu ao lado", _app.PontoDe("Quarta 09:45-11:00, opções"));
@@ -288,8 +298,12 @@ namespace PadelAlarm.Medidor
 
         private void Fazer(string nome, bool areaLimitada, Action acao)
         {
-            // A mensagem flutuante cobre parte da grade e some sozinha: a repintura disso entraria na conta da acao.
-            _app.Achar("ResultadoDaAcao").Visible = false;
+            if (!_comMensagem)
+            {
+                // A mensagem flutuante cobre parte da grade: a repintura do que ela descobre entraria na conta da acao.
+                _app.Achar("ResultadoDaAcao").Visible = false;
+            }
+
             AppMedido.Assentar();
             _tamanho = _app.Matriz.ClientSize;
             _naTela = Pintar(new Rectangle(Point.Empty, _tamanho));
