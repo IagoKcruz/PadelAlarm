@@ -7,7 +7,12 @@ Há duas rotas, e a diferença é só como o `.zip` chega ao clube. A parte 3, n
 | **GitHub** | O normal, depois que o repositório estiver no ar | Partes 1, 2A e 3 |
 | **Pendrive** | Sem GitHub, ou se o PC do clube não conseguir baixar | Partes 1, 2B e 3 |
 
-> **CONFERIR** marca o que foi escrito pelo combinado, antes de o arquivo existir. Tire a marca depois de testar.
+> Conferido lendo os scripts, em 29/12/2026. Ainda falta ver funcionando:
+>
+> - o lançamento pelo GitHub, que só se confirma no primeiro envio de tag
+> - o `atualizar.cmd` no Windows 7
+>
+> **PENDENTE** marca o que o programa ainda não tem.
 
 ## Parte 1. Preparar, no seu PC
 
@@ -15,8 +20,9 @@ Há duas rotas, e a diferença é só como o `.zip` chega ao clube. A parte 3, n
    - só conserto: `1.2.0` vira `1.2.1`
    - novidade: `1.2.0` vira `1.3.0`
    - mudança grande: `1.2.0` vira `2.0.0`
-2. **Escreva no `CHANGELOG.md`** uma seção com esse número e o que mudou, em português comum. Esse texto vira a descrição
-   da versão no GitHub. **CONFERIR** o formato do título da seção.
+2. **Escreva no `CHANGELOG.md`** o que mudou, em português comum. O título da seção é o número, sem `v`, e a data:
+   `## 1.2.0 - 15/01/2027`. Se já houver uma seção "Ainda não lançada", troque o título dela por esse. O texto vira a
+   descrição da versão no GitHub, e sem a seção a versão não é publicada.
 3. **Faça o commit** e confirme que ele está na `main`, sem nada pendente:
 
    ```powershell
@@ -52,7 +58,7 @@ Só funciona depois do primeiro envio do repositório ao GitHub. Em 29/12/2026 e
    - **Verde:** a versão está publicada.
    - **Vermelha:** nada foi publicado. Conserte, faça outro commit e use um número novo (`v1.2.1`). Não reaproveite a tag.
 3. Abra <https://github.com/IagoKcruz/PadelAlarm/releases> e confira se a versão está lá com o `.zip` anexado.
-   **CONFERIR** o nome do `.zip`. O `versao.json` ao lado dele é para o app, não para você.
+   O arquivo se chama `PadelAlarm-1.2.0.zip`. O `versao.json` ao lado dele é para o app, não para você.
 4. No PC do clube, abra essa mesma página no Chrome e baixe o `.zip`. Se a página não abrir lá, baixe no seu PC e leve no
    pendrive.
 
@@ -60,18 +66,17 @@ Siga para a parte 3.
 
 ## Parte 2B. Gerar para o pendrive
 
-1. Monte o pacote em uma pasta **nova**, trocando o número:
+1. Gere o `.zip`, trocando o número. Aqui ele vai sem o `v`:
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File tools\empacotar.ps1 -Destino C:\Pacotes\PadelAlarm-1.2.0
+   powershell -ExecutionPolicy Bypass -File tools\empacotar.ps1 -Versao 1.2.0 -Lancamento C:\Pacotes
    ```
 
-   **CONFERIR** se há um parâmetro para o número da versão e se o script já entrega o `.zip` pronto.
+   No fim aparece `Pronto: C:\Pacotes\PadelAlarm-1.2.0.zip`. Se disser "Ja existe", esse número já foi gerado: apague o
+   `.zip` antigo, se ele ainda não foi para o clube, ou use um número novo.
 
-   Use sempre o `-Destino`. Sem ele, o script atualiza `Documentos\AlarmePadel`, que é o PadelAlarm em uso.
-2. **Não abra o programa dentro dessa pasta.** Ele criaria um `config.json` ali, e o pacote não pode levar nenhum.
-3. Se o `.zip` não saiu pronto, clique com o botão direito na pasta e escolha "Enviar para", "Pasta compactada".
-4. Copie o `.zip` para o pendrive.
+   Não esqueça o `-Lancamento`. Sem ele, o script atualiza `Documentos\AlarmePadel`, que é o PadelAlarm em uso.
+2. Copie só o `.zip` para o pendrive. O `versao.json` que sai junto não precisa ir.
 
 Siga para a parte 3.
 
@@ -83,19 +88,27 @@ Faça fora do horário de jogo: com o programa desligado, nenhum bip toca.
 2. **Extraia o `.zip`** para uma pasta nova, na área de trabalho. Não rode nada de dentro do `.zip` nem extraia por cima
    da pasta do PadelAlarm.
 3. **Desligue o PadelAlarm:** botão direito no ícone perto do relógio, "Desligar programa". Fechar a janela não desliga.
-4. **Dê dois cliques em `atualizar.cmd`**, na pasta que você extraiu, e confirme. Se o Windows perguntar se confia no
-   arquivo, permita. **CONFERIR** como ele descobre a pasta do PadelAlarm: sozinho, perguntando ou arrastando a pasta.
-5. **Leia o final:** ele mostra a versão antiga e a nova. Se disser que o programa está aberto, nada foi mudado; volte ao
-   passo 3.
+4. **Dê dois cliques em `atualizar.cmd`**, na pasta que você extraiu. Se o Windows perguntar se confia no arquivo,
+   permita.
+   - Ele pergunta em que pasta está o PadelAlarm. Se for `C:\PadelAlarm`, só aperte Enter; se não, escreva o caminho.
+   - Ele mostra a versão de hoje e a nova. Escreva `S` e aperte Enter.
+5. **Leia o final:**
+   - **"PRONTO, ATUALIZADO":** deu certo. Confira ali o número da versão nova.
+   - **"NADA FOI MUDADO"** ou **"O PROGRAMA NAO FOI MUDADO":** ele diz o motivo. Resolva e rode de novo.
+   - **"FICOU INCOMPLETA":** não abra o PadelAlarm. Rode o `atualizar.cmd` outra vez, com a mesma pasta.
 6. **Abra o PadelAlarm** pela pasta de sempre, e não pela que você extraiu.
 7. **Confira:**
    - a grade está igual, com os cadeados no lugar
-   - o número novo aparece na tela (**CONFERIR** onde)
+   - **PENDENTE:** o número da versão ainda não aparece na tela nem no registro. Por enquanto, veja no final do
+     `atualizar.cmd`
    - em "Configuração geral", o teste de som toca
 8. Apague a pasta extraída. Guarde a cópia do passo 1 até a versão nova passar alguns dias sem problema.
 
-O `atualizar.cmd` troca só o programa: não apaga nada e não mexe na grade nem no registro. Ele também guarda uma cópia do
-`config.json` antes de começar (**CONFERIR** o nome).
+O `atualizar.cmd` troca só o programa: não mexe na grade, no registro nem nos sons que já estão lá, e só acrescenta som
+que falta. Por isso, um som de fábrica melhorado precisa de nome novo para chegar ao clube.
+
+Antes de começar, ele guarda a grade ao lado do `config.json`, em `config.antes-de-atualizar-1.json`. Na vez seguinte é
+`-2`, depois `-3`, sem escrever por cima das anteriores.
 
 ## Se der errado: voltar para a versão anterior
 
@@ -105,17 +118,17 @@ lugar dela, com o mesmo nome de antes. O que mudou na grade depois da atualizaç
 Se você não tem essa cópia:
 
 1. Desligue o PadelAlarm. **Não abra a versão antiga ainda.**
-2. Na pasta do PadelAlarm, veja se existe `config.v2.bak.json`. O programa novo só cria essa cópia quando muda o formato
-   do `config.json`.
-   - **Existe e foi criado nesta atualização** (veja a data): mova o `config.json` para outra pasta e troque o nome de
-     `config.v2.bak.json` para `config.json`. O número é o do formato antigo; em atualizações futuras pode ser
-     `config.v3.bak.json`. Havendo mais de um, use o criado nesta atualização.
-   - **Não existe, ou é de outra atualização:** o formato não mudou. Deixe o `config.json` como está.
-3. Ponha de volta os arquivos do programa antigo (`.exe`, `.dll` e `.config`), tirados do pacote da versão anterior.
-   **CONFERIR** se o `atualizar.cmd` do pacote antigo aceita voltar a versão; se aceitar, use ele.
-4. Abra e confira a grade.
+2. Na pasta do PadelAlarm, mova o `config.json` para outro lugar.
+3. Ponha a grade de antes no lugar dele. Use o `config.antes-de-atualizar-` de **maior número**, que é o da última
+   atualização, e troque o nome para `config.json`.
+   - Se não houver nenhum, use o `config.v2.bak.json`, do mesmo jeito. É a cópia que o programa faz quando o formato do
+     arquivo muda; o número é o do formato antigo, e no futuro pode ser `config.v3.bak.json`.
+4. Extraia o `.zip` da versão anterior para uma pasta nova e rode o `atualizar.cmd` dela, como na parte 3. Ele aceita
+   voltar: a "versão nova" que ele mostra será a mais antiga. As versões de antes do `atualizar.cmd` não têm esse
+   `.zip`: para elas, só serve a cópia da pasta inteira.
+5. Abra e confira a grade.
 
-A ordem importa: a versão antiga não entende o `config.json` novo e abriria sem a grade.
+A ordem importa: a versão antiga pode não entender o `config.json` novo e abrir sem a grade.
 
 Se o PadelAlarm estiver em uma pasta em que o Windows não deixa gravar, como Program Files, o `config.json` e as cópias
 dele ficam em `C:\ProgramData\PadelAlarm`. Nesse caso, copie também essa pasta no passo 1 da parte 3.

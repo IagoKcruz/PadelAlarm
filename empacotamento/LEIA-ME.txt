@@ -8,7 +8,21 @@ Abrir sozinho com o Windows: dois cliques em "Iniciar com o Windows.cmd". Se mud
 pasta de lugar, rode de novo. Para desfazer, "Nao iniciar com o Windows.cmd".
 
 Levar para outro PC: desligue o programa e copie a pasta inteira. O PC precisa do
-.NET Framework 4.8 (Windows 7: so com Service Pack 1).
+.NET Framework 4.8 (Windows 7: so com Service Pack 1). Para atualizar, nao copie a pasta
+por cima: use o atualizar.cmd.
+
+Atualizar (a grade, os cadeados, os sons e o registro ficam como estao):
+  1. Extraia o .zip da versao nova para uma pasta nova, nunca por cima desta.
+  2. Desligue o PadelAlarm: botao direito no icone, "Desligar programa".
+  3. Na pasta nova, dois cliques em "atualizar.cmd". Ele pergunta onde esta o
+     PadelAlarm (Enter vale C:\PadelAlarm) e pede para confirmar com S.
+  4. Leia o final:
+     - "PRONTO": abra o PadelAlarm pela pasta de sempre;
+     - "NADA FOI MUDADO" ou "O PROGRAMA NAO FOI MUDADO": ele diz o motivo; resolva e
+       rode de novo;
+     - "FICOU INCOMPLETA": nao abra o PadelAlarm e rode o atualizar.cmd outra vez.
+  Antes de comecar ele guarda a grade em config.antes-de-atualizar-1.json (depois 2,
+  3...), ao lado do config.json.
 
 O que e seu nesta pasta, para guardar copia:
   config.json   a grade e todas as configuracoes
