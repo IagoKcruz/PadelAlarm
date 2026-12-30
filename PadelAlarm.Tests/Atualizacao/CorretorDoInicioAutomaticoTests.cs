@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using PadelAlarm.Infrastructure.Atualizacao;
 using PadelAlarm.Tests.Persistencia;
 using Xunit;
@@ -13,6 +14,7 @@ namespace PadelAlarm.Tests.Atualizacao
 
         private readonly string _pasta = Path.Combine(Path.GetTempPath(), "PadelAlarm-" + Guid.NewGuid().ToString("N"));
         private readonly ChaveDeInicioFalsa _chave = new ChaveDeInicioFalsa();
+        private readonly DiscosFalsos _discos = new DiscosFalsos();
         private readonly RegistroDeBipsFalso _registro = new RegistroDeBipsFalso();
 
         public CorretorDoInicioAutomaticoTests()
@@ -64,6 +66,36 @@ namespace PadelAlarm.Tests.Atualizacao
 
             Assert.Empty(_chave.Gravados);
             Assert.Contains(ExecutavelDaOutraPasta, Assert.Single(_registro.Avisos));
+        }
+
+        [Fact]
+        public void PendriveOuRedeForaDoArSoVaiParaORegistro()
+        {
+            _discos.FixoEPronto = false;
+            _chave.Valor = "\"" + ExecutavelDaOutraPasta + "\"";
+
+            Conferir();
+
+            Assert.Empty(_chave.Gravados);
+            Assert.Equal(new[] { ExecutavelDaOutraPasta }, _discos.Consultados);
+            Assert.Contains(ExecutavelDaOutraPasta, Assert.Single(_registro.Avisos));
+            Assert.Empty(_registro.Falhas);
+        }
+
+        /// <summary>Com os discos de verdade, pelo mesmo caminho que o programa usa.</summary>
+        [Fact]
+        public void UnidadeQueNaoEstaNoPcNaoPerdeOInicioAutomatico()
+        {
+            string raiz = Enumerable.Range('D', 'Z' - 'D' + 1)
+                .Select(letra => (char)letra + ":\\")
+                .First(unidade => Directory.GetLogicalDrives().All(
+                    ligada => !string.Equals(ligada, unidade, StringComparison.OrdinalIgnoreCase)));
+            _chave.Valor = "\"" + raiz + "PadelAlarm\\PadelAlarm.Desktop.exe\"";
+
+            new CorretorDoInicioAutomatico(_chave, _registro, PastaAtual).Conferir();
+
+            Assert.Empty(_chave.Gravados);
+            Assert.Contains(raiz + "PadelAlarm", Assert.Single(_registro.Avisos));
         }
 
         [Theory]
@@ -135,7 +167,7 @@ namespace PadelAlarm.Tests.Atualizacao
 
         private void Conferir()
         {
-            new CorretorDoInicioAutomatico(_chave, _registro, PastaAtual).Conferir();
+            new CorretorDoInicioAutomatico(_chave, _registro, PastaAtual, _discos).Conferir();
         }
     }
 }

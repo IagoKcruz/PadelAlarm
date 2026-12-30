@@ -186,6 +186,9 @@
   <data name="InicioAutomaticoDeOutraCopia" xml:space="preserve">
     <value>O início automático com o Windows abre outra cópia do programa, em {0}, e não foi mudado. Para usar esta, rode o "Iniciar com o Windows.cmd" da pasta dela.</value>
   </data>
+  <data name="InicioAutomaticoForaDoAr" xml:space="preserve">
+    <value>O início automático com o Windows aponta para {0}, que não foi encontrado e pode estar num pendrive ou numa pasta de rede desligada. Nada foi mudado. Para usar esta cópia, rode o "Iniciar com o Windows.cmd" da pasta dela.</value>
+  </data>
   <data name="InicioAutomaticoNaoConferido" xml:space="preserve">
     <value>Não foi possível conferir o início automático com o Windows: {0}</value>
   </data>

@@ -7,7 +7,7 @@ namespace PadelAlarm.Infrastructure.Atualizacao
 {
     /// <summary>
     /// Se a pasta do programa mudou de lugar, o Windows passaria a nao abrir nada. So corrige quando o programa apontado
-    /// nao existe mais: senao, qualquer copia aberta por engano tomaria o lugar da certa.
+    /// com certeza nao existe mais: senao, qualquer copia aberta por engano tomaria o lugar da certa.
     /// </summary>
     public sealed class CorretorDoInicioAutomatico
     {
@@ -16,10 +16,21 @@ namespace PadelAlarm.Infrastructure.Atualizacao
 
         private readonly IChaveDeInicio _chave;
         private readonly IRegistroDeBips _registro;
+        private readonly IDiscos _discos;
         private readonly string _executavelAtual;
 
         public CorretorDoInicioAutomatico(IChaveDeInicio chave, IRegistroDeBips registro, string pastaDoExecutavel)
+            : this(chave, registro, pastaDoExecutavel, new DiscosDoWindows())
         {
+        }
+
+        internal CorretorDoInicioAutomatico(
+            IChaveDeInicio chave,
+            IRegistroDeBips registro,
+            string pastaDoExecutavel,
+            IDiscos discos)
+        {
+            _discos = discos;
             _chave = chave;
             _registro = registro;
             _executavelAtual = Path.Combine(pastaDoExecutavel, NomeDoExecutavel);
@@ -59,6 +70,12 @@ namespace PadelAlarm.Infrastructure.Atualizacao
             if (Existe(apontado))
             {
                 _registro.RegistrarAviso(Modelo.Preencher(Mensagens.InicioAutomaticoDeOutraCopia, apontado));
+                return;
+            }
+
+            if (!_discos.EhFixoEPronto(apontado))
+            {
+                _registro.RegistrarAviso(Modelo.Preencher(Mensagens.InicioAutomaticoForaDoAr, apontado));
                 return;
             }
 
