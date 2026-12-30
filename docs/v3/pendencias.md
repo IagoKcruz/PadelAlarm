@@ -155,3 +155,15 @@ Anotado por `novidades`. Nada disto foi mexido, por estar fora do escopo dele.
 ## Tamanho do AgendadorService
 
 Tem 405 linhas, acima do limite de cerca de 300 (11.2). Ficou fora da B7, que o adendo limita ao `GradeService`.
+
+## Achados da revisão final, parte 1, que ficam para depois
+
+- **Arquivo preso na abertura** (já existia na v2): se um antivírus segurar o `config.json` por mais de 0,4 s na partida, o
+  app abre vazio, com aviso, até ser reaberto; com o Modo Edição ligado, a primeira mudança põe o arquivo bom em `.bak`.
+  Correção: insistir por alguns segundos e não gravar até conseguir ler. `JsonConfiguracaoRepository.cs`, `ArquivoAtomico.cs`
+- **Duas cópias tocando em dobro** (já existia na v2): dois usuários do Windows ao mesmo tempo, ou a cópia de segurança da
+  pasta aberta junto com a principal. A trava do PC inteiro só vale para dados no ProgramData. Precisa de decisão do Iago
+- **Aviso permanente** quando há um `config.json` diferente no ProgramData: não dá para dispensar. `PastaDeDados.cs`
+- **Palavras fixas** do registro ("TOCOU", "NAO TOCOU", "FALHA", "AVISO") em `RegistroDeBipsEmArquivo.cs`; `LinhaDoLog.cs` lê
+- **Tamanho:** `ControleDaMusica` tem 370 linhas
+- **`release.yml`** recompila em vez de publicar o pacote testado (mesmo commit); actions fixadas por tag, não por hash

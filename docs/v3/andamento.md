@@ -17,7 +17,7 @@ mudança sem commit é de um agente interrompido no meio da etapa. Valem, nesta 
 | B5 `novidades` | feito (`95081e3`), 608 testes; nova base em `scratchpad\capturas-b5` |
 | B6 `tecnologias` | em andamento, em `scratchpad\b6` (branch `v3-desempenho`) |
 | B7 `estrutura-core` | feito (`827d7f0` a `a73c800`); `GradeService` de 677 para 310 linhas; acertar a linha 25 do `MAPA.md` no fechamento |
-| Revisão final, parte 1 (Core, Infrastructure, `release`, abertura) | em andamento, sobre `a73c800`; a parte 2 é o Desktop, depois da B8 |
+| Revisão final, parte 1 (Core, Infrastructure, `release`, abertura) | feita sobre `a73c800`; correções em `scratchpad\cor` (branch `v3-correcoes`) e `scratchpad\cmd` (branch `v3-atualizar-cmd`); a parte 2 é o Desktop, depois da B8 |
 | MVP (`tecnologias`) | em andamento: `DialogoDeHorario` e `TelaDeConfiguracaoGlobal` em `scratchpad\mvp` (branch `v3-mvp`); `TelaDeGrade` depois da B6 |
 | B8 `estrutura-ui` | falta; comparar capturas a cada divisão |
 | B9 `atualizacao` | feito (`7b3feee`), 631 testes; falta o T5 no PC do clube (roteiro vai para `docs/testes.md` no fechamento) |
