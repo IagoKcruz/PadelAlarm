@@ -18,7 +18,7 @@ mudança sem commit é de um agente interrompido no meio da etapa. Valem, nesta 
 | B6 `tecnologias` ∥ B7 `estrutura-core` | em andamento, em `scratchpad\b6` e `scratchpad\b7` (branches `v3-desempenho` e `v3-nucleo`) |
 | MVP (`tecnologias`) | em andamento: `DialogoDeHorario` e `TelaDeConfiguracaoGlobal` em `scratchpad\mvp` (branch `v3-mvp`); `TelaDeGrade` depois da B6 |
 | B8 `estrutura-ui` | falta; comparar capturas a cada divisão |
-| B9 `atualizacao` | em andamento, em `scratchpad\b9` (branch `v3-atualizacao`); só o 12.1 e a versão na bandeja e no registro |
+| B9 `atualizacao` | feito (`7b3feee`), 631 testes; falta o T5 no PC do clube (roteiro vai para `docs/testes.md` no fechamento) |
 | Fechamento do adendo | falta |
 
 ## Combinados com o Iago
