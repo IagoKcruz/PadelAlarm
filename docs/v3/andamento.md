@@ -52,10 +52,10 @@ Parado a pedido do Iago e **retomado em 30/12/2026, 2:10**. O Iago está dormind
 | Revisão final, parte 1 (Core, Infrastructure, `release`, abertura) | feita sobre `a73c800` e corrigida (`c751560`, `079e613` a `0fb7f7d`), 656 testes; a parte 2 é o Desktop, depois da B8, e inclui a leitura dessas correções |
 | MVP (`tecnologias`) | feito nas três telas (`TelaDeGrade` de 317 para 164 linhas), 766 testes. `TelaDeCadastro` fica de fora |
 | Acentos nos `.resx` e Cadastro em branco | feito, 720 testes |
-| B8 `estrutura-ui` | `TelaDeConfiguracaoGlobal` e `JanelaPrincipal` (603 para 356 linhas) feitas; `MatrizDaGrade` em andamento, em `scratchpad\g2` (`v3-g2`) |
-| Revisão final, parte 2 | telas revisadas, nada impede o envio; quatro correções pequenas em `scratchpad\r2` (`v3-r2`); `Grade/` depois da `MatrizDaGrade` |
+| B8 `estrutura-ui` | feito: `MatrizDaGrade` (835 para 307 linhas), `JanelaPrincipal` (603 para 356) e `TelaDeConfiguracaoGlobal` (421 para 305); 766 testes, 0 pixel de diferença |
+| Revisão final, parte 2 | telas revisadas, nada impede o envio; quatro correções pequenas em `scratchpad\r2` (`v3-r2`); `Grade/` em revisão, sobre `30ac205` |
 | B9 `atualizacao` | feito (`7b3feee`), 631 testes; falta o T5 no PC do clube (roteiro vai para `docs/testes.md` no fechamento) |
-| Fechamento do adendo | falta |
+| Fechamento do adendo | em andamento: `MAPA.md`, `resumo.md`, `CHANGELOG.md`, `liberar-versao.md`, `LEIA-ME.txt`, agentes |
 
 ## Combinados com o Iago
 
