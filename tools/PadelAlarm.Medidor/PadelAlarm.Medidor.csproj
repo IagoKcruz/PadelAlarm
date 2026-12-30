@@ -1,0 +1,43 @@
+<Project>
+
+  <!-- Mede e fotografa as telas em uma area de trabalho escondida. Fora da solution e do pacote do clube.
+       Raiz: pasta do repositorio a medir, por padrao este. Cada Rotulo tem o proprio obj e bin. -->
+  <PropertyGroup>
+    <Raiz Condition="'$(Raiz)' == ''">$(MSBuildThisFileDirectory)..\..</Raiz>
+    <Rotulo Condition="'$(Rotulo)' == ''">atual</Rotulo>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)obj\$(Rotulo)\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)bin\$(Rotulo)\</BaseOutputPath>
+    <OutputPath>$(BaseOutputPath)</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- InternalsVisibleTo do app so vale para este nome. -->
+    <AssemblyName>PadelAlarm.Tests</AssemblyName>
+    <RootNamespace>PadelAlarm.Medidor</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
+    <ProjectReference Include="$(Raiz)\PadelAlarm.Core\PadelAlarm.Core.csproj" />
+    <ProjectReference Include="$(Raiz)\PadelAlarm.Infrastructure\PadelAlarm.Infrastructure.csproj" />
+    <ProjectReference Include="$(Raiz)\PadelAlarm.Desktop\PadelAlarm.Desktop.csproj" />
+  </ItemGroup>
+
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+
+  <Target Name="ExigirRaiz" BeforeTargets="Restore;CollectPackageReferences;BeforeBuild">
+    <Error Condition="!Exists('$(Raiz)\PadelAlarm.sln')" Text="Raiz nao e uma pasta do PadelAlarm: $(Raiz)" />
+  </Target>
+
+</Project>
