@@ -26,3 +26,17 @@ Decisão para o Iago: usar a mesma regra nos dois primeiros casos.
   minutos, e impede a remoção do horário.
 - **Replicação (item 2):** horário marcado reaplica o molde nos 7 dias e apaga os ajustes
   próprios, menos nas células travadas, com confirmação.
+
+## Textos nos arquivos .resx
+
+Anotado por `recursos`. Nada disto foi mudado, porque a regra era não mexer no texto.
+
+- **Textos sem acento que podem aparecer na tela ou no registro:** em `Mensagens.resx`,
+  `PeriodoNaoDesativavel`, `MinutosForaDoLimite`, `HoraInvalidaNoArquivo`,
+  `DataInvalidaNoArquivo`, `VersaoAusenteNoArquivo` e `ConteudoSobrandoNoArquivo`. Além deles,
+  `DescricaoDeHorario` escreve o dia pelo nome do enum ("terca", "sabado"). Decisão para o Iago.
+- **O texto de um botão define o `Name` dele** (`Aparencia.CriarBotao`, e o título dos cartões em
+  `TelaDeRegras`). Mudar esse texto em `Textos.resx` quebra os roteiros do `qa-app`.
+- **`AvisoSemGravacao`, em `PastaDeDados`, continua no código**, por ordem recebida.
+- **`NomesDeDias`, `TextoDaCelula`, `DescricaoDeErro`, `DescricaoDeBip` e `AvisosDaConfiguracao`
+  continuam existindo** (adendo, 11.4): o texto saiu, mas elas decidem qual mensagem usar.
