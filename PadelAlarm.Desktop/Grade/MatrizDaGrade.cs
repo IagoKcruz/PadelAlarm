@@ -24,8 +24,6 @@ namespace PadelAlarm.Desktop.Grade
 
         // Guardados aqui para a pintura nao ler recurso.
         private static readonly string TextoSemHorarios = Textos.GradeSemHorarios;
-        private static readonly string TituloDosHorarios = Textos.GradeColunaHorario;
-        private static readonly string ModeloDoDiaDeHoje = Textos.GradeDiaDeHoje;
         private static readonly string TextoNaoReplicado = Textos.GradeHorarioNaoReplicado;
         private static readonly string TextoNaoToca = Textos.GradeDiaNaoToca;
         private static readonly string TextoEmAndamento = Textos.GradeHorarioEmAndamento;
@@ -34,6 +32,7 @@ namespace PadelAlarm.Desktop.Grade
         private readonly RealceDaMatriz _realce;
         private readonly RecursosDaMatriz _recursos = new RecursosDaMatriz();
         private readonly PintorDaCelula _pintorDaCelula;
+        private readonly PintorDoCabecalho _pintorDoCabecalho;
         private GeometriaDaMatriz _geometria;
 
         private ConteudoDaMatriz _conteudo = ConteudoDaMatriz.Vazio;
@@ -52,6 +51,7 @@ namespace PadelAlarm.Desktop.Grade
             _rolagem.AccessibleName = Textos.LeitorRolagemDaGrade;
             _recursos.Usar(Font);
             _pintorDaCelula = new PintorDaCelula(_recursos);
+            _pintorDoCabecalho = new PintorDoCabecalho(_recursos);
             _realce = new RealceDaMatriz(this);
             _rolagem.ValorAlterado += (remetente, argumentos) => Invalidate();
             Controls.Add(_rolagem);
@@ -230,7 +230,9 @@ namespace PadelAlarm.Desktop.Grade
             // Por ultimo, para cobrir a linha que estiver passando por baixo na rolagem.
             if (recorte.Y < geometria.AlturaDoCabecalho)
             {
-                DesenharCabecalho(e.Graphics, geometria, recorte);
+                AlvoDaMatriz realcado = _editavel ? _realce.Alvo : null;
+                _pintorDoCabecalho.Desenhar(
+                    e.Graphics, geometria, _conteudo, recorte, ClientSize.Width, _editavel, realcado);
             }
         }
 
@@ -344,84 +346,6 @@ namespace PadelAlarm.Desktop.Grade
             GeometriaDaMatriz geometria = Geometria;
             _rolagem.Ajustar(
                 geometria.ObterAlturaTotal(_conteudo.Linhas.Count), ClientSize.Height - geometria.AlturaDoCabecalho);
-        }
-
-        private void DesenharCabecalho(Graphics graphics, GeometriaDaMatriz geometria, Rectangle recorte)
-        {
-            Rectangle faixa = new Rectangle(0, 0, ClientSize.Width, geometria.AlturaDoCabecalho);
-            _recursos.Preencher(graphics, Color.White, faixa);
-            Rectangle canto = new Rectangle(
-                geometria.Escalar(6), 0, geometria.LarguraDosHorarios, geometria.AlturaDoCabecalho);
-            TextRenderer.DrawText(
-                graphics,
-                TituloDosHorarios,
-                _recursos.FonteForte,
-                canto,
-                Aparencia.TextoSecundario,
-                TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-
-            foreach (DiaDaSemana dia in Calendario.DiasDaSemana
-                .Where(dia => geometria.ObterCabecalho(dia).IntersectsWith(recorte)))
-            {
-                DesenharCabecalhoDoDia(graphics, geometria, dia);
-            }
-
-            _recursos.DesenharDivisoria(graphics, faixa);
-        }
-
-        private void DesenharCabecalhoDoDia(Graphics graphics, GeometriaDaMatriz geometria, DiaDaSemana dia)
-        {
-            bool diaDesativado = _conteudo.Cabecalho.EstaDesativado(dia, ElementoDaMatriz.Dia);
-            bool hoje = dia == _conteudo.Hoje;
-            if (diaDesativado || hoje)
-            {
-                Rectangle area = geometria.ObterCabecalho(dia);
-                Rectangle fundo = Rectangle.FromLTRB(
-                    area.X + geometria.Escalar(1), 0, area.Right - geometria.Escalar(1), area.Bottom - geometria.Escalar(2));
-                Color cor = diaDesativado ? Aparencia.Linha : Aparencia.FundoLigado;
-                _recursos.Desenhar(graphics, fundo, geometria.Escalar(7), cor, cor);
-            }
-
-            Color corAtiva = hoje ? Aparencia.LigadoSobMouse : Aparencia.Texto;
-            RecursosDaMatriz.DesenharCentralizado(
-                graphics,
-                hoje ? Modelo.Preencher(ModeloDoDiaDeHoje, NomesDeDias.Obter(dia)) : NomesDeDias.Obter(dia),
-                _recursos.FonteForte,
-                diaDesativado ? Aparencia.TextoSecundario : corAtiva,
-                geometria.ObterNomeDoDia(dia));
-
-            foreach (ElementoDaMatriz elemento in BotaoDoCabecalho.Todos)
-            {
-                DesenharBotaoDoCabecalho(graphics, geometria, dia, elemento);
-            }
-        }
-
-        private void DesenharBotaoDoCabecalho(
-            Graphics graphics,
-            GeometriaDaMatriz geometria,
-            DiaDaSemana dia,
-            ElementoDaMatriz elemento)
-        {
-            Rectangle area = geometria.ObterBotaoDoCabecalho(dia, elemento);
-            bool desativado = _conteudo.Cabecalho.EstaDesativado(dia, elemento);
-            if (_editavel || desativado)
-            {
-                Color fundoAtivo = EstaSobMouse(elemento, -1, dia) ? Aparencia.FundoSuave : Color.White;
-                _recursos.Desenhar(
-                    graphics,
-                    area,
-                    geometria.Escalar(5),
-                    desativado ? Aparencia.FundoTravado : fundoAtivo,
-                    desativado ? Aparencia.BordaTravada : Aparencia.Contorno);
-            }
-
-            Color textoAtivo = _editavel ? Aparencia.Texto : Aparencia.TextoSecundario;
-            RecursosDaMatriz.DesenharCentralizado(
-                graphics,
-                BotaoDoCabecalho.ObterTexto(elemento, desativado, _editavel),
-                _recursos.FontePequena,
-                desativado ? Aparencia.Travado : textoAtivo,
-                area);
         }
 
         private void DesenharLinha(Graphics graphics, GeometriaDaMatriz geometria, int linha, Rectangle recorte)
