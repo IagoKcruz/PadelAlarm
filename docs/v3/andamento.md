@@ -14,10 +14,10 @@ mudança sem commit é de um agente interrompido no meio da etapa. Valem, nesta 
 | `documentacao` (13.1, 12.4, 12.5) | feito (`7255844`); o `MAPA.md` é atualizado depois da B9 |
 | `pesquisa` do item 12.3, `supervisor-pesquisa` | feito: 12.1 aprovado com condições, 12.2 reprovado na v3 (`parecer-atualizacao.md`) |
 | B4 `mudancas` | feito (`105fd2b`, `d4829d1`, `a7890e1`), 592 testes; nova base de capturas em `scratchpad\capturas-b4` |
-| B5 `novidades` | em andamento |
-| B6 `tecnologias` ∥ B7 `estrutura-core` | falta; B6 só com o desempenho (D1 a D5) |
+| B5 `novidades` | feito (`95081e3`), 608 testes; nova base em `scratchpad\capturas-b5` |
+| B6 `tecnologias` ∥ B7 `estrutura-core` | em andamento, em `scratchpad\b6` e `scratchpad\b7` (branches `v3-desempenho` e `v3-nucleo`) |
 | B8 `estrutura-ui` | falta; comparar capturas a cada divisão |
-| B9 `atualizacao` | falta; só o 12.1 e a versão na bandeja e no registro |
+| B9 `atualizacao` | em andamento, em `scratchpad\b9` (branch `v3-atualizacao`); só o 12.1 e a versão na bandeja e no registro |
 | Fechamento do adendo | falta |
 
 ## Combinados com o Iago
