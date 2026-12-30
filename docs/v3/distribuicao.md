@@ -1,6 +1,7 @@
 # Distribuição: opções para levar o app ao PC do clube
 
-Só registro, para o Iago decidir depois. Nada daqui foi implementado na v3.
+Registro das opções. A v3 ficou com o caminho A, com o `atualizar.cmd` no lugar do `atualizar.bat` (passo a passo em
+[liberar-versao.md](liberar-versao.md)). Os caminhos B e C não foram feitos.
 
 ## O que se sabe
 
@@ -14,7 +15,8 @@ Só registro, para o Iago decidir depois. Nada daqui foi implementado na v3.
 - `tools/empacotar.ps1` compila em Release e monta ou atualiza a pasta pronta. Copia só `.exe`, `.dll`, `.config` e os
   arquivos de `empacotamento/`; não mexe em `config.json` nem em `logs`. O destino padrão é `Documentos\AlarmePadel`.
   Precisa do código e do SDK, então serve para o PC do Iago, e não para o do clube.
-- `Iniciar com o Windows.cmd`, `Nao iniciar com o Windows.cmd` e `LEIA-ME.txt` vão junto na pasta.
+- `Iniciar com o Windows.cmd`, `Nao iniciar com o Windows.cmd`, `atualizar.cmd` e `LEIA-ME.txt` vão junto na pasta.
+- `atualizar.cmd` roda no PC do clube: troca só o programa e guarda antes uma cópia da grade.
 - O app não abre duas vezes na mesma pasta (`InstanciaUnica`).
 
 ## Caminhos
@@ -45,7 +47,9 @@ junto.
 - **Item 7.1, pasta raiz flexível:** o app funciona em qualquer pasta, então o instalador escolhe onde.
 - **Item 7.2, versão no `config.json`:** o app novo lê a configuração antiga e a converte, sem recadastrar a grade.
 
-## Pendência que afeta qualquer caminho
+## Sons de fábrica na atualização
 
-A regra 7.8 diz que a atualização sobrescreve os sons de fábrica e nunca apaga nada. Hoje o `empacotar.ps1` faz
-diferente: só copia o som que ainda não existe na pasta. Um som de fábrica corrigido não chegaria ao clube.
+Nada é apagado, e há duas regras:
+
+- o `empacotar.ps1`, e o programa quando os dados ficam no ProgramData, trocam o som de fábrica que o clube não mexeu;
+- o `atualizar.cmd` só copia o som que ainda não existe. Para um som melhorado chegar ao clube, ele precisa de nome novo.

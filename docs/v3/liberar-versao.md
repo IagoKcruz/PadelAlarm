@@ -7,12 +7,10 @@ Há duas rotas, e a diferença é só como o `.zip` chega ao clube. A parte 3, n
 | **GitHub** | O normal, depois que o repositório estiver no ar | Partes 1, 2A e 3 |
 | **Pendrive** | Sem GitHub, ou se o PC do clube não conseguir baixar | Partes 1, 2B e 3 |
 
-> Conferido lendo os scripts, em 29/12/2026. Ainda falta ver funcionando:
+> Conferido lendo os scripts, em 30/12/2026. Ainda falta ver funcionando:
 >
 > - o lançamento pelo GitHub, que só se confirma no primeiro envio de tag
 > - o `atualizar.cmd` no Windows 7
->
-> **PENDENTE** marca o que o programa ainda não tem.
 
 ## Parte 1. Preparar, no seu PC
 
@@ -26,7 +24,7 @@ Há duas rotas, e a diferença é só como o `.zip` chega ao clube. A parte 3, n
 3. **Faça o commit** e confirme que ele está na `main`, sem nada pendente:
 
    ```powershell
-   cd C:\Users\Iago\repos\alamrPadel
+   cd <pasta do repositório>
    git switch main
    git status
    ```
@@ -58,7 +56,7 @@ Só funciona depois do primeiro envio do repositório ao GitHub. Em 29/12/2026 e
    - **Verde:** a versão está publicada.
    - **Vermelha:** nada foi publicado. Conserte, faça outro commit e use um número novo (`v1.2.1`). Não reaproveite a tag.
 3. Abra <https://github.com/IagoKcruz/PadelAlarm/releases> e confira se a versão está lá com o `.zip` anexado.
-   O arquivo se chama `PadelAlarm-1.2.0.zip`. O `versao.json` ao lado dele é para o app, não para você.
+   O arquivo se chama `PadelAlarm-1.2.0.zip`. O `versao.json` ao lado dele não precisa ser baixado: o programa não se atualiza sozinho.
 4. No PC do clube, abra essa mesma página no Chrome e baixe o `.zip`. Se a página não abrir lá, baixe no seu PC e leve no
    pendrive.
 
@@ -92,6 +90,7 @@ Faça fora do horário de jogo: com o programa desligado, nenhum bip toca.
    permita.
    - Ele pergunta em que pasta está o PadelAlarm. Se for `C:\PadelAlarm`, só aperte Enter; se não, escreva o caminho.
    - Ele mostra a versão de hoje e a nova. Escreva `S` e aperte Enter.
+   - Primeiro ele copia os arquivos novos ao lado dos antigos, terminados em `.novo`, e confere. Só depois troca.
 5. **Leia o final:**
    - **"PRONTO, ATUALIZADO":** deu certo. Confira ali o número da versão nova.
    - **"NADA FOI MUDADO"** ou **"O PROGRAMA NAO FOI MUDADO":** ele diz o motivo. Resolva e rode de novo.
@@ -99,8 +98,8 @@ Faça fora do horário de jogo: com o programa desligado, nenhum bip toca.
 6. **Abra o PadelAlarm** pela pasta de sempre, e não pela que você extraiu.
 7. **Confira:**
    - a grade está igual, com os cadeados no lugar
-   - **PENDENTE:** o número da versão ainda não aparece na tela nem no registro. Por enquanto, veja no final do
-     `atualizar.cmd`
+   - o número da versão é o novo: botão direito no ícone perto do relógio, "Abrir (versão 1.2.0)". Ele também fica na
+     aba "Registro de bips", na linha "PadelAlarm 1.2.0 aberto"
    - em "Configuração geral", o teste de som toca
 8. Apague a pasta extraída. Guarde a cópia do passo 1 até a versão nova passar alguns dias sem problema.
 

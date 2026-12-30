@@ -4,8 +4,11 @@ Abrir: dois cliques em PadelAlarm.Desktop.exe. Fechar a janela nao desliga: ele
 continua perto do relogio do Windows. Para desligar, botao direito no icone e
 "Desligar programa".
 
-Abrir sozinho com o Windows: dois cliques em "Iniciar com o Windows.cmd". Se mudar a
-pasta de lugar, rode de novo. Para desfazer, "Nao iniciar com o Windows.cmd".
+Abrir sozinho com o Windows: dois cliques em "Iniciar com o Windows.cmd". Para desfazer,
+"Nao iniciar com o Windows.cmd". Se a pasta mudar de lugar, abra o programa uma vez pela
+pasta nova: ele corrige sozinho. Rode o "Iniciar com o Windows.cmd" de novo, na pasta
+nova, so se a pasta antiga continuar existindo (foi copiada) ou se ela ficava em
+pendrive ou na rede.
 
 Levar para outro PC: desligue o programa e copie a pasta inteira. O PC precisa do
 .NET Framework 4.8 (Windows 7: so com Service Pack 1). Para atualizar, nao copie a pasta
