@@ -19,7 +19,7 @@ namespace PadelAlarm.Desktop.Grade
     /// </summary>
     internal sealed class MatrizDaGrade : Control
     {
-        private static readonly ElementoDaMatriz[] BotoesDoCabecalho =
+        internal static readonly IReadOnlyList<ElementoDaMatriz> BotoesDoCabecalho = new[]
         {
             ElementoDaMatriz.Dia,
             ElementoDaMatriz.Manha,
@@ -48,9 +48,12 @@ namespace PadelAlarm.Desktop.Grade
         private Font _fonteForte;
         private Font _fontePequena;
         private Font _fonteDoHorario;
+        private int _alturaDaFonte;
         private int _larguraDoRotulo;
+        private GeometriaDaMatriz _geometria;
 
         private IReadOnlyList<LinhaDaMatriz> _linhas = Array.Empty<LinhaDaMatriz>();
+        private EstadosDoCabecalho _cabecalho = new EstadosDoCabecalho(Array.Empty<LinhaDaMatriz>());
         private DiaDaSemana _hoje;
         private HorarioNaData _atual;
         private AlvoDaMatriz _alvoSobMouse;
@@ -92,9 +95,27 @@ namespace PadelAlarm.Desktop.Grade
         /// <summary>Tudo o que existe na matriz, na ordem de leitura.</summary>
         internal IReadOnlyList<AlvoDaMatriz> Alvos { get; private set; } = Array.Empty<AlvoDaMatriz>();
 
+        /// <summary>
+        /// A mesma enquanto nada mudar. Largura e rolagem sao conferidas aqui porque mudam por fora: a barra tambem muda
+        /// de largura com o DPI. As linhas e a fonte descartam a guardada.
+        /// </summary>
         internal GeometriaDaMatriz Geometria
         {
-            get { return CriarGeometria(_rolagem.Valor); }
+            get
+            {
+                int largura = ClientSize.Width - _rolagem.Width;
+                if (_geometria == null || _geometria.LarguraUtil != largura || _geometria.Deslocamento != _rolagem.Valor)
+                {
+                    _geometria = new GeometriaDaMatriz(
+                        _alturaDaFonte,
+                        largura,
+                        _rolagem.Valor,
+                        _linhas.Select(linha => linha.PossuiHorarioProprio).ToList(),
+                        _larguraDoRotulo);
+                }
+
+                return _geometria;
+            }
         }
 
         /// <param name="atual">O horario em andamento, ou null no intervalo entre horarios.</param>
@@ -104,6 +125,8 @@ namespace PadelAlarm.Desktop.Grade
             HorarioNaData atual)
         {
             _linhas = linhas;
+            _geometria = null;
+            _cabecalho = new EstadosDoCabecalho(linhas);
             _hoje = hoje;
             _atual = atual;
             _alvoSobMouse = null;
@@ -121,10 +144,10 @@ namespace PadelAlarm.Desktop.Grade
                 return;
             }
 
-            GeometriaDaMatriz geometria = CriarGeometria(0);
+            GeometriaDaMatriz geometria = Geometria;
             Rectangle area = geometria.ObterHorario(linha);
             int visivel = ClientSize.Height - geometria.AlturaDoCabecalho;
-            _rolagem.Valor = area.Y - geometria.AlturaDoCabecalho - ((visivel - area.Height) / 2);
+            _rolagem.Valor += area.Y - geometria.AlturaDoCabecalho - ((visivel - area.Height) / 2);
         }
 
         internal bool EstaEmAndamento(int linha)
@@ -150,7 +173,7 @@ namespace PadelAlarm.Desktop.Grade
         {
             if (alvo.EhDoCabecalho)
             {
-                return EstaDesativado(alvo.Dia.Value, alvo.Elemento) ? CheckState.Checked : CheckState.Unchecked;
+                return _cabecalho.EstaDesativado(alvo.Dia.Value, alvo.Elemento) ? CheckState.Checked : CheckState.Unchecked;
             }
 
             EstadoDaCelula estado = ObterLinha(alvo).Estados[alvo.Dia.Value];
@@ -338,21 +361,6 @@ namespace PadelAlarm.Desktop.Grade
             }
         }
 
-        private GeometriaDaMatriz CriarGeometria(int deslocamento)
-        {
-            return new GeometriaDaMatriz(
-                Font.Height,
-                ClientSize.Width - _rolagem.Width,
-                deslocamento,
-                _linhas.Select(linha => linha.PossuiHorarioProprio).ToList(),
-                _larguraDoRotulo);
-        }
-
-        private bool EstaDesativado(DiaDaSemana dia, ElementoDaMatriz elemento)
-        {
-            return MontadorDaMatriz.EstaDesativado(_linhas, dia, BotaoDoCabecalho.ObterPeriodo(elemento));
-        }
-
         private bool EstaSobMouse(ElementoDaMatriz elemento, int linha, DiaDaSemana dia)
         {
             return _editavel && _alvoSobMouse != null
@@ -372,6 +380,8 @@ namespace PadelAlarm.Desktop.Grade
             _fonteDoHorario = Aparencia.CriarFonteForte(Font.SizeInPoints * 1.15F);
             _larguraDoRotulo = CheckBoxes.Max(elemento => TextRenderer.MeasureText(
                 MarcacaoDaCelula.ObterRotulo(elemento), Font, Size.Empty, TextFormatFlags.NoPadding).Width);
+            _alturaDaFonte = Font.Height;
+            _geometria = null;
         }
 
         private void DescartarFontes()
@@ -446,7 +456,7 @@ namespace PadelAlarm.Desktop.Grade
 
         private void AjustarRolagem()
         {
-            GeometriaDaMatriz geometria = CriarGeometria(0);
+            GeometriaDaMatriz geometria = Geometria;
             _rolagem.Ajustar(
                 geometria.ObterAlturaTotal(_linhas.Count), ClientSize.Height - geometria.AlturaDoCabecalho);
         }
@@ -475,7 +485,7 @@ namespace PadelAlarm.Desktop.Grade
 
         private void DesenharCabecalhoDoDia(Graphics graphics, GeometriaDaMatriz geometria, DiaDaSemana dia)
         {
-            bool diaDesativado = EstaDesativado(dia, ElementoDaMatriz.Dia);
+            bool diaDesativado = _cabecalho.EstaDesativado(dia, ElementoDaMatriz.Dia);
             bool hoje = dia == _hoje;
             if (diaDesativado || hoje)
             {
@@ -507,7 +517,7 @@ namespace PadelAlarm.Desktop.Grade
             ElementoDaMatriz elemento)
         {
             Rectangle area = geometria.ObterBotaoDoCabecalho(dia, elemento);
-            bool desativado = EstaDesativado(dia, elemento);
+            bool desativado = _cabecalho.EstaDesativado(dia, elemento);
             if (_editavel || desativado)
             {
                 Color fundoAtivo = EstaSobMouse(elemento, -1, dia) ? Aparencia.FundoSuave : Color.White;

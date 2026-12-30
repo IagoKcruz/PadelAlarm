@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Linq;
 using PadelAlarm.Core.Domain;
 
 namespace PadelAlarm.Desktop.Grade
@@ -20,10 +19,9 @@ namespace PadelAlarm.Desktop.Grade
         private const int LarguraDoMenu = 16;
 
         private readonly float _escala;
-        private readonly int _larguraUtil;
-        private readonly int _deslocamento;
         private readonly IReadOnlyList<bool> _linhasComFaixa;
         private readonly int _larguraDosCheckBoxes;
+        private readonly int[] _faixasAcima;
 
         /// <param name="linhasComFaixa">Linhas mais altas, com a faixa do horario proprio. Null se nao houver.</param>
         /// <param name="larguraDoRotulo">Do maior texto de checkbox: a largura da letra nao segue a altura em todo DPI.</param>
@@ -35,40 +33,43 @@ namespace PadelAlarm.Desktop.Grade
             int? larguraDoRotulo = null)
         {
             _escala = alturaDaFonte / AlturaDaFonteBase;
-            _larguraUtil = larguraUtil;
-            _deslocamento = deslocamento;
+            LarguraUtil = larguraUtil;
+            Deslocamento = deslocamento;
             _linhasComFaixa = linhasComFaixa ?? Array.Empty<bool>();
             _larguraDosCheckBoxes = Escalar(LarguraDaCaixa) + (larguraDoRotulo ?? Escalar(LarguraDoRotuloPadrao));
+            AlturaDoCabecalho = Escalar(86);
+            AlturaDaLinha = Escalar(AlturaDaCelula);
+            LarguraDosHorarios = Escalar(94);
+
+            int larguraDaCelula = (LarguraUtil - LarguraDosHorarios) / Calendario.DiasDaSemana.Count;
+            Estreita = larguraDaCelula < _larguraDosCheckBoxes + Escalar(LarguraDoCadeado + LarguraDoMenu + 3);
+
+            // Uma soma so: contar as faixas acima a cada celula pintada ficaria mais caro a cada linha.
+            _faixasAcima = new int[_linhasComFaixa.Count + 1];
+            for (int linha = 0; linha < _linhasComFaixa.Count; linha++)
+            {
+                _faixasAcima[linha + 1] = _faixasAcima[linha] + (_linhasComFaixa[linha] ? 1 : 0);
+            }
         }
 
-        public int AlturaDoCabecalho
-        {
-            get { return Escalar(86); }
-        }
+        /// <summary>Largura da matriz sem a barra de rolagem.</summary>
+        public int LarguraUtil { get; }
+
+        /// <summary>Quanto a lista esta rolada.</summary>
+        public int Deslocamento { get; }
+
+        public int AlturaDoCabecalho { get; }
 
         /// <summary>De uma linha sem faixa.</summary>
-        public int AlturaDaLinha
-        {
-            get { return Escalar(AlturaDaCelula); }
-        }
+        public int AlturaDaLinha { get; }
 
-        public int LarguraDosHorarios
-        {
-            get { return Escalar(94); }
-        }
+        public int LarguraDosHorarios { get; }
 
         /// <summary>
         /// Sem espaco para o cadeado e os 3 pontinhos lado a lado: eles ficam um sobre o outro e o cadeado perde a
         /// legenda.
         /// </summary>
-        public bool Estreita
-        {
-            get
-            {
-                int celula = (_larguraUtil - LarguraDosHorarios) / Calendario.DiasDaSemana.Count;
-                return celula < _larguraDosCheckBoxes + Escalar(LarguraDoCadeado + LarguraDoMenu + 3);
-            }
-        }
+        public bool Estreita { get; }
 
         public int Escalar(float medida)
         {
@@ -130,7 +131,7 @@ namespace PadelAlarm.Desktop.Grade
         public Rectangle ObterSemana(int linha)
         {
             return new Rectangle(
-                LarguraDosHorarios, ObterTopo(linha), _larguraUtil - LarguraDosHorarios, ObterAltura(linha));
+                LarguraDosHorarios, ObterTopo(linha), LarguraUtil - LarguraDosHorarios, ObterAltura(linha));
         }
 
         public Rectangle ObterMenu(int linha, DiaDaSemana dia)
@@ -214,13 +215,13 @@ namespace PadelAlarm.Desktop.Grade
 
         private int ObterTopo(int linha)
         {
-            int faixas = _linhasComFaixa.Take(linha).Count(possui => possui);
-            return AlturaDoCabecalho + (linha * AlturaDaLinha) + (faixas * Escalar(AlturaDaFaixa)) - _deslocamento;
+            int faixas = _faixasAcima[Math.Min(linha, _linhasComFaixa.Count)];
+            return AlturaDoCabecalho + (linha * AlturaDaLinha) + (faixas * Escalar(AlturaDaFaixa)) - Deslocamento;
         }
 
         private int ObterEsquerdaDoDia(int indice)
         {
-            int largura = _larguraUtil - LarguraDosHorarios;
+            int largura = LarguraUtil - LarguraDosHorarios;
             return LarguraDosHorarios + (largura * indice / Calendario.DiasDaSemana.Count);
         }
     }

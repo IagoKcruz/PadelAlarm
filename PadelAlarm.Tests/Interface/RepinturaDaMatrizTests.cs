@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Reflection;
 using System.Windows.Forms;
+using PadelAlarm.Core.Application;
 using PadelAlarm.Core.Domain;
 using PadelAlarm.Desktop.Grade;
 using PadelAlarm.Tests.Apoio;
@@ -40,6 +42,67 @@ namespace PadelAlarm.Tests.Interface
                 Chamar(matriz, "OnMouseLeave", EventArgs.Empty);
                 Assert.Equal(editavel ? 3 : 0, areas.Count);
             });
+        }
+
+        [Fact]
+        public void PosicoesGuardadasAcompanhamOQueMuda()
+        {
+            for (int hora = 9; hora < 23; hora++)
+            {
+                _cenario.Base.Grade.AdicionarHorario(TimeSpan.FromHours(hora), TimeSpan.FromHours(hora + 1));
+            }
+
+            _cenario.Base.ReplicarFaltantes();
+            Executar((matriz, areas) =>
+            {
+                ConferirPosicoes(matriz, false);
+                Assert.Same(matriz.Geometria, matriz.Geometria);
+
+                matriz.Rolar(-120);
+                Assert.True(matriz.Geometria.ObterHorario(0).Y < matriz.Geometria.AlturaDoCabecalho);
+                ConferirPosicoes(matriz, false);
+
+                matriz.Size = new Size(1000, 500);
+                ConferirPosicoes(matriz, false);
+
+                using (Font maior = new Font(matriz.Font.FontFamily, matriz.Font.Size * 1.5F))
+                {
+                    int altura = matriz.Geometria.AlturaDaLinha;
+                    matriz.Font = maior;
+                    Assert.True(matriz.Geometria.AlturaDaLinha > altura);
+                    ConferirPosicoes(matriz, false);
+
+                    _cenario.Base.Grade.AplicarBip(
+                        _cenario.Base.Primeiro, DiaDaSemana.Quarta, new AlteracaoDeBip(minutosPreFinal: 15));
+                    _cenario.Base.Grade.DesativarDia(DiaDaSemana.Sexta);
+                    Mostrar(matriz);
+                    ConferirPosicoes(matriz, true);
+                    Assert.Equal(CheckState.Checked, Marcacao(matriz, ElementoDaMatriz.Tarde, DiaDaSemana.Sexta));
+                    Assert.Equal(CheckState.Unchecked, Marcacao(matriz, ElementoDaMatriz.Tarde, DiaDaSemana.Quinta));
+                }
+            });
+        }
+
+        private static CheckState Marcacao(MatrizDaGrade matriz, ElementoDaMatriz elemento, DiaDaSemana dia)
+        {
+            return matriz.ObterMarcacao(new AlvoDaMatriz(elemento, -1, dia));
+        }
+
+        /// <summary>Contra uma geometria calculada agora, com a rolagem que esta valendo.</summary>
+        private static void ConferirPosicoes(MatrizDaGrade matriz, bool primeiraComFaixa)
+        {
+            GeometriaDaMatriz guardada = matriz.Geometria;
+            int rolado = guardada.AlturaDoCabecalho - guardada.ObterHorario(0).Y;
+            int rotulo = new[] { ElementoDaMatriz.TodosOsBips, ElementoDaMatriz.BipFinal, ElementoDaMatriz.BipPreFinal }
+                .Max(elemento => TextRenderer.MeasureText(
+                    MarcacaoDaCelula.ObterRotulo(elemento), matriz.Font, Size.Empty, TextFormatFlags.NoPadding).Width);
+            GeometriaDaMatriz nova = new GeometriaDaMatriz(
+                matriz.Font.Height,
+                matriz.ClientSize.Width - SystemInformation.VerticalScrollBarWidth,
+                rolado,
+                new[] { primeiraComFaixa },
+                rotulo);
+            Assert.All(matriz.Alvos, alvo => Assert.Equal(nova.Obter(alvo), guardada.Obter(alvo)));
         }
 
         /// <param name="teste">Recebe a matriz com os 2 horarios do cenario e a lista das areas mandadas pintar.</param>

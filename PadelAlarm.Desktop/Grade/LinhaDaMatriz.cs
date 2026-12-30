@@ -11,6 +11,8 @@ namespace PadelAlarm.Desktop.Grade
         {
             Horario = horario;
             Estados = estados;
+            NaoToca = estados.Values.All(estado => estado == null);
+            PossuiHorarioProprio = estados.Values.Any(estado => estado != null && estado.DifereDoMolde);
         }
 
         /// <summary>O horario no molde, que da nome a linha. O que vale em cada dia esta no estado da celula.</summary>
@@ -19,15 +21,9 @@ namespace PadelAlarm.Desktop.Grade
         /// <summary>Valor null quando o horario nao foi configurado para o dia.</summary>
         public IReadOnlyDictionary<DiaDaSemana, EstadoDaCelula> Estados { get; }
 
-        public bool NaoToca
-        {
-            get { return Estados.Values.All(estado => estado == null); }
-        }
+        public bool NaoToca { get; }
 
         /// <summary>A linha fica mais alta para caber a faixa com o horario proprio.</summary>
-        public bool PossuiHorarioProprio
-        {
-            get { return Estados.Values.Any(estado => estado != null && estado.DifereDoMolde); }
-        }
+        public bool PossuiHorarioProprio { get; }
     }
 }
