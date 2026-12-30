@@ -9,10 +9,13 @@ namespace PadelAlarm.Desktop.Telas
     /// <summary>Uma aba da janela principal.</summary>
     internal class TelaBase : UserControl
     {
+        private readonly AcoesDeEdicao _edicao;
+
         protected TelaBase(IMensageiro mensageiro, ModoEdicao modoEdicao)
         {
             Mensageiro = mensageiro;
             ModoEdicao = modoEdicao;
+            _edicao = new AcoesDeEdicao(mensageiro, modoEdicao, () => Atualizar());
             Dock = DockStyle.Fill;
             BackColor = Aparencia.Fundo;
         }
@@ -43,29 +46,13 @@ namespace PadelAlarm.Desktop.Telas
         /// <summary>Toda acao que muda alguma coisa passa por aqui, venha do mouse, do teclado ou do leitor de tela.</summary>
         protected void SeEditando(Action acao)
         {
-            if (ModoEdicao.Ligado)
-            {
-                acao();
-            }
+            _edicao.SeEditando(acao);
         }
 
-        /// <summary>
-        /// Os services lancam excecao quando recusam ou nao conseguem gravar, e mantem o estado anterior. A tela
-        /// mostra o motivo e volta a exibir o que esta valendo.
-        /// </summary>
+        /// <summary>Ver AcoesDeEdicao.Tentar.</summary>
         protected bool Tentar(Action acao)
         {
-            try
-            {
-                acao();
-                return true;
-            }
-            catch (Exception falha)
-            {
-                Atualizar();
-                Mensageiro.Informar(DescricaoDeErro.Descrever(falha));
-                return false;
-            }
+            return _edicao.Tentar(acao);
         }
 
         protected void MostrarResultado(string texto)

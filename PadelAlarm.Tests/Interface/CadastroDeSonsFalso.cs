@@ -19,10 +19,14 @@ namespace PadelAlarm.Tests.Interface
 
         public List<AcaoParaNomeExistente> Acoes { get; } = new List<AcaoParaNomeExistente>();
 
-        public Task<ResultadoDoCadastroDeSom> AdicionarAsync(string arquivoDeOrigem, AcaoParaNomeExistente acao)
+        /// <summary>Para a copia ficar em andamento, ou falhar.</summary>
+        public Task CopiaEmAndamento { get; set; } = Task.CompletedTask;
+
+        public async Task<ResultadoDoCadastroDeSom> AdicionarAsync(string arquivoDeOrigem, AcaoParaNomeExistente acao)
         {
             Acoes.Add(acao);
-            return Task.FromResult(Recusa ?? Adicionar(Path.GetFileName(arquivoDeOrigem), acao));
+            await CopiaEmAndamento.ConfigureAwait(false);
+            return Recusa ?? Adicionar(Path.GetFileName(arquivoDeOrigem), acao);
         }
 
         private ResultadoDoCadastroDeSom Adicionar(string nome, AcaoParaNomeExistente acao)
