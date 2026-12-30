@@ -1,8 +1,8 @@
 # Andamento da v3
 
-Para retomar de onde parou. Conferir sempre com `git log --oneline v2..v3` e `git status`:
-mudança sem commit é de um agente interrompido no meio da etapa. Valem, nesta ordem:
-`docs/v3/LEIA-AO-RETOMAR.md`, `ORDEM-DE-SERVICO-v3-ADENDO.md` e `ORDEM-DE-SERVICO-v3.md`.
+**A v3 terminou em 30/12/2026** e está na `main`, aqui e no GitHub. As branches `v2` e a `main` antiga foram apagadas; os
+commits delas continuam no histórico. Este arquivo fica como registro; para a próxima versão, partir do
+[resumo.md](resumo.md).
 
 ## Ponto de parada: 29/12/2026, 23:57
 
@@ -34,7 +34,11 @@ Parado a pedido do Iago e **retomado em 30/12/2026, 2:10**. O Iago está dormind
 
 ### Pendências para o Iago
 
-- (nada ainda)
+- **Testar o app aberto**, no seu PC e no Windows 7 do clube, com o roteiro de `docs/testes.md`
+- **Lançar a 3.0.0:** passos em `liberar-versao.md`. Não foi feito porque a tag publica o `.zip` para qualquer pessoa baixar
+- **Clique sobre o aviso do canto:** ele não fecha mais o aviso; vale para a célula que está embaixo. O aviso some em 3
+  segundos. Desfazer: reverter `958b855`
+- **Linha do GitHub na seção 8 do `CLAUDE.md`:** troquei "git é só local" por enviar só com o seu sim. Confira o texto
 
 | Etapa | Situação |
 |---|---|
@@ -55,7 +59,7 @@ Parado a pedido do Iago e **retomado em 30/12/2026, 2:10**. O Iago está dormind
 | B8 `estrutura-ui` | feito: `MatrizDaGrade` (835 para 307 linhas), `JanelaPrincipal` (603 para 356) e `TelaDeConfiguracaoGlobal` (421 para 305); 766 testes, 0 pixel de diferença |
 | Revisão final, parte 2 | feita (telas e `Grade/`), nada impede o envio; correções em `350b548` a `ba9e1aa`; 775 testes, 0 pixel de diferença |
 | B9 `atualizacao` | feito (`7b3feee`), 631 testes; falta o T5 no PC do clube (roteiro vai para `docs/testes.md` no fechamento) |
-| Fechamento do adendo | documentos feitos; falta o envio ao GitHub |
+| Fechamento do adendo | documentos feitos e envio ao GitHub conferido |
 
 ## Combinados com o Iago
 

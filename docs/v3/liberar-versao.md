@@ -42,7 +42,7 @@ formato do arquivo e só sobe quando o formato muda. Um não acompanha o outro, 
 
 ## Parte 2A. Gerar pelo GitHub
 
-Só funciona depois do primeiro envio do repositório ao GitHub. Em 29/12/2026 ele ainda não tinha sido feito.
+O repositório está no GitHub desde 30/12/2026. O primeiro lançamento por tag ainda não foi feito.
 
 1. Envie a `main` e a tag, trocando `1.2.0` pelo seu número. O `v` na frente é obrigatório:
 
