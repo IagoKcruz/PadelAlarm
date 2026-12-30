@@ -111,6 +111,9 @@
   <data name="BlocoTarde" xml:space="preserve">
     <value>{0} de tarde</value>
   </data>
+  <data name="BlocoTodoTravado" xml:space="preserve">
+    <value>{0}: nada mudou, porque todos os horários estão com o cadeado fechado.</value>
+  </data>
   <data name="BotaoDesativarDia" xml:space="preserve">
     <value>Desativar dia</value>
   </data>
@@ -201,6 +204,9 @@
   <data name="CelulaPreFinalNaoToca" xml:space="preserve">
     <value>O pré-final NÃO toca: os minutos não cabem na duração do horário.</value>
   </data>
+  <data name="CelulaTravadaNaoMudara" xml:space="preserve">
+    <value>O cadeado está fechado e esta célula não será alterada. Abra o cadeado antes.</value>
+  </data>
   <data name="CheckBoxFinal" xml:space="preserve">
     <value>Final</value>
   </data>
@@ -273,6 +279,9 @@
   <data name="DiaVoltouAoMolde" xml:space="preserve">
     <value>{0} voltou ao molde: {1}. Os bips ligados e desligados não mudaram.</value>
   </data>
+  <data name="DiasComOUltimo" xml:space="preserve">
+    <value>{0} e {1}</value>
+  </data>
   <data name="DicaCadeadoAberto" xml:space="preserve">
     <value>ABERTO: o que você mudar volta ao normal quando o dia acabar.
 Clique para fechar e manter.</value>
@@ -311,9 +320,6 @@ Clique para abrir: a alteração é desfeita na hora.</value>
   <data name="DuracaoComCadeadoAberto" xml:space="preserve">
     <value>Os bips voltam ao normal quando o dia acabar (cadeado aberto).</value>
   </data>
-  <data name="DuracaoComCadeadoFechado" xml:space="preserve">
-    <value>Os bips ficam assim até você abrir o cadeado.</value>
-  </data>
   <data name="DuracaoDosMinutos" xml:space="preserve">
     <value>Os minutos valem toda semana, até "Voltar ao molde".</value>
   </data>
@@ -328,6 +334,9 @@ Clique para abrir: a alteração é desfeita na hora.</value>
   </data>
   <data name="ErroArquivoInacessivel" xml:space="preserve">
     <value>Não foi possível acessar o arquivo. Se ele estiver aberto em outro programa, feche e tente de novo.</value>
+  </data>
+  <data name="ErroCelulaTravada" xml:space="preserve">
+    <value>Nada mudou: o horário {0} está com o cadeado fechado {1}. Abra o cadeado antes e tente de novo.</value>
   </data>
   <data name="ErroHorarioSobreposto" xml:space="preserve">
     <value>O horário {0} bate com o horário {1}, que já está cadastrado. Os horários não podem se sobrepor.</value>
@@ -618,10 +627,10 @@ Clique para abrir: a alteração é desfeita na hora.</value>
     <value>OK</value>
   </data>
   <data name="OndeEmTodaAGrade" xml:space="preserve">
-    <value>Onde: em TODOS os horários, de segunda a domingo, inclusive nas células com cadeado fechado.</value>
+    <value>Onde: em TODOS os horários, de segunda a domingo.</value>
   </data>
   <data name="OndeNaLinha" xml:space="preserve">
-    <value>Onde: no horário {0}, de segunda a domingo, inclusive nas células com cadeado fechado.</value>
+    <value>Onde: no horário {0}, de segunda a domingo.</value>
   </data>
   <data name="OndeSoNaCelula" xml:space="preserve">
     <value>Onde: só {0}, {1}.</value>
@@ -651,7 +660,7 @@ Clique para abrir: a alteração é desfeita na hora.</value>
     <value>Período livre. Vale só {0}, toda semana, até você clicar em "Voltar ao molde".</value>
   </data>
   <data name="PeriodoLivreNoMolde" xml:space="preserve">
-    <value>Período livre. Muda todos os dias, menos os que têm horário próprio.</value>
+    <value>Período livre. Muda todos os dias, menos os que têm horário próprio ou cadeado fechado.</value>
   </data>
   <data name="PeriodoLivreNovo" xml:space="preserve">
     <value>Período livre. Depois do último horário, clique em Concluir e em "Configurar para os dias da semana".</value>
@@ -693,10 +702,10 @@ Clique para abrir: a alteração é desfeita na hora.</value>
     <value>Nenhum registro neste dia.</value>
   </data>
   <data name="RegraAplicarATodos" xml:space="preserve">
-    <value>"Aplicar a todos" passa por cima do cadeado</value>
+    <value>"Aplicar a todos" não muda célula travada</value>
   </data>
   <data name="RegraAplicarATodosTexto" xml:space="preserve">
-    <value>Nos 3 pontinhos da célula, "aplicar a todos os dias deste horário" muda a linha inteira, e "aplicar a todos os dias e horários" muda a grade inteira. Os dois mudam também as células com cadeado fechado. O cadeado continua fechado, mas com o valor novo.</value>
+    <value>Nos 3 pontinhos da célula, "aplicar a todos os dias deste horário" muda a linha inteira, e "aplicar a todos os dias e horários" muda a grade inteira. Nos dois, as células com cadeado fechado ficam de fora, e o programa diz quantas são antes de salvar.</value>
   </data>
   <data name="RegraAppFechado" xml:space="preserve">
     <value>Bip que venceu com o programa fechado</value>
@@ -714,7 +723,7 @@ Clique para abrir: a alteração é desfeita na hora.</value>
     <value>Cadeado fechado</value>
   </data>
   <data name="RegraCadeadoFechadoTexto" xml:space="preserve">
-    <value>Os bips ficam como você deixou, toda semana, até você clicar no cadeado de novo. A virada do dia não mexe. "Desativar dia", "Desativar manhã" e "Desativar tarde" também não mexem em célula com cadeado fechado. Ao abrir o cadeado, a alteração é desfeita na hora.</value>
+    <value>A célula fica exatamente como está, toda semana: bips, minutos, início e fim. Nada muda uma célula travada: nem a virada do dia, nem os botões de desativar, nem "aplicar a todos", nem mudar o horário ou a configuração geral. Só o som continua seguindo a configuração geral. Para mudar, abra o cadeado antes: o que ele guardava é desfeito na hora. Para travar uma alteração, altere com o cadeado aberto e depois feche.</value>
   </data>
   <data name="RegraFecharJanela" xml:space="preserve">
     <value>Fechar a janela não desliga o PadelAlarm</value>
@@ -727,8 +736,8 @@ Clique para abrir: a alteração é desfeita na hora.</value>
   </data>
   <data name="RegraGravadoTexto" xml:space="preserve">
     <value>•  A lista de horários e a configuração geral.
-•  Bips de célula com cadeado fechado.
-•  Horário ou minutos próprios de um dia (faixa violeta): valem toda semana, com cadeado aberto ou fechado, até você clicar em "Voltar ao molde".
+•  Célula com cadeado fechado: bips, minutos, início e fim.
+•  Horário ou minutos próprios de um dia (faixa violeta): valem toda semana, até você clicar em "Voltar ao molde".
 •  Tudo o que for aplicado com "Sim" em "aplicar a todos".</value>
   </data>
   <data name="RegraModoEdicaoTexto" xml:space="preserve">
@@ -861,6 +870,24 @@ Clique para abrir: a alteração é desfeita na hora.</value>
   </data>
   <data name="TocarEsteBip" xml:space="preserve">
     <value>Tocar este bip</value>
+  </data>
+  <data name="TravadasNaoMudaram" xml:space="preserve">
+    <value>{0} células travadas não mudaram.</value>
+  </data>
+  <data name="TravadasNaoMudarao" xml:space="preserve">
+    <value>{0} células travadas não serão alteradas.</value>
+  </data>
+  <data name="TudoTravadoNadaMudara" xml:space="preserve">
+    <value>Nada será alterado: todas as células estão com o cadeado fechado.</value>
+  </data>
+  <data name="TudoTravadoNadaMudou" xml:space="preserve">
+    <value>Nada mudou: todas as células estão com o cadeado fechado. Abra antes o cadeado das que você quer mudar.</value>
+  </data>
+  <data name="UmaTravadaNaoMudara" xml:space="preserve">
+    <value>1 célula travada não será alterada.</value>
+  </data>
+  <data name="UmaTravadaNaoMudou" xml:space="preserve">
+    <value>1 célula travada não mudou.</value>
   </data>
   <data name="VaiAplicarParte" xml:space="preserve">
     <value>Vai aplicar: {0}. O resto fica como está em cada célula.</value>

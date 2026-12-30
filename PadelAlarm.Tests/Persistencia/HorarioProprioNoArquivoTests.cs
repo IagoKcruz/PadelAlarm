@@ -68,12 +68,15 @@ namespace PadelAlarm.Tests.Persistencia
         {
             CelulaGrade lida = GravarELer(new GradeSemanal(
                 new[] { CriarHorario(1, 6) },
-                new[] { new CelulaGrade(1, DiaDaSemana.Sexta, preFinalLigado, finalLigado, true) }))
+                new[]
+                {
+                    new CelulaGrade(1, DiaDaSemana.Sexta, preFinalLigado, finalLigado, false, new DateTime(2027, 1, 9))
+                }))
                 .ObterCelula(1, DiaDaSemana.Sexta);
 
             Assert.Equal(preFinalLigado, lida.PreFinalLigado);
             Assert.Equal(finalLigado, lida.FinalLigado);
-            Assert.True(lida.CadeadoFechado);
+            Assert.False(lida.CadeadoFechado);
         }
 
         [Fact]

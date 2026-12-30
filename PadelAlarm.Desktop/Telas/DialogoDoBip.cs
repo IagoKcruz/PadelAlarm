@@ -33,6 +33,7 @@ namespace PadelAlarm.Desktop.Telas
         private readonly Label _jaIncluido;
         private readonly Label _mudancas;
         private readonly Label _onde;
+        private ResultadoDoLote _resultado;
         private readonly FlowLayoutPanel _resumo;
 
         public DialogoDoBip(
@@ -107,9 +108,10 @@ namespace PadelAlarm.Desktop.Telas
 
         public bool Gravou { get; private set; }
 
+        /// <summary>Onde foi gravado e quantas celulas travadas ficaram de fora.</summary>
         public string OndeAplicou
         {
-            get { return _onde.Text; }
+            get { return DescricaoDaAlteracaoDeBip.AcrescentarTravadas(DescreverOnde(CriarAlteracao()), _resultado); }
         }
 
         internal string Resumo
@@ -138,7 +140,13 @@ namespace PadelAlarm.Desktop.Telas
             {
                 if (!alteracao.EstaVazia)
                 {
-                    _gradeService.AplicarBip(_molde.Id, _dia, alteracao);
+                    _resultado = _gradeService.AplicarBip(_molde.Id, _dia, alteracao);
+                    if (_resultado.TudoTravado)
+                    {
+                        _mensageiro.Informar(Textos.TudoTravadoNadaMudou);
+                        return;
+                    }
+
                     Gravou = true;
                 }
 
@@ -177,12 +185,28 @@ namespace PadelAlarm.Desktop.Telas
                 _todaAGrade.Sim);
         }
 
+        private string DescreverOnde(AlteracaoDeBip alteracao)
+        {
+            return DescricaoDaAlteracaoDeBip.DescreverOnde(alteracao, _molde, _original, _dia);
+        }
+
         private void MostrarResumo()
         {
             AlteracaoDeBip alteracao = CriarAlteracao();
             bool comEscopo = alteracao.AplicarEmTodosOsDias || alteracao.AplicarEmTodaAGrade;
-            _mudancas.Text = DescricaoDaAlteracaoDeBip.DescreverMudancas(alteracao);
-            _onde.Text = DescricaoDaAlteracaoDeBip.DescreverOnde(alteracao, _molde, _original, _dia);
+            if (_original.CadeadoFechado && !comEscopo)
+            {
+                _mudancas.Text = Textos.CelulaTravadaNaoMudara;
+                _onde.Text = string.Empty;
+            }
+            else
+            {
+                string travadas = DescricaoDaAlteracaoDeBip.DescreverTravadas(
+                    _gradeService.PreverEscopo(_molde.Id, alteracao));
+                _mudancas.Text = DescricaoDaAlteracaoDeBip.DescreverMudancas(alteracao);
+                _onde.Text = (DescreverOnde(alteracao) + " " + travadas).TrimEnd();
+            }
+
             _resumo.BackColor = comEscopo ? Aparencia.FundoDeAviso : Aparencia.FundoSuave;
             _resumo.ForeColor = comEscopo ? Aparencia.TextoDeAviso : Aparencia.Texto;
 

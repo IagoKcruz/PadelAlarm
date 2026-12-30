@@ -107,7 +107,18 @@ namespace PadelAlarm.Infrastructure.Storage
                 PreFinalLigado = celula.PreFinalLigado,
                 FinalLigado = celula.FinalLigado,
                 ExpiraEm = celula.ExpiraEm?.ToString(FormatoDeData, CultureInfo.InvariantCulture),
+                GuardadoPeloCadeado = celula.Guardado == null ? null : ParaDocumento(celula.Guardado),
                 HorarioProprio = excecao == null ? null : ParaDocumento(excecao)
+            };
+        }
+
+        private static HorarioGuardadoDocumento ParaDocumento(HorarioGuardado guardado)
+        {
+            return new HorarioGuardadoDocumento
+            {
+                Inicio = FormatarHora(guardado.Inicio),
+                Fim = FormatarHora(guardado.Fim),
+                MinutosPreFinal = guardado.MinutosPreFinal
             };
         }
 
@@ -145,7 +156,13 @@ namespace PadelAlarm.Infrastructure.Storage
                 celula.PreFinalLigado,
                 celula.FinalLigado,
                 celula.CadeadoFechado,
-                LerData(celula.ExpiraEm));
+                LerData(celula.ExpiraEm),
+                celula.GuardadoPeloCadeado == null ? null : ParaDominio(celula.GuardadoPeloCadeado));
+        }
+
+        private static HorarioGuardado ParaDominio(HorarioGuardadoDocumento guardado)
+        {
+            return new HorarioGuardado(LerHora(guardado.Inicio), LerHora(guardado.Fim), guardado.MinutosPreFinal);
         }
 
         private static ExcecaoDeHorario ParaDominio(int horarioId, DiaDaSemana dia, HorarioProprioDocumento proprio)

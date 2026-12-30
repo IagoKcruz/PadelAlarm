@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Linq;
+using PadelAlarm.Core.Application;
 using PadelAlarm.Core.Domain;
 
 namespace PadelAlarm.Desktop.Grade
@@ -37,6 +39,16 @@ namespace PadelAlarm.Desktop.Grade
         public static string ObterComPreposicao(DiaDaSemana dia)
         {
             return ComPreposicao[dia];
+        }
+
+        /// <summary>Ex.: "na segunda, na terça e no sábado".</summary>
+        public static string ListarComPreposicao(IReadOnlyList<DiaDaSemana> dias)
+        {
+            List<string> nomes = dias.Select(ObterComPreposicao).ToList();
+            return nomes.Count == 1
+                ? nomes[0]
+                : Modelo.Preencher(
+                    Textos.DiasComOUltimo, string.Join(", ", nomes.Take(nomes.Count - 1)), nomes.Last());
         }
     }
 }

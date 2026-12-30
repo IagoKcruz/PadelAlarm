@@ -96,7 +96,7 @@ namespace PadelAlarm.Tests.Persistencia
             Assert.False(service.Atual.Audio.VolumeConhecido);
 
             // O reset da meia-noite nao tem o que mudar e nao pode falhar a cada segundo.
-            Assert.Equal(0, grade.AplicarReset());
+            Assert.Equal(0, grade.AplicarReset().Alteradas);
             ConfiguracaoProtegidaException recusa = Assert.Throws<ConfiguracaoProtegidaException>(
                 () => service.Alterar(atual => atual.ComAudio(new ConfiguracaoDeAudio(10))));
             Assert.Contains(motivo, recusa.Message);

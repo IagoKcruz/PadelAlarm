@@ -30,6 +30,9 @@
   <data name="CelulaDeHorarioInexistente" xml:space="preserve">
     <value>Existe célula para o horário inexistente {0}.</value>
   </data>
+  <data name="CelulaTravada" xml:space="preserve">
+    <value>O horário {0} está com o cadeado fechado. Abra o cadeado antes de mudar.</value>
+  </data>
   <data name="ConfiguracaoDeVersaoMaisNova" xml:space="preserve">
     <value>O config.json foi gravado por uma versão mais nova do PadelAlarm (formato {0}; este programa entende até o {1}). O arquivo não foi alterado. Abra o programa mais novo para a grade voltar.</value>
   </data>

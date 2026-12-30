@@ -29,10 +29,13 @@ namespace PadelAlarm.Core.Application
         /// <summary>Bip ligado ou desligado so nesta celula. Nao inclui periodo nem minutos proprios.</summary>
         public bool PossuiAlteracao { get; }
 
-        /// <summary>Periodo e minutos proprios deste dia, ou null quando a celula segue o molde.</summary>
+        /// <summary>
+        /// Periodo e minutos deste dia diferentes dos do molde, ou null. Na celula travada pode ser so o que o cadeado
+        /// guardou.
+        /// </summary>
         public ExcecaoDeHorario Excecao { get; }
 
-        /// <summary>Verdadeiro quando "voltar ao molde" tem o que desfazer.</summary>
+        /// <summary>Com o cadeado aberto, verdadeiro quando "voltar ao molde" tem o que desfazer.</summary>
         public bool DifereDoMolde
         {
             get { return Excecao != null; }

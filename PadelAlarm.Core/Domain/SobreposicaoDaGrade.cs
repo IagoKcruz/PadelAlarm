@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -5,7 +6,8 @@ namespace PadelAlarm.Core.Domain
 {
     /// <summary>
     /// Validacao do molde e de cada dia. Os dias consideram a lista inteira, mesmo o que ainda nao foi replicado:
-    /// assim "configurar para os dias da semana" nunca cria uma sobreposicao.
+    /// assim "configurar para os dias da semana" nunca cria uma sobreposicao. Celula travada conta com o periodo que o
+    /// cadeado guardou.
     /// </summary>
     public static class SobreposicaoDaGrade
     {
@@ -14,15 +16,24 @@ namespace PadelAlarm.Core.Domain
         /// <returns>O primeiro conflito, ou null.</returns>
         public static ConflitoDeHorario Procurar(
             IReadOnlyList<Horario> horarios,
+            IReadOnlyList<CelulaGrade> celulas,
             IReadOnlyList<ExcecaoDeHorario> excecoes,
             int? candidatoId = null,
             DiaDaSemana? diaDoCandidato = null)
         {
             // Sem periodo proprio, todos os dias sao iguais ao molde e a comparacao dele ja basta.
             return ProcurarNoMolde(horarios, candidatoId)
-                ?? (excecoes.Any(excecao => excecao.PossuiPeriodo)
-                    ? ProcurarNosDias(horarios, excecoes, candidatoId, diaDoCandidato)
+                ?? (excecoes.Any(excecao => excecao.PossuiPeriodo) || AlgumaTravadaDifereDoMolde(horarios, celulas)
+                    ? ProcurarNosDias(horarios, celulas, excecoes, candidatoId, diaDoCandidato)
                     : null);
+        }
+
+        private static bool AlgumaTravadaDifereDoMolde(
+            IReadOnlyList<Horario> horarios,
+            IReadOnlyList<CelulaGrade> celulas)
+        {
+            return celulas.Any(celula => celula.Guardado != null
+                && !celula.Guardado.TemOPeriodoDe(horarios.First(horario => horario.Id == celula.HorarioId)));
         }
 
         private static ConflitoDeHorario ProcurarNoMolde(IReadOnlyList<Horario> horarios, int? candidatoId)
@@ -47,12 +58,18 @@ namespace PadelAlarm.Core.Domain
 
         private static ConflitoDeHorario ProcurarNosDias(
             IReadOnlyList<Horario> horarios,
+            IReadOnlyList<CelulaGrade> celulas,
             IReadOnlyList<ExcecaoDeHorario> excecoes,
             int? candidatoId,
             DiaDaSemana? diaDoCandidato)
         {
+            Dictionary<Tuple<int, DiaDaSemana>, HorarioGuardado> guardados = celulas
+                .Where(celula => celula.Guardado != null)
+                .ToDictionary(celula => Tuple.Create(celula.HorarioId, celula.Dia), celula => celula.Guardado);
+            Dictionary<Tuple<int, DiaDaSemana>, ExcecaoDeHorario> proprios = excecoes
+                .ToDictionary(excecao => Tuple.Create(excecao.HorarioId, excecao.Dia));
             List<OcorrenciaDeHorario> ocorrencias = Calendario.DiasDaSemana
-                .SelectMany(dia => horarios.Select(horario => CriarOcorrencia(horario, dia, excecoes)))
+                .SelectMany(dia => horarios.Select(horario => CriarOcorrencia(horario, dia, guardados, proprios)))
                 .ToList();
 
             for (int indice = 0; indice < ocorrencias.Count; indice++)
@@ -78,11 +95,16 @@ namespace PadelAlarm.Core.Domain
         private static OcorrenciaDeHorario CriarOcorrencia(
             Horario horario,
             DiaDaSemana dia,
-            IReadOnlyList<ExcecaoDeHorario> excecoes)
+            Dictionary<Tuple<int, DiaDaSemana>, HorarioGuardado> guardados,
+            Dictionary<Tuple<int, DiaDaSemana>, ExcecaoDeHorario> excecoes)
         {
-            ExcecaoDeHorario excecao = excecoes
-                .FirstOrDefault(candidata => candidata.HorarioId == horario.Id && candidata.Dia == dia);
-            return new OcorrenciaDeHorario(excecao == null ? horario : excecao.AplicarAo(horario), dia);
+            Tuple<int, DiaDaSemana> chave = Tuple.Create(horario.Id, dia);
+            HorarioGuardado guardado;
+            ExcecaoDeHorario excecao;
+            guardados.TryGetValue(chave, out guardado);
+            excecoes.TryGetValue(chave, out excecao);
+            return new OcorrenciaDeHorario(
+                guardado?.AplicarAo(horario) ?? excecao?.AplicarAo(horario) ?? horario, dia);
         }
 
         private static ConflitoDeHorario CriarConflito(OcorrenciaDeHorario candidato, OcorrenciaDeHorario existente)

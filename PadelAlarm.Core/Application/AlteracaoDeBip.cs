@@ -32,10 +32,10 @@ namespace PadelAlarm.Core.Application
 
         public int? MinutosPreFinal { get; }
 
-        /// <summary>O horario da celula de origem, de segunda a domingo, inclusive celulas travadas.</summary>
+        /// <summary>O horario da celula de origem, de segunda a domingo, menos as celulas travadas.</summary>
         public bool AplicarEmTodosOsDias { get; }
 
-        /// <summary>Todos os dias e horarios, inclusive celulas travadas. Manda no AplicarEmTodosOsDias.</summary>
+        /// <summary>Todos os dias e horarios, menos as celulas travadas. Manda no AplicarEmTodosOsDias.</summary>
         public bool AplicarEmTodaAGrade { get; }
 
         public bool EstaVazia

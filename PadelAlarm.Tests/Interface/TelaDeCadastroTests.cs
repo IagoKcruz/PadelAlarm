@@ -49,6 +49,43 @@ namespace PadelAlarm.Tests.Interface
         }
 
         [Fact]
+        public void RemoverComCelulaTravadaRecusaEDizOsDias()
+        {
+            _cenario.Base.Grade.DefinirCadeado(_cenario.Base.Primeiro, DiaDaSemana.Terca, true);
+            _cenario.Base.Grade.DefinirCadeado(_cenario.Base.Primeiro, DiaDaSemana.Sabado, true);
+            ThreadDeTela.Executar(() =>
+            {
+                using (TelaDeCadastro tela = _cenario.CriarTelaDeCadastro())
+                {
+                    tela.Remover(tela.Linhas.First().Item.Horario);
+                    Assert.Equal(2, tela.Linhas.Count());
+
+                    tela.RestaurarPadrao(tela.Linhas.First().Item.Horario);
+                    Assert.EndsWith("2 células travadas não mudaram.", tela.Resultado);
+                }
+            });
+
+            Assert.Contains("na terça e no sábado", Assert.Single(_cenario.Mensageiro.Mensagens));
+        }
+
+        [Fact]
+        public void PeriodoGuardadoPeloCadeadoApareceComoDiaDiferente()
+        {
+            _cenario.Base.Grade.DefinirCadeado(_cenario.Base.Primeiro, DiaDaSemana.Terca, true);
+            ThreadDeTela.Executar(() =>
+            {
+                using (TelaDeCadastro tela = _cenario.CriarTelaDeCadastro())
+                {
+                    Assert.Equal("Igual de segunda a domingo.", tela.Linhas.First().Item.Dias);
+
+                    _cenario.Base.Grade.AtualizarHorario(
+                        _cenario.Base.Primeiro, CenarioDeGrade.Hora("05:00"), CenarioDeGrade.Hora("06:00"));
+                    Assert.Equal("Dias diferentes: terça 06:00-07:15.", tela.Linhas.First().Item.Dias);
+                }
+            });
+        }
+
+        [Fact]
         public void VoltarAoPadraoGlobalERemoverContinuamDisponiveis()
         {
             _cenario.Base.Grade.AplicarBip(

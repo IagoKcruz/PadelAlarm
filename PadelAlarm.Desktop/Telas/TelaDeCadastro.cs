@@ -117,9 +117,11 @@ namespace PadelAlarm.Desktop.Telas
         {
             SeEditando(() =>
             {
-                if (Tentar(() => _gradeService.RestaurarPadraoDoHorario(horario.Id)))
+                ResultadoDoLote resultado = null;
+                if (Tentar(() => resultado = _gradeService.RestaurarPadraoDoHorario(horario.Id)))
                 {
-                    MostrarResultado(Modelo.Preencher(Textos.HorarioSeguePadraoGlobal, horario));
+                    MostrarResultado(DescricaoDaAlteracaoDeBip.AcrescentarTravadas(
+                        Modelo.Preencher(Textos.HorarioSeguePadraoGlobal, horario), resultado));
                 }
             });
         }
@@ -128,6 +130,13 @@ namespace PadelAlarm.Desktop.Telas
         {
             SeEditando(() =>
             {
+                List<DiaDaSemana> travados = ObterDiasTravados(horario.Id);
+                if (travados.Count > 0)
+                {
+                    Mensageiro.Informar(DescricaoDeErro.DescreverTravada(horario, travados));
+                    return;
+                }
+
                 bool confirmado = Mensageiro.Confirmar(
                     Modelo.Preencher(Textos.PerguntaRemoverHorario, horario), Textos.Remover);
 
@@ -137,6 +146,13 @@ namespace PadelAlarm.Desktop.Telas
                     MostrarResultado(Modelo.Preencher(Textos.HorarioRemovido, horario));
                 }
             });
+        }
+
+        private List<DiaDaSemana> ObterDiasTravados(int horarioId)
+        {
+            return Calendario.DiasDaSemana
+                .Where(dia => _gradeService.ObterEstadoDaCelula(horarioId, dia)?.CadeadoFechado == true)
+                .ToList();
         }
 
         private void RecriarLinhas(IReadOnlyList<ItemDoCadastro> itens)
@@ -207,7 +223,8 @@ namespace PadelAlarm.Desktop.Telas
                 {
                     MostrarResultado(horario == null
                         ? Textos.HorariosAdicionados
-                        : Textos.HorarioAlterado);
+                        : DescricaoDaAlteracaoDeBip.AcrescentarTravadas(
+                            Textos.HorarioAlterado, dialogo.ResultadoNosDias));
                 }
             }
         }

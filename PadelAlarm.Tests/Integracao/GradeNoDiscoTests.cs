@@ -52,12 +52,12 @@ namespace PadelAlarm.Tests.Integracao
             _app.Grade.DefinirTodosOsBipsDaCelula(_primeiro, DiaDaSemana.Segunda, false);
 
             _app.Reabrir(Segunda.AddDays(1).AddSeconds(-1));
-            Assert.Equal(0, _app.Grade.AplicarReset());
+            Assert.Equal(0, _app.Grade.AplicarReset().Alteradas);
             Assert.False(_app.Efetiva(_primeiro, DiaDaSemana.Segunda).FinalLigado);
 
             _app.Reabrir(Segunda.AddDays(1).AddHours(6));
             Assert.True(_app.Efetiva(_primeiro, DiaDaSemana.Segunda).FinalLigado);
-            Assert.Equal(1, _app.Grade.AplicarReset());
+            Assert.Equal(1, _app.Grade.AplicarReset().Alteradas);
             Assert.False(_app.CelulaNoDisco(_primeiro, DiaDaSemana.Segunda).PossuiAlteracao);
         }
 
@@ -70,7 +70,7 @@ namespace PadelAlarm.Tests.Integracao
             foreach (int dias in new[] { 1, 7, 40 })
             {
                 _app.Reabrir(Segunda.AddDays(dias));
-                Assert.Equal(0, _app.Grade.AplicarReset());
+                Assert.Equal(0, _app.Grade.AplicarReset().Alteradas);
                 Assert.False(_app.Efetiva(_primeiro, DiaDaSemana.Segunda).PreFinalLigado);
                 Assert.True(_app.Efetiva(_primeiro, DiaDaSemana.Segunda).FinalLigado);
             }
@@ -82,7 +82,7 @@ namespace PadelAlarm.Tests.Integracao
         }
 
         [Fact]
-        public void AplicarEmTodosNaCelulaTravadaFicaGravado()
+        public void CelulaTravadaPuladaNoAplicarEmTodosContinuaIgualDepoisDeReabrir()
         {
             _app.Grade.DefinirTodosOsBipsDaCelula(_segundo, DiaDaSemana.Quarta, false);
             _app.Grade.DefinirCadeado(_segundo, DiaDaSemana.Quarta, true);
@@ -92,22 +92,29 @@ namespace PadelAlarm.Tests.Integracao
             _app.Grade.AplicarReset();
 
             Assert.True(_app.Grade.ObterEstadoDaCelula(_segundo, DiaDaSemana.Quarta).CadeadoFechado);
-            Assert.True(_app.Efetiva(_segundo, DiaDaSemana.Quarta).PreFinalLigado);
-            Assert.Equal(8, _app.Efetiva(_segundo, DiaDaSemana.Quarta).MinutosPreFinal);
+            Assert.False(_app.Efetiva(_segundo, DiaDaSemana.Quarta).PreFinalLigado);
+            Assert.Equal(10, _app.Efetiva(_segundo, DiaDaSemana.Quarta).MinutosPreFinal);
+            Assert.Equal(8, _app.Efetiva(_segundo, DiaDaSemana.Quinta).MinutosPreFinal);
             Assert.False(_app.Efetiva(_segundo, DiaDaSemana.Quarta).FinalLigado);
         }
 
         [Theory]
         [InlineData(false, false, 1)]
-        [InlineData(true, false, 7)]
-        [InlineData(false, true, 14)]
+        [InlineData(true, false, 6)]
+        [InlineData(false, true, 12)]
         public void CadaEscopoDoDialogoSobreviveAoReinicio(bool todosOsDias, bool todaAGrade, int celulasAlteradas)
         {
-            _app.Grade.DefinirCadeado(_primeiro, DiaDaSemana.Quarta, true);
+            _app.Grade.DefinirCadeado(_primeiro, DiaDaSemana.Quinta, true);
             _app.Grade.DefinirCadeado(_segundo, DiaDaSemana.Sexta, true);
 
             _app.Grade.AplicarBip(
                 _primeiro, DiaDaSemana.Quarta, new AlteracaoDeBip(true, false, 5, todosOsDias, todaAGrade));
+            if (!todosOsDias && !todaAGrade)
+            {
+                // Sem escopo a alteracao e temporaria: so o cadeado, fechado depois, a mantem.
+                _app.Grade.DefinirCadeado(_primeiro, DiaDaSemana.Quarta, true);
+            }
+
             _app.Reabrir(Segunda.AddDays(9));
             _app.Grade.AplicarReset();
 
@@ -118,7 +125,8 @@ namespace PadelAlarm.Tests.Integracao
             Assert.Equal(celulasAlteradas, efetivas.Count(efetiva => efetiva.MinutosPreFinal == 5));
             Assert.All(efetivas, efetiva => Assert.True(efetiva.FinalLigado));
             Assert.False(_app.Efetiva(_primeiro, DiaDaSemana.Quarta).PreFinalLigado);
-            Assert.Equal(2, _app.Configuracao.Atual.Grade.Celulas.Count(celula => celula.CadeadoFechado));
+            Assert.True(_app.Efetiva(_primeiro, DiaDaSemana.Quinta).PreFinalLigado);
+            Assert.True(_app.Efetiva(_segundo, DiaDaSemana.Sexta).PreFinalLigado);
         }
 
         [Fact]
@@ -148,11 +156,11 @@ namespace PadelAlarm.Tests.Integracao
             _app.Grade.DefinirTodosOsBipsDaCelula(noturno, DiaDaSemana.Domingo, false);
 
             _app.Reabrir(domingo.AddDays(1).AddMinutes(10));
-            Assert.Equal(0, _app.Grade.AplicarReset());
+            Assert.Equal(0, _app.Grade.AplicarReset().Alteradas);
             Assert.Empty(_app.Grade.ObterBips(domingo.AddDays(1), domingo.AddDays(1).AddHours(1)));
 
             _app.Reabrir(domingo.AddDays(1).AddHours(1));
-            Assert.Equal(1, _app.Grade.AplicarReset());
+            Assert.Equal(1, _app.Grade.AplicarReset().Alteradas);
         }
 
         [Fact]

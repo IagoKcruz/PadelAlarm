@@ -360,6 +360,9 @@ namespace PadelAlarm.Tests.Persistencia
                 celula.PreFinalLigado,
                 celula.FinalLigado,
                 celula.CadeadoFechado,
+                celula.Guardado?.Inicio,
+                celula.Guardado?.Fim,
+                celula.Guardado?.MinutosPreFinal,
                 celula.ExpiraEm);
         }
 

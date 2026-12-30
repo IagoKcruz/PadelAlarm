@@ -43,6 +43,37 @@ namespace PadelAlarm.Desktop.Telas
             return Modelo.Preencher(mudancas.Count == 3 ? Textos.VaiAplicarTudo : Textos.VaiAplicarParte, lista);
         }
 
+        /// <summary>O que fica de fora do escopo por causa do cadeado, antes de salvar; vazio se nada ficar.</summary>
+        public static string DescreverTravadas(ResultadoDoLote previsto)
+        {
+            if (previsto.TudoTravado)
+            {
+                return Textos.TudoTravadoNadaMudara;
+            }
+
+            if (previsto.Travadas == 0)
+            {
+                return string.Empty;
+            }
+
+            return previsto.Travadas == 1
+                ? Textos.UmaTravadaNaoMudara
+                : Modelo.Preencher(Textos.TravadasNaoMudarao, previsto.Travadas);
+        }
+
+        /// <summary>O resultado de uma acao ja feita, com quantas celulas o cadeado deixou de fora.</summary>
+        public static string AcrescentarTravadas(string resultado, ResultadoDoLote feito)
+        {
+            if (feito.Travadas == 0)
+            {
+                return resultado;
+            }
+
+            return resultado + " " + (feito.Travadas == 1
+                ? Textos.UmaTravadaNaoMudou
+                : Modelo.Preencher(Textos.TravadasNaoMudaram, feito.Travadas));
+        }
+
         public static string DescreverOnde(AlteracaoDeBip alteracao, Horario molde, EstadoDaCelula celula, DiaDaSemana dia)
         {
             if (alteracao.AplicarEmTodaAGrade)
@@ -61,9 +92,7 @@ namespace PadelAlarm.Desktop.Telas
             };
             if (alteracao.FinalLigado.HasValue || alteracao.PreFinalLigado.HasValue)
             {
-                frases.Add(celula.CadeadoFechado
-                    ? Textos.DuracaoComCadeadoFechado
-                    : Textos.DuracaoComCadeadoAberto);
+                frases.Add(Textos.DuracaoComCadeadoAberto);
             }
 
             if (alteracao.MinutosPreFinal.HasValue)

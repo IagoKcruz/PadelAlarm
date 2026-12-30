@@ -1,0 +1,58 @@
+﻿{
+  "versaoDoEsquema": 3,
+  "padraoGlobal": {
+    "preFinalLigado": true,
+    "finalLigado": true,
+    "minutosPreFinal": 12,
+    "somPreFinal": "apito-início.mp3",
+    "somFinal": "gongo.wav"
+  },
+  "audio": {
+    "volumeMusica": 65,
+    "dispositivoMusicaId": null,
+    "dispositivoBipId": null
+  },
+  "horarios": [
+    {
+      "id": 1,
+      "inicio": "06:00",
+      "fim": "07:15",
+      "preFinalLigado": null,
+      "finalLigado": null,
+      "minutosPreFinal": null,
+      "dias": {
+        "segunda": {
+          "cadeadoFechado": false
+        },
+        "terca": {
+          "cadeadoFechado": true,
+          "preFinalLigado": false,
+          "finalLigado": true,
+          "guardadoPeloCadeado": {
+            "inicio": "05:30",
+            "fim": "06:45",
+            "minutosPreFinal": 20
+          },
+          "horarioProprio": {
+            "minutosPreFinal": 8
+          }
+        },
+        "quarta": {
+          "cadeadoFechado": false
+        },
+        "quinta": {
+          "cadeadoFechado": false
+        },
+        "sexta": {
+          "cadeadoFechado": false
+        },
+        "sabado": {
+          "cadeadoFechado": false
+        },
+        "domingo": {
+          "cadeadoFechado": false
+        }
+      }
+    }
+  ]
+}

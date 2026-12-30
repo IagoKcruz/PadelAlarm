@@ -46,7 +46,7 @@ namespace PadelAlarm.Desktop.Telas
                     DescreverPreFinal(efetiva, naoCabe)),
                 faltaReplicar
                     ? Textos.CadastroNaoReplicado
-                    : DescreverDiasProprios(configuracao.Grade, horario.Id),
+                    : DescreverDiasProprios(configuracao, horario.Id),
                 naoCabe || faltaReplicar);
         }
 
@@ -62,11 +62,12 @@ namespace PadelAlarm.Desktop.Telas
                 : Modelo.Preencher(Textos.CadastroPreFinal, efetiva.MinutosPreFinal);
         }
 
-        private static string DescreverDiasProprios(GradeSemanal grade, int horarioId)
+        private static string DescreverDiasProprios(ConfiguracaoDoApp configuracao, int horarioId)
         {
-            List<string> proprios = grade.Excecoes
-                .Where(excecao => excecao.HorarioId == horarioId)
-                .Select(excecao => DescreverDia(grade, excecao))
+            List<string> proprios = Calendario.DiasDaSemana
+                .Select(dia => DiferencaDoMolde.Obter(configuracao, horarioId, dia))
+                .Where(diferenca => diferenca != null)
+                .Select(diferenca => DescreverDia(configuracao.Grade, diferenca))
                 .ToList();
             return proprios.Count == 0
                 ? Textos.CadastroDiasIguais

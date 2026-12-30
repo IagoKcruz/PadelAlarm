@@ -62,7 +62,11 @@ namespace PadelAlarm.Tests.Persistencia
             CelulaGrade travada = grade.ObterCelula(1, DiaDaSemana.Terca);
             Assert.True(travada.CadeadoFechado);
             Assert.False(travada.PreFinalLigado);
-            Assert.Null(travada.FinalLigado);
+
+            // A versao 1 guardava so o que foi mudado; a travada fica com tudo o que mostrava.
+            Assert.True(travada.FinalLigado);
+            Assert.Equal("06:00-07:15", grade.ObterHorarioDoDia(1, DiaDaSemana.Terca).ToString());
+            Assert.Equal(10, travada.Guardado.MinutosPreFinal);
 
             CelulaGrade temporaria = grade.ObterCelula(15, DiaDaSemana.Domingo);
             Assert.False(temporaria.CadeadoFechado);
@@ -123,16 +127,16 @@ namespace PadelAlarm.Tests.Persistencia
         {
             ConfiguracaoDoApp migrada = CriarRepository().Carregar();
             GradeSemanal grade = migrada.Grade;
-            ExcecaoDeHorario naTravada = new ExcecaoDeHorario(
-                1, DiaDaSemana.Terca, new TimeSpan(5, 30, 0), new TimeSpan(6, 45, 0), 7);
+            ExcecaoDeHorario naQuinta = new ExcecaoDeHorario(
+                1, DiaDaSemana.Quinta, new TimeSpan(5, 30, 0), new TimeSpan(6, 45, 0), 7);
             CriarRepository().Salvar(migrada.ComGrade(
-                new GradeSemanal(grade.Horarios, grade.Celulas, new[] { naTravada })));
+                new GradeSemanal(grade.Horarios, grade.Celulas, new[] { naQuinta })));
 
             GradeSemanal lida = CriarRepository().Carregar().Grade;
 
-            Horario daTerca = lida.ObterHorarioDoDia(1, DiaDaSemana.Terca);
-            Assert.Equal("05:30-06:45", daTerca.ToString());
-            Assert.Equal(7, daTerca.MinutosPreFinal);
+            Horario daQuinta = lida.ObterHorarioDoDia(1, DiaDaSemana.Quinta);
+            Assert.Equal("05:30-06:45", daQuinta.ToString());
+            Assert.Equal(7, daQuinta.MinutosPreFinal);
             Assert.Equal("06:00-07:15", lida.ObterHorarioDoDia(1, DiaDaSemana.Quarta).ToString());
             Assert.Single(lida.Excecoes);
             Assert.True(lida.ObterCelula(1, DiaDaSemana.Terca).CadeadoFechado);

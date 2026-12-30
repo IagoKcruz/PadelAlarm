@@ -204,16 +204,17 @@ namespace PadelAlarm.Tests
         }
 
         [Fact]
-        public void VoltarAoMoldeNaCelulaTravadaMantemOCadeadoEOsBipsDesligados()
+        public void VoltarAoMoldeNaCelulaTravadaERecusadoENadaMuda()
         {
             Alterar(_cenario.Primeiro, DiaDaSemana.Segunda, "10:00", "11:15");
-            _cenario.Grade.DefinirCadeado(_cenario.Primeiro, DiaDaSemana.Segunda, true);
             _cenario.Grade.DefinirTodosOsBipsDaCelula(_cenario.Primeiro, DiaDaSemana.Segunda, false);
+            _cenario.Grade.DefinirCadeado(_cenario.Primeiro, DiaDaSemana.Segunda, true);
 
-            _cenario.Grade.VoltarAoMolde(_cenario.Primeiro, DiaDaSemana.Segunda);
+            Assert.Throws<CelulaTravadaException>(
+                () => _cenario.Grade.VoltarAoMolde(_cenario.Primeiro, DiaDaSemana.Segunda));
 
             EstadoDaCelula estado = _cenario.Grade.ObterEstadoDaCelula(_cenario.Primeiro, DiaDaSemana.Segunda);
-            Assert.False(estado.DifereDoMolde);
+            Assert.Equal("10:00-11:15", estado.Horario.ToString());
             Assert.True(estado.CadeadoFechado);
             Assert.False(estado.Configuracao.FinalLigado);
             Assert.False(estado.Configuracao.PreFinalLigado);

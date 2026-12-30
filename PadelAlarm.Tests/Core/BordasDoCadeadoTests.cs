@@ -58,15 +58,15 @@ namespace PadelAlarm.Tests
         }
 
         [Fact]
-        public void AplicadoEmTodosNaCelulaTravadaSobreviveAoReset()
+        public void TravadaPuladaNoAplicarEmTodosContinuaIgualDepoisDoReset()
         {
             _cenario.Grade.DefinirCadeado(_cenario.Segundo, DiaDaSemana.Segunda, true);
-            _cenario.Grade.DefinirBipDaCelula(_cenario.Segundo, DiaDaSemana.Segunda, TipoBip.PreFinal, true);
 
             _cenario.Grade.ConfigurarPreFinal(_cenario.Primeiro, false, null, true);
             _cenario.IrPara(CenarioDeGrade.Segunda.AddDays(8));
 
-            Assert.False(_cenario.Efetiva(_cenario.Segundo, DiaDaSemana.Segunda).PreFinalLigado);
+            Assert.True(_cenario.Efetiva(_cenario.Segundo, DiaDaSemana.Segunda).PreFinalLigado);
+            Assert.False(_cenario.Efetiva(_cenario.Segundo, DiaDaSemana.Terca).PreFinalLigado);
             Assert.True(_cenario.Grade.ObterEstadoDaCelula(_cenario.Segundo, DiaDaSemana.Segunda).CadeadoFechado);
         }
 

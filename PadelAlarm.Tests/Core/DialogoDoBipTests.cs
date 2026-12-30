@@ -18,18 +18,22 @@ namespace PadelAlarm.Tests
         [InlineData(true, false)]
         [InlineData(false, true)]
         [InlineData(true, true)]
-        public void CadaEscopoAlteraExatamenteOSeuConjuntoInclusiveTravadas(bool todosOsDias, bool todaAGrade)
+        public void CadaEscopoAlteraExatamenteOSeuConjuntoMenosTravadas(bool todosOsDias, bool todaAGrade)
         {
             Travar(_cenario.Primeiro, DiaDaSemana.Sexta);
             Travar(_cenario.Segundo, DiaDaSemana.Sexta);
 
-            _cenario.Grade.AplicarBip(
-                _cenario.Primeiro, Origem, new AlteracaoDeBip(false, false, 5, todosOsDias, todaAGrade));
+            AlteracaoDeBip alteracao = new AlteracaoDeBip(false, false, 5, todosOsDias, todaAGrade);
+            ResultadoDoLote previsto = _cenario.Grade.PreverEscopo(_cenario.Primeiro, alteracao);
+            ResultadoDoLote feito = _cenario.Grade.AplicarBip(_cenario.Primeiro, Origem, alteracao);
 
+            int travadasNoEscopo = (todosOsDias || todaAGrade ? 1 : 0) + (todaAGrade ? 1 : 0);
+            Assert.Equal(travadasNoEscopo, previsto.Travadas);
+            Assert.Equal(travadasNoEscopo, feito.Travadas);
             Assert.All(_cenario.Configuracao.Atual.Grade.Celulas, celula =>
             {
-                bool noEscopo = todaAGrade
-                    || (celula.HorarioId == _cenario.Primeiro && (todosOsDias || celula.Dia == Origem));
+                bool noEscopo = celula.Dia != DiaDaSemana.Sexta && (todaAGrade
+                    || (celula.HorarioId == _cenario.Primeiro && (todosOsDias || celula.Dia == Origem)));
                 ConfiguracaoBip efetiva = _cenario.Efetiva(celula.HorarioId, celula.Dia);
                 Assert.Equal(!noEscopo, efetiva.FinalLigado);
                 Assert.Equal(!noEscopo, efetiva.PreFinalLigado);
@@ -50,8 +54,8 @@ namespace PadelAlarm.Tests
         {
             foreach (int horarioId in new[] { _cenario.Primeiro, _cenario.Segundo })
             {
-                Travar(horarioId, DiaDaSemana.Sexta);
                 _cenario.Grade.DefinirTodosOsBipsDaCelula(horarioId, DiaDaSemana.Sexta, false);
+                Travar(horarioId, DiaDaSemana.Sexta);
                 _cenario.Grade.DefinirBipDaCelula(horarioId, DiaDaSemana.Quinta, TipoBip.Final, false);
                 _cenario.Grade.AplicarBip(horarioId, DiaDaSemana.Terca, new AlteracaoDeBip(minutosPreFinal: 20));
             }
@@ -70,20 +74,30 @@ namespace PadelAlarm.Tests
         [InlineData(false, false)]
         [InlineData(true, false)]
         [InlineData(false, true)]
-        public void OrigemTravadaMudaEmCadaEscopoEContinuaTravada(bool todosOsDias, bool todaAGrade)
+        public void OrigemTravadaNaoMudaEmNenhumEscopo(bool todosOsDias, bool todaAGrade)
         {
-            Travar(_cenario.Primeiro, Origem);
             _cenario.Grade.DefinirTodosOsBipsDaCelula(_cenario.Primeiro, Origem, false);
+            Travar(_cenario.Primeiro, Origem);
+            AlteracaoDeBip alteracao = new AlteracaoDeBip(true, true, 5, todosOsDias, todaAGrade);
 
-            _cenario.Grade.AplicarBip(
-                _cenario.Primeiro, Origem, new AlteracaoDeBip(true, false, 5, todosOsDias, todaAGrade));
+            if (todosOsDias || todaAGrade)
+            {
+                Assert.Equal(1, _cenario.Grade.AplicarBip(_cenario.Primeiro, Origem, alteracao).Travadas);
+                Assert.Equal(5, _cenario.Efetiva(_cenario.Primeiro, DiaDaSemana.Quinta).MinutosPreFinal);
+            }
+            else
+            {
+                Assert.Throws<CelulaTravadaException>(
+                    () => _cenario.Grade.AplicarBip(_cenario.Primeiro, Origem, alteracao));
+            }
+
             _cenario.IrPara(CenarioDeGrade.Segunda.AddDays(9));
 
             EstadoDaCelula estado = _cenario.Grade.ObterEstadoDaCelula(_cenario.Primeiro, Origem);
             Assert.True(estado.CadeadoFechado);
-            Assert.True(estado.Configuracao.FinalLigado);
+            Assert.False(estado.Configuracao.FinalLigado);
             Assert.False(estado.Configuracao.PreFinalLigado);
-            Assert.Equal(5, estado.Configuracao.MinutosPreFinal);
+            Assert.Equal(10, estado.Configuracao.MinutosPreFinal);
         }
 
         [Theory]
@@ -117,10 +131,10 @@ namespace PadelAlarm.Tests
         }
 
         [Fact]
-        public void SemEscopoNaCelulaTravadaTudoPersiste()
+        public void SemEscopoETravadaDepoisTudoPersiste()
         {
-            Travar(_cenario.Primeiro, Origem);
             _cenario.Grade.AplicarBip(_cenario.Primeiro, Origem, new AlteracaoDeBip(true, false, 5));
+            Travar(_cenario.Primeiro, Origem);
 
             _cenario.IrPara(CenarioDeGrade.Segunda.AddDays(30));
 
@@ -146,47 +160,52 @@ namespace PadelAlarm.Tests
         }
 
         [Fact]
-        public void EscopoReligaATravadaETiraOsMinutosPropriosMasMantemOPeriodoDoDia()
+        public void EscopoTiraOsMinutosPropriosEMantemOPeriodoDoDiaMasNaoTocaNaTravada()
         {
-            Travar(_cenario.Primeiro, DiaDaSemana.Sexta);
             _cenario.Grade.DefinirTodosOsBipsDaCelula(_cenario.Primeiro, DiaDaSemana.Sexta, false);
             _cenario.Grade.AlterarHorarioNoDia(
                 _cenario.Primeiro, DiaDaSemana.Sexta, CenarioDeGrade.Hora("10:00"), CenarioDeGrade.Hora("11:15"));
             _cenario.Grade.AplicarBip(_cenario.Primeiro, DiaDaSemana.Sexta, new AlteracaoDeBip(minutosPreFinal: 20));
+            Travar(_cenario.Primeiro, DiaDaSemana.Sexta);
+            _cenario.Grade.AlterarHorarioNoDia(
+                _cenario.Primeiro, DiaDaSemana.Sabado, CenarioDeGrade.Hora("10:00"), CenarioDeGrade.Hora("11:15"));
             _cenario.Grade.AplicarBip(_cenario.Primeiro, DiaDaSemana.Sabado, new AlteracaoDeBip(minutosPreFinal: 20));
 
             _cenario.Grade.AplicarBip(_cenario.Segundo, Origem, new AlteracaoDeBip(true, true, 5, false, true));
 
             EstadoDaCelula sexta = _cenario.Grade.ObterEstadoDaCelula(_cenario.Primeiro, DiaDaSemana.Sexta);
             Assert.True(sexta.CadeadoFechado);
-            Assert.True(sexta.Configuracao.FinalLigado);
-            Assert.True(sexta.Configuracao.PreFinalLigado);
-            Assert.Equal(5, sexta.Configuracao.MinutosPreFinal);
+            Assert.False(sexta.Configuracao.FinalLigado);
+            Assert.False(sexta.Configuracao.PreFinalLigado);
+            Assert.Equal(20, sexta.Configuracao.MinutosPreFinal);
             Assert.Equal("10:00-11:15", sexta.Horario.ToString());
-            Assert.False(_cenario.Grade.ObterEstadoDaCelula(_cenario.Primeiro, DiaDaSemana.Sabado).DifereDoMolde);
+            EstadoDaCelula sabado = _cenario.Grade.ObterEstadoDaCelula(_cenario.Primeiro, DiaDaSemana.Sabado);
+            Assert.Equal(5, sabado.Configuracao.MinutosPreFinal);
+            Assert.Equal("10:00-11:15", sabado.Horario.ToString());
+            Assert.Null(sabado.Excecao.MinutosPreFinal);
         }
 
         [Fact]
-        public void CampoNuloNaoReligaATravada()
+        public void CampoNuloNaoReligaBipDesligado()
         {
-            Travar(_cenario.Segundo, DiaDaSemana.Sexta);
             _cenario.Grade.DefinirTodosOsBipsDaCelula(_cenario.Segundo, DiaDaSemana.Sexta, false);
 
             _cenario.Grade.AplicarBip(
                 _cenario.Primeiro, Origem, new AlteracaoDeBip(minutosPreFinal: 5, aplicarEmTodaAGrade: true));
 
-            ConfiguracaoBip travada = _cenario.Efetiva(_cenario.Segundo, DiaDaSemana.Sexta);
-            Assert.False(travada.FinalLigado);
-            Assert.False(travada.PreFinalLigado);
-            Assert.Equal(5, travada.MinutosPreFinal);
+            ConfiguracaoBip desligada = _cenario.Efetiva(_cenario.Segundo, DiaDaSemana.Sexta);
+            Assert.False(desligada.FinalLigado);
+            Assert.False(desligada.PreFinalLigado);
+            Assert.Equal(5, desligada.MinutosPreFinal);
         }
 
         [Fact]
-        public void TravadaMudaNoEscopoENaoSegueMudancaPosteriorDoHorario()
+        public void TravadaNaoMudaNoEscopoNemSegueMudancaPosteriorDoHorario()
         {
-            Travar(_cenario.Primeiro, DiaDaSemana.Sexta);
             _cenario.Grade.DefinirTodosOsBipsDaCelula(_cenario.Primeiro, DiaDaSemana.Sexta, false);
-            _cenario.Grade.AplicarBip(_cenario.Primeiro, Origem, new AlteracaoDeBip(false, false, null, true));
+            Travar(_cenario.Primeiro, DiaDaSemana.Sexta);
+            _cenario.Grade.AplicarBip(_cenario.Primeiro, Origem, new AlteracaoDeBip(true, false, null, true));
+            Assert.False(_cenario.Efetiva(_cenario.Primeiro, DiaDaSemana.Sexta).FinalLigado);
 
             _cenario.Grade.RestaurarPadraoDoHorario(_cenario.Primeiro);
 
@@ -261,6 +280,7 @@ namespace PadelAlarm.Tests
                         celula.FinalLigado,
                         celula.PreFinalLigado,
                         celula.CadeadoFechado,
+                        celula.Guardado?.MinutosPreFinal,
                         celula.ExpiraEm,
                         grade.ObterExcecao(celula.HorarioId, celula.Dia)?.MinutosPreFinal);
                 })

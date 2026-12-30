@@ -1,4 +1,5 @@
 using System;
+using PadelAlarm.Core.Application;
 
 namespace PadelAlarm.Core.Domain
 {
@@ -13,7 +14,8 @@ namespace PadelAlarm.Core.Domain
         public ConfiguracaoDoApp(ConfiguracaoBip padraoGlobal, GradeSemanal grade, ConfiguracaoDeAudio audio)
         {
             PadraoGlobal = padraoGlobal ?? throw new ArgumentNullException(nameof(padraoGlobal));
-            Grade = grade ?? throw new ArgumentNullException(nameof(grade));
+            Grade = RegraDoCadeado.CompletarTravadas(
+                PadraoGlobal, grade ?? throw new ArgumentNullException(nameof(grade)));
             Audio = audio ?? throw new ArgumentNullException(nameof(audio));
         }
 

@@ -77,7 +77,7 @@ namespace PadelAlarm.Core.Domain
                 .ToList()
                 .AsReadOnly();
 
-            ConflitoDeHorario conflito = SobreposicaoDaGrade.Procurar(Horarios, Excecoes);
+            ConflitoDeHorario conflito = SobreposicaoDaGrade.Procurar(Horarios, Celulas, Excecoes);
             if (conflito != null)
             {
                 throw new HorarioSobrepostoException(conflito);
@@ -108,7 +108,9 @@ namespace PadelAlarm.Core.Domain
             return celula;
         }
 
-        /// <summary>Devolve null quando o horario segue o molde naquele dia.</summary>
+        /// <summary>
+        /// Devolve null quando o dia nao tem nada proprio. Com o cadeado fechado, o que vale e o que ele guardou.
+        /// </summary>
         public ExcecaoDeHorario ObterExcecao(int horarioId, DiaDaSemana dia)
         {
             ExcecaoDeHorario excecao;
@@ -120,8 +122,9 @@ namespace PadelAlarm.Core.Domain
         public Horario ObterHorarioDoDia(int horarioId, DiaDaSemana dia)
         {
             Horario molde = ObterHorario(horarioId);
-            ExcecaoDeHorario excecao = ObterExcecao(horarioId, dia);
-            return excecao == null ? molde : excecao.AplicarAo(molde);
+            return ObterCelula(horarioId, dia)?.Guardado?.AplicarAo(molde)
+                ?? ObterExcecao(horarioId, dia)?.AplicarAo(molde)
+                ?? molde;
         }
 
         public GradeSemanal ComCelulas(IEnumerable<CelulaGrade> celulas)

@@ -36,14 +36,15 @@ namespace PadelAlarm.Tests
         }
 
         [Fact]
-        public void AlteracaoFeitaComCadeadoJaFechadoTambemPersiste()
+        public void AlteracaoComCadeadoJaFechadoERecusadaEOQueEleGuardouPersiste()
         {
             _cenario.Grade.DefinirCadeado(_cenario.Primeiro, DiaDaSemana.Segunda, true);
-            _cenario.Grade.DefinirBipDaCelula(_cenario.Primeiro, DiaDaSemana.Segunda, TipoBip.Final, false);
+            Assert.Throws<CelulaTravadaException>(() => _cenario.Grade.DefinirBipDaCelula(
+                _cenario.Primeiro, DiaDaSemana.Segunda, TipoBip.Final, false));
 
             _cenario.IrPara(CenarioDeGrade.Segunda.AddDays(30));
 
-            Assert.False(_cenario.Efetiva(_cenario.Primeiro, DiaDaSemana.Segunda).FinalLigado);
+            Assert.True(_cenario.Efetiva(_cenario.Primeiro, DiaDaSemana.Segunda).FinalLigado);
         }
 
         [Fact]
@@ -78,8 +79,8 @@ namespace PadelAlarm.Tests
 
             _cenario.Relogio.Agora = CenarioDeGrade.Segunda.AddDays(5);
 
-            Assert.Equal(2, _cenario.Grade.AplicarReset());
-            Assert.Equal(0, _cenario.Grade.AplicarReset());
+            Assert.Equal(2, _cenario.Grade.AplicarReset().Alteradas);
+            Assert.Equal(0, _cenario.Grade.AplicarReset().Alteradas);
         }
 
         [Fact]

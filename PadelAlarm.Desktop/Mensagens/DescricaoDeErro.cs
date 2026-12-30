@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using PadelAlarm.Core.Application;
 using PadelAlarm.Core.Domain;
@@ -15,6 +16,12 @@ namespace PadelAlarm.Desktop.Mensagens
             if (sobreposicao != null)
             {
                 return DescreverConflito(sobreposicao.Detalhe);
+            }
+
+            CelulaTravadaException travada = falha as CelulaTravadaException;
+            if (travada != null)
+            {
+                return DescreverTravada(travada.Horario, travada.Dias);
             }
 
             MinutosNaoCabemException minutos = falha as MinutosNaoCabemException;
@@ -47,6 +54,11 @@ namespace PadelAlarm.Desktop.Mensagens
                 Textos.ErroHorarioSobreposto,
                 DescreverHorario(conflito.Horario, conflito.Dia),
                 DescreverHorario(conflito.Conflito, conflito.DiaDoConflito));
+        }
+
+        public static string DescreverTravada(Horario horario, IReadOnlyList<DiaDaSemana> dias)
+        {
+            return Modelo.Preencher(Textos.ErroCelulaTravada, horario, NomesDeDias.ListarComPreposicao(dias));
         }
 
         private static string DescreverHorario(Horario horario, DiaDaSemana? dia)

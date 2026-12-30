@@ -13,18 +13,18 @@ namespace PadelAlarm.Tests
         [Theory]
         [InlineData(true)]
         [InlineData(false)]
-        public void AplicarEmTodosPassaPorCimaDoCadeado(bool ligado)
+        public void AplicarEmTodosNaoPassaPorCimaDoCadeado(bool ligado)
         {
-            _cenario.Grade.DefinirCadeado(_cenario.Segundo, DiaDaSemana.Sexta, true);
             _cenario.Grade.DefinirTodosOsBipsDaCelula(_cenario.Segundo, DiaDaSemana.Sexta, !ligado);
+            _cenario.Grade.DefinirCadeado(_cenario.Segundo, DiaDaSemana.Sexta, true);
 
-            _cenario.Grade.ConfigurarPreFinal(_cenario.Primeiro, ligado, 5, true);
+            Assert.Equal(1, _cenario.Grade.ConfigurarPreFinal(_cenario.Primeiro, ligado, 5, true).Travadas);
 
             Assert.All(_cenario.Configuracao.Atual.Grade.Celulas, celula =>
             {
                 ConfiguracaoBip efetiva = _cenario.Efetiva(celula.HorarioId, celula.Dia);
-                Assert.Equal(ligado, efetiva.PreFinalLigado);
-                Assert.Equal(5, efetiva.MinutosPreFinal);
+                Assert.Equal(celula.CadeadoFechado ? !ligado : ligado, efetiva.PreFinalLigado);
+                Assert.Equal(celula.CadeadoFechado ? 10 : 5, efetiva.MinutosPreFinal);
             });
             CelulaGrade travada = _cenario.Configuracao.Atual.Grade.ObterCelula(_cenario.Segundo, DiaDaSemana.Sexta);
             Assert.True(travada.CadeadoFechado);
@@ -34,7 +34,6 @@ namespace PadelAlarm.Tests
         [Fact]
         public void AplicarSoAMinutagemNaoReligaBipDesligado()
         {
-            _cenario.Grade.DefinirCadeado(_cenario.Segundo, DiaDaSemana.Sexta, true);
             _cenario.Grade.DefinirBipDaCelula(_cenario.Segundo, DiaDaSemana.Sexta, TipoBip.PreFinal, false);
 
             _cenario.Grade.ConfigurarPreFinal(_cenario.Primeiro, null, 5, true);
@@ -47,7 +46,6 @@ namespace PadelAlarm.Tests
         public void SemAplicarEmTodosSoMudaOProprioHorario()
         {
             _cenario.Grade.DefinirCadeado(_cenario.Primeiro, DiaDaSemana.Sexta, true);
-            _cenario.Grade.DefinirBipDaCelula(_cenario.Primeiro, DiaDaSemana.Sexta, TipoBip.PreFinal, true);
 
             _cenario.Grade.ConfigurarPreFinal(_cenario.Primeiro, false, 5, false);
 
@@ -86,12 +84,12 @@ namespace PadelAlarm.Tests
         {
             _cenario.Grade.DefinirCadeado(_cenario.Primeiro, DiaDaSemana.Segunda, true);
 
-            Assert.Equal(1, _cenario.Grade.DesativarDia(DiaDaSemana.Segunda));
+            Assert.Equal(1, _cenario.Grade.DesativarDia(DiaDaSemana.Segunda).Travadas);
             Assert.True(_cenario.Efetiva(_cenario.Primeiro, DiaDaSemana.Segunda).FinalLigado);
             Assert.False(_cenario.Efetiva(_cenario.Segundo, DiaDaSemana.Segunda).FinalLigado);
             Assert.True(_cenario.Efetiva(_cenario.Segundo, DiaDaSemana.Terca).FinalLigado);
 
-            Assert.Equal(1, _cenario.Grade.ReativarDia(DiaDaSemana.Segunda));
+            Assert.Equal(1, _cenario.Grade.ReativarDia(DiaDaSemana.Segunda).Travadas);
             Assert.True(_cenario.Efetiva(_cenario.Segundo, DiaDaSemana.Segunda).FinalLigado);
         }
 

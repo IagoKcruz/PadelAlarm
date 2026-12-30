@@ -11,7 +11,8 @@ namespace PadelAlarm.Core.Domain
             bool? preFinalLigado = null,
             bool? finalLigado = null,
             bool cadeadoFechado = false,
-            DateTime? expiraEm = null)
+            DateTime? expiraEm = null,
+            HorarioGuardado guardado = null)
         {
             if (!Enum.IsDefined(typeof(DiaDaSemana), dia))
             {
@@ -24,6 +25,7 @@ namespace PadelAlarm.Core.Domain
             FinalLigado = finalLigado;
             CadeadoFechado = cadeadoFechado;
             ExpiraEm = cadeadoFechado || !PossuiAlteracao ? null : expiraEm;
+            Guardado = cadeadoFechado ? guardado : null;
         }
 
         public int HorarioId { get; }
@@ -38,6 +40,12 @@ namespace PadelAlarm.Core.Domain
 
         /// <summary>Quando a alteracao temporaria perde o efeito. Sempre null com cadeado fechado ou sem alteracao.</summary>
         public DateTime? ExpiraEm { get; }
+
+        /// <summary>
+        /// Periodo e minutos que o cadeado fechado guarda. Null com cadeado aberto; em uma ConfiguracaoDoApp, toda celula
+        /// travada tem.
+        /// </summary>
+        public HorarioGuardado Guardado { get; }
 
         public bool PossuiAlteracao
         {

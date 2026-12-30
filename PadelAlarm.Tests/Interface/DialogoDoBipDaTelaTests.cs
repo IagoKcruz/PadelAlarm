@@ -33,14 +33,15 @@ namespace PadelAlarm.Tests.Interface
         }
 
         [Fact]
-        public void PrimeiroEscopoMudaALinhaInclusiveTravada()
+        public void PrimeiroEscopoMudaALinhaMenosATravada()
         {
             _cenario.Base.Grade.DefinirCadeado(_cenario.Base.Primeiro, DiaDaSemana.Sexta, true);
 
             Salvar(false, true, 10, true, false);
 
             Assert.All(
-                Calendario.DiasDaSemana, dia => Assert.False(Efetiva(_cenario.Base.Primeiro, dia).FinalLigado));
+                Calendario.DiasDaSemana,
+                dia => Assert.Equal(dia == DiaDaSemana.Sexta, Efetiva(_cenario.Base.Primeiro, dia).FinalLigado));
             Assert.All(Calendario.DiasDaSemana, dia => Assert.True(Efetiva(_cenario.Base.Segundo, dia).FinalLigado));
             Assert.True(_cenario.Estado(DiaDaSemana.Sexta).CadeadoFechado);
         }
@@ -59,29 +60,85 @@ namespace PadelAlarm.Tests.Interface
         }
 
         [Fact]
-        public void MudarSoOsMinutosEmTodosNaoReligaCelulaTravada()
+        public void MudarSoOsMinutosEmTodosNaoReligaBipDesligado()
         {
-            _cenario.Base.Grade.DefinirCadeado(_cenario.Base.Segundo, DiaDaSemana.Sexta, true);
             _cenario.Base.Grade.DefinirTodosOsBipsDaCelula(_cenario.Base.Segundo, DiaDaSemana.Sexta, false);
 
             Salvar(true, true, 15, false, true);
 
-            ConfiguracaoBip travada = Efetiva(_cenario.Base.Segundo, DiaDaSemana.Sexta);
-            Assert.Equal(15, travada.MinutosPreFinal);
-            Assert.False(travada.PreFinalLigado);
-            Assert.False(travada.FinalLigado);
+            ConfiguracaoBip desligada = Efetiva(_cenario.Base.Segundo, DiaDaSemana.Sexta);
+            Assert.Equal(15, desligada.MinutosPreFinal);
+            Assert.False(desligada.PreFinalLigado);
+            Assert.False(desligada.FinalLigado);
         }
 
         [Fact]
-        public void EscopoSemMudancaCopiaACelulaInteira()
+        public void EscopoSemMudancaCopiaACelulaInteiraMenosNaTravada()
         {
-            _cenario.Base.Grade.DefinirCadeado(_cenario.Base.Segundo, DiaDaSemana.Sexta, true);
             _cenario.Base.Grade.DefinirTodosOsBipsDaCelula(_cenario.Base.Segundo, DiaDaSemana.Sexta, false);
+            _cenario.Base.Grade.DefinirTodosOsBipsDaCelula(_cenario.Base.Segundo, DiaDaSemana.Quinta, false);
+            _cenario.Base.Grade.DefinirCadeado(_cenario.Base.Segundo, DiaDaSemana.Quinta, true);
 
             Salvar(true, true, 10, false, true);
 
             Assert.True(Efetiva(_cenario.Base.Segundo, DiaDaSemana.Sexta).FinalLigado);
             Assert.True(Efetiva(_cenario.Base.Segundo, DiaDaSemana.Sexta).PreFinalLigado);
+            Assert.False(Efetiva(_cenario.Base.Segundo, DiaDaSemana.Quinta).FinalLigado);
+        }
+
+        [Theory]
+        [InlineData(0, "domingo.", null)]
+        [InlineData(1, "domingo. 1 célula travada não será alterada.", "1 célula travada não mudou.")]
+        [InlineData(3, "domingo. 3 células travadas não serão alteradas.", "3 células travadas não mudaram.")]
+        [InlineData(7, "domingo. Nada será alterado: todas as células estão com o cadeado fechado.", null)]
+        public void ContagemDasTravadasApareceAntesDeSalvarEBateComAsPuladas(
+            int travadas,
+            string fimDoResumo,
+            string fimDoResultado)
+        {
+            foreach (DiaDaSemana dia in Calendario.DiasDaSemana.Take(travadas))
+            {
+                _cenario.Base.Grade.DefinirCadeado(_cenario.Base.Primeiro, dia, true);
+            }
+
+            int gravacoes = _cenario.Base.Repository.QuantidadeDeGravacoes;
+            bool tudoTravado = travadas == Calendario.DiasDaSemana.Count;
+            ComDialogo(dialogo =>
+            {
+                dialogo.Preencher(false, true, 10, true, false);
+                Assert.EndsWith(fimDoResumo, dialogo.Resumo);
+                dialogo.Salvar();
+                Assert.Equal(!tudoTravado, dialogo.Gravou);
+                if (fimDoResultado != null)
+                {
+                    Assert.EndsWith(fimDoResultado, dialogo.OndeAplicou);
+                }
+            });
+
+            Assert.Equal(
+                travadas,
+                Calendario.DiasDaSemana.Count(dia => Efetiva(_cenario.Base.Primeiro, dia).FinalLigado));
+            Assert.Equal(gravacoes + (tudoTravado ? 0 : 1), _cenario.Base.Repository.QuantidadeDeGravacoes);
+            Assert.Equal(tudoTravado ? 1 : 0, _cenario.Mensageiro.Mensagens.Count);
+        }
+
+        [Fact]
+        public void SoNaCelulaTravadaAvisaENaoGrava()
+        {
+            _cenario.Base.Grade.DefinirCadeado(_cenario.Base.Primeiro, DiaDaSemana.Terca, true);
+            ComDialogo(dialogo =>
+            {
+                dialogo.Preencher(false, true, 10, false, false);
+                Assert.Contains("O cadeado está fechado", dialogo.Resumo);
+                dialogo.Salvar();
+                Assert.False(dialogo.Gravou);
+            });
+
+            Assert.Equal(
+                "Nada mudou: o horário 06:00-07:15 está com o cadeado fechado na terça. "
+                    + "Abra o cadeado antes e tente de novo.",
+                Assert.Single(_cenario.Mensageiro.Mensagens));
+            Assert.True(Efetiva(_cenario.Base.Primeiro, DiaDaSemana.Terca).FinalLigado);
         }
 
         [Fact]
@@ -116,7 +173,7 @@ namespace PadelAlarm.Tests.Interface
                 Assert.Contains("só na terça", dialogo.Resumo);
 
                 dialogo.Preencher(true, true, 15, true, false);
-                Assert.Contains("06:00-07:15, de segunda a domingo, inclusive nas células com cadeado", dialogo.Resumo);
+                Assert.Contains("06:00-07:15, de segunda a domingo.", dialogo.Resumo);
 
                 dialogo.Preencher(true, true, 10, false, true);
                 Assert.Contains("bip final ligado, bip pré-final ligado e pré-final 10 minutos", dialogo.Resumo);

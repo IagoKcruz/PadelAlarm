@@ -4,7 +4,8 @@ namespace PadelAlarm.Core.Domain
 {
     /// <summary>
     /// O que um horario tem de proprio em um dia da semana. Imutavel; null significa seguir o molde.
-    /// Fica fora da CelulaGrade porque vale ate "voltar ao molde", sem relacao com cadeado nem virada do dia.
+    /// Fica fora da CelulaGrade porque vale ate "voltar ao molde", sem relacao com a virada do dia. Com o cadeado fechado
+    /// quem vale e o HorarioGuardado; a excecao espera intacta e volta quando ele abre.
     /// </summary>
     public sealed class ExcecaoDeHorario
     {

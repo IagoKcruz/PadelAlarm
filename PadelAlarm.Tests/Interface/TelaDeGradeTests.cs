@@ -153,6 +153,63 @@ namespace PadelAlarm.Tests.Interface
         }
 
         [Fact]
+        public void CliqueNaCelulaTravadaAvisaENaoMuda()
+        {
+            _cenario.Base.Grade.DefinirCadeado(_cenario.Base.Primeiro, DiaDaSemana.Terca, true);
+            ThreadDeTela.Executar(() =>
+            {
+                using (TelaDeGrade tela = _cenario.CriarTelaDeGrade())
+                {
+                    Clicar(tela, ElementoDaMatriz.TodosOsBips, DiaDaSemana.Terca);
+                    Clicar(tela, ElementoDaMatriz.BipFinal, DiaDaSemana.Terca);
+                    Clicar(tela, ElementoDaMatriz.BipPreFinal, DiaDaSemana.Terca);
+                }
+            });
+
+            Assert.Equal(3, _cenario.Mensageiro.Mensagens.Count);
+            Assert.All(_cenario.Mensageiro.Mensagens, texto => Assert.Contains("cadeado fechado na terça", texto));
+            Assert.Equal(CheckState.Checked, Marcacao(ElementoDaMatriz.TodosOsBips, DiaDaSemana.Terca));
+        }
+
+        [Fact]
+        public void MenuDaCelulaTravadaAvisaENaoMudaOHorarioDoDia()
+        {
+            Mudar(DiaDaSemana.Terca, "06:00", "07:00");
+            _cenario.Base.Grade.DefinirCadeado(_cenario.Base.Primeiro, DiaDaSemana.Terca, true);
+            ThreadDeTela.Executar(() =>
+            {
+                using (TelaDeGrade tela = _cenario.CriarTelaDeGrade())
+                {
+                    Clicar(tela, ElementoDaMatriz.Menu, DiaDaSemana.Terca);
+                    ItemVoltar(tela).PerformClick();
+                    tela.ItensDoMenu.Cast<ToolStripItem>()
+                        .Single(item => item.AccessibleName == "Mudar início e fim neste dia")
+                        .PerformClick();
+                }
+            });
+
+            Assert.Equal(2, _cenario.Mensageiro.Mensagens.Count);
+            Assert.All(_cenario.Mensageiro.Mensagens, texto => Assert.Contains("Abra o cadeado antes", texto));
+            Assert.Equal("06:00-07:00", _cenario.Estado(DiaDaSemana.Terca).Horario.ToString());
+        }
+
+        [Fact]
+        public void DiaComTudoTravadoDizQueNadaMudou()
+        {
+            _cenario.Base.Grade.DefinirCadeado(_cenario.Base.Primeiro, DiaDaSemana.Terca, true);
+            _cenario.Base.Grade.DefinirCadeado(_cenario.Base.Segundo, DiaDaSemana.Terca, true);
+            ThreadDeTela.Executar(() =>
+            {
+                using (TelaDeGrade tela = _cenario.CriarTelaDeGrade())
+                {
+                    Clicar(tela, ElementoDaMatriz.Dia, DiaDaSemana.Terca);
+                    Assert.Contains("nada mudou", tela.Resultado);
+                    Assert.DoesNotContain("desativado", tela.Resultado);
+                }
+            });
+        }
+
+        [Fact]
         public void ColunaDoDiaDesativaReativaEAvisaDosCadeados()
         {
             _cenario.Base.Grade.DefinirCadeado(_cenario.Base.Primeiro, DiaDaSemana.Terca, true);

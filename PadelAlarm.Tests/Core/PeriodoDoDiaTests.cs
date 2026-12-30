@@ -27,7 +27,7 @@ namespace PadelAlarm.Tests
             int tarde = Adicionar("12:00", "13:15");
             int noite = Adicionar("18:00", "19:15");
 
-            Assert.Equal(0, _cenario.Grade.DesativarPeriodo(DiaDaSemana.Segunda, PeriodoDoDia.Manha));
+            Assert.Equal(0, _cenario.Grade.DesativarPeriodo(DiaDaSemana.Segunda, PeriodoDoDia.Manha).Travadas);
             Assert.False(FinalLigado(_cenario.Primeiro));
             Assert.False(FinalLigado(_cenario.Segundo));
             Assert.True(FinalLigado(tarde));
@@ -48,10 +48,10 @@ namespace PadelAlarm.Tests
             _cenario.Grade.DefinirCadeado(_cenario.Primeiro, DiaDaSemana.Segunda, true);
             _cenario.Grade.DefinirCadeado(tarde, DiaDaSemana.Segunda, true);
 
-            Assert.Equal(1, _cenario.Grade.DesativarPeriodo(DiaDaSemana.Segunda, PeriodoDoDia.Manha));
+            Assert.Equal(1, _cenario.Grade.DesativarPeriodo(DiaDaSemana.Segunda, PeriodoDoDia.Manha).Travadas);
             Assert.True(FinalLigado(_cenario.Primeiro));
             Assert.False(FinalLigado(_cenario.Segundo));
-            Assert.Equal(1, _cenario.Grade.ReativarPeriodo(DiaDaSemana.Segunda, PeriodoDoDia.Manha));
+            Assert.Equal(1, _cenario.Grade.ReativarPeriodo(DiaDaSemana.Segunda, PeriodoDoDia.Manha).Travadas);
         }
 
         [Fact]
@@ -105,11 +105,11 @@ namespace PadelAlarm.Tests
         public void ReativarNaoReligaATravadaNemTiraOHorarioProprio()
         {
             _cenario.Grade.AlterarHorarioNoDia(_cenario.Primeiro, DiaDaSemana.Segunda, Hora("12:00"), Hora("13:15"));
-            _cenario.Grade.DefinirCadeado(_cenario.Primeiro, DiaDaSemana.Segunda, true);
             _cenario.Grade.DefinirTodosOsBipsDaCelula(_cenario.Primeiro, DiaDaSemana.Segunda, false);
+            _cenario.Grade.DefinirCadeado(_cenario.Primeiro, DiaDaSemana.Segunda, true);
 
-            Assert.Equal(0, _cenario.Grade.ReativarPeriodo(DiaDaSemana.Segunda, PeriodoDoDia.Manha));
-            Assert.Equal(1, _cenario.Grade.ReativarPeriodo(DiaDaSemana.Segunda, PeriodoDoDia.Tarde));
+            Assert.Equal(0, _cenario.Grade.ReativarPeriodo(DiaDaSemana.Segunda, PeriodoDoDia.Manha).Travadas);
+            Assert.Equal(1, _cenario.Grade.ReativarPeriodo(DiaDaSemana.Segunda, PeriodoDoDia.Tarde).Travadas);
 
             Assert.False(FinalLigado(_cenario.Primeiro));
             Assert.Equal(

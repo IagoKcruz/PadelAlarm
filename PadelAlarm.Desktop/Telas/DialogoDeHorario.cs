@@ -89,6 +89,9 @@ namespace PadelAlarm.Desktop.Telas
 
         public bool Gravou { get; private set; }
 
+        /// <summary>So ao alterar o molde: os dias que o cadeado deixou de fora.</summary>
+        public ResultadoDoLote ResultadoNosDias { get; private set; }
+
         internal bool PodeConfirmar
         {
             get { return _confirmar.Enabled; }
@@ -170,7 +173,7 @@ namespace PadelAlarm.Desktop.Telas
             }
             else
             {
-                _gradeService.AtualizarHorario(_horario.Id, inicio, fim);
+                ResultadoNosDias = _gradeService.AtualizarHorario(_horario.Id, inicio, fim);
             }
         }
 

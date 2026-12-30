@@ -77,7 +77,7 @@ namespace PadelAlarm.Desktop.Grade
         {
             List<string> afetados = configuracao.Grade.Celulas
                 .Where(celula => PreFinalNaoCabeNoDia(configuracao, celula, agora))
-                .Select(celula => DescreverNoDia(configuracao.Grade, celula))
+                .Select(celula => DescreverNoDia(configuracao, celula))
                 .Distinct()
                 .ToList();
             if (afetados.Count > 0)
@@ -96,10 +96,10 @@ namespace PadelAlarm.Desktop.Grade
         }
 
         /// <summary>So cita o dia quando ele tem horario proprio; o resto da linha aparece uma vez so.</summary>
-        private static string DescreverNoDia(GradeSemanal grade, CelulaGrade celula)
+        private static string DescreverNoDia(ConfiguracaoDoApp configuracao, CelulaGrade celula)
         {
-            string periodo = grade.ObterHorarioDoDia(celula.HorarioId, celula.Dia).ToString();
-            return grade.ObterExcecao(celula.HorarioId, celula.Dia) == null
+            string periodo = configuracao.Grade.ObterHorarioDoDia(celula.HorarioId, celula.Dia).ToString();
+            return DiferencaDoMolde.Obter(configuracao, celula.HorarioId, celula.Dia) == null
                 ? periodo
                 : periodo + " " + NomesDeDias.ObterComPreposicao(celula.Dia);
         }

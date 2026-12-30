@@ -168,13 +168,19 @@ namespace PadelAlarm.Desktop.Telas
             }
 
             bool reativar = MontadorDaMatriz.EstaDesativado(_linhas, dia, periodo);
-            int travadas = 0;
-            if (Tentar(() => travadas = Alternar(dia, periodo, reativar)))
+            ResultadoDoLote resultado = null;
+            if (Tentar(() => resultado = Alternar(dia, periodo, reativar)))
             {
+                if (resultado.TudoTravado)
+                {
+                    MostrarResultado(Modelo.Preencher(Textos.BlocoTodoTravado, bloco));
+                    return;
+                }
+
                 int desligados = reativar
                     ? MontadorDaMatriz.ContarDesligadosPorHeranca(_montador.Montar(), dia, periodo)
                     : 0;
-                MostrarResultado(DescreverMudanca(bloco, reativar, travadas, desligados));
+                MostrarResultado(DescreverMudanca(bloco, reativar, resultado.Travadas, desligados));
             }
         }
 
@@ -188,7 +194,7 @@ namespace PadelAlarm.Desktop.Telas
             return Textos.BlocoDiaInteiro;
         }
 
-        private int Alternar(DiaDaSemana dia, PeriodoDoDia? periodo, bool reativar)
+        private ResultadoDoLote Alternar(DiaDaSemana dia, PeriodoDoDia? periodo, bool reativar)
         {
             if (periodo.HasValue)
             {
@@ -264,6 +270,12 @@ namespace PadelAlarm.Desktop.Telas
 
         private void AbrirHorarioDoDia(Horario horario, DiaDaSemana dia)
         {
+            if (_gradeService.ObterEstadoDaCelula(horario.Id, dia).CadeadoFechado)
+            {
+                Mensageiro.Informar(DescricaoDeErro.DescreverTravada(horario, new[] { dia }));
+                return;
+            }
+
             using (DialogoDeHorario dialogo =
                 new DialogoDeHorario(_gradeService, _configuracaoService, Mensageiro, horario, dia))
             {
