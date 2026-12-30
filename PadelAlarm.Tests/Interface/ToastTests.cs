@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 using PadelAlarm.Core.Domain;
@@ -68,6 +69,27 @@ namespace PadelAlarm.Tests.Interface
                 janela.MostrarTela(1);
                 janela.MostrarTela(0);
                 Assert.False(toast.Visible);
+            });
+        }
+
+        [Fact]
+        public void OCliqueSobreOAvisoChegaNaGrade()
+        {
+            NaJanela(janela =>
+            {
+                Toast toast = Obter(janela);
+                MatrizDaGrade matriz = (MatrizDaGrade)janela.Controls.Find("Matriz", true).Single();
+                // WindowFromPoint olha a area de trabalho inteira, e os outros processos de teste poem janelas no mesmo lugar.
+                janela.TopMost = true;
+                toast.Mostrar("Feito.");
+                Application.DoEvents();
+                Point centro = toast.PointToScreen(new Point(toast.Width / 2, toast.Height / 2));
+                Assert.True(matriz.RectangleToScreen(matriz.ClientRectangle).Contains(centro));
+
+                IntPtr posicao = (IntPtr)((centro.Y << 16) | (centro.X & 0xFFFF));
+                Assert.Equal((IntPtr)(-1), SendMessage(toast.Handle, 0x0084, IntPtr.Zero, posicao));
+                Assert.Equal(matriz.Handle, WindowFromPoint(centro));
+                Assert.True(toast.Visible);
             });
         }
 
@@ -139,6 +161,12 @@ namespace PadelAlarm.Tests.Interface
                 Assert.Equal(0, mudancas);
             });
         }
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr janela, int mensagem, IntPtr wParam, IntPtr lParam);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr WindowFromPoint(Point ponto);
 
         private static Form CriarJanela()
         {

@@ -10,6 +10,9 @@ namespace PadelAlarm.Desktop.Controles
     {
         internal const int DuracaoEmMilissegundos = 3000;
 
+        private const int WmNcHitTest = 0x0084;
+        private const int HtTransparent = -1;
+
         private const TextFormatFlags Formato =
             TextFormatFlags.WordBreak | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix;
 
@@ -58,11 +61,18 @@ namespace PadelAlarm.Desktop.Controles
             Visible = false;
         }
 
-        /// <summary>Sem isto o clique em cima do aviso nao faria nada, e a celula de baixo continuaria coberta.</summary>
-        protected override void OnClick(EventArgs e)
+        /// <summary>
+        /// O clique atravessa o aviso e vale para o que ele cobre. Sem chamar o base: o Label responde que o ponto e dele.
+        /// </summary>
+        protected override void WndProc(ref Message m)
         {
-            base.OnClick(e);
-            Esconder();
+            if (m.Msg == WmNcHitTest)
+            {
+                m.Result = (IntPtr)HtTransparent;
+                return;
+            }
+
+            base.WndProc(ref m);
         }
 
         protected override void OnPaint(PaintEventArgs e)
