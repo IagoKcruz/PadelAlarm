@@ -29,6 +29,12 @@ namespace PadelAlarm.Desktop.Grade
             }
         }
 
+        /// <summary>Falso tambem no meio termo.</summary>
+        public static bool EstaMarcado(ElementoDaMatriz elemento, ConfiguracaoBip configuracao)
+        {
+            return Obter(elemento, configuracao) == CheckState.Checked;
+        }
+
         public static string ObterRotulo(ElementoDaMatriz elemento)
         {
             switch (elemento)
