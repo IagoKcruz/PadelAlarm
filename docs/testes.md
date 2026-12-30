@@ -1,6 +1,83 @@
 # Testes
 
-## Como rodar
+## Roteiro manual
+
+Nada aqui usa a grade real: tudo e feito em uma copia. Nao abra, mova nem apague nada
+em `Documentos\AlarmePadel`. Faca fora do horario de jogo.
+
+### No seu PC
+
+Preparar:
+
+1. "Desligar programa" no PadelAlarm em uso (senao os dois tocam e mexem no Chrome)
+2. No PowerShell, dentro do repositorio:
+   `powershell -ExecutionPolicy Bypass -File tools\empacotar.ps1 -Destino C:\PadelTeste`
+   (sem o `-Destino`, o script atualiza o PadelAlarm em uso)
+3. Baixe o volume do Windows. Abra `C:\PadelTeste\PadelAlarm.Desktop.exe`. Nao rode o
+   "Iniciar com o Windows.cmd" dessa pasta
+4. Ligue o Modo Edicao, cadastre dois horarios, marcados, e clique em "Configurar para
+   os dias da semana"
+
+| # | Passo | Resultado esperado |
+|---|---|---|
+| **Cadeado** | | |
+| 1 | Feche o cadeado de hoje no primeiro horario e clique em um checkbox dela | nada muda; aparece a mensagem para abrir o cadeado |
+| 2 | Em outra celula da mesma linha: 3 pontinhos, "Configurar os bips", desmarque o final, "Sim" em todos os dias | antes de salvar, diz "1 celula travada nao sera alterada"; a travada fica igual |
+| 3 | "Desativar dia" na coluna de hoje | o outro horario desliga; a travada fica igual e o aviso conta 1 |
+| 4 | No Cadastro, "Alterar" o primeiro horario em poucos minutos; depois "Remover" | o dia travado mantem o horario antigo; a remocao e recusada |
+| 5 | Abra o cadeado | a celula volta a seguir o horario na hora |
+| **Aviso rapido** | | |
+| 6 | Feche um cadeado e observe o canto inferior direito | o aviso aparece e some em 3 segundos |
+| 7 | Desligue e ligue o Modo Edicao | ligado: botao amarelo e borda amarela, sem faixa de texto; nenhum aviso novo aparece |
+| **Replicacao** | | |
+| 8 | Abra o cadeado que sobrou. De um horario proprio na terca aos dois horarios. No Cadastro, sem marcar nada | o botao de configurar fica apagado |
+| 9 | Marque so o primeiro e clique no botao; confirme | o botao mostra "(1)" e a pergunta diz o que sera apagado; so o primeiro volta ao molde, o segundo mantem a terca |
+| 10 | Na terca, mude o primeiro para outro periodo e ponha o segundo no periodo do molde do primeiro. Marque so o primeiro e configure | recusa dizendo com qual horario bateu; nada muda |
+| **Volume** | | |
+| 11 | YouTube tocando, "Volume da musica" em 40, "Testar som" | a musica some, o bip toca, a musica volta em 40 |
+| 12 | Desligue o programa, troque o conteudo de `C:\PadelTeste\config.json` por `abc` e abra | a musica continua em 40; aviso amarelo; aparece `config.json.bak` |
+| 13 | Desligue, estrague o arquivo de novo, ponha o Chrome em 0 no mixer de volume do Windows e abra | o Chrome vai para 30 |
+| **Pasta sem permissao** | | |
+| 14 | Confira que `C:\ProgramData\PadelAlarm` nao existe (se existir, pare aqui). Desligue a copia e copie `C:\PadelTeste` para `C:\Program Files\PadelAlarmTeste`. Abra de la, sem ser como administrador | o Registro de bips diz que os arquivos ficam em `C:\ProgramData\PadelAlarm` |
+| 15 | Mude algo, "Desligar programa" e abra de novo | a mudanca continua |
+| **Dois logins** (precisa de um segundo usuario do Windows) | | |
+| 16 | Com a copia de Program Files aberta, troque de usuario sem sair e abra o mesmo exe | mensagem de que o PadelAlarm ja esta aberto em outro usuario |
+
+Terminar: desligue a copia, apague `C:\PadelTeste`, `C:\Program Files\PadelAlarmTeste` e
+`C:\ProgramData\PadelAlarm` (so o que este roteiro criou) e abra o PadelAlarm de sempre.
+
+### No PC do clube
+
+Precisa do `.zip` da versao nova. Os testes 3 a 6 usam uma copia da pasta do clube.
+
+| # | Passo | Resultado esperado |
+|---|---|---|
+| 1 | Rode `winver` e confira o .NET Framework 4.8 | Windows 7 com "Service Pack 1" |
+| 2 | "Desligar programa" e copie a pasta do PadelAlarm para `C:\PadelTeste` | a copia tem `config.json`, `sons` e `logs` |
+| 3 | Extraia o `.zip` para uma pasta nova, rode o `atualizar.cmd` de la e escreva `C:\PadelTeste` | "PRONTO, ATUALIZADO", com as duas versoes; aparece `config.antes-de-atualizar-1.json` em `C:\PadelTeste` |
+| 4 | Abra o programa de `C:\PadelTeste` | grade e cadeados iguais; a versao aparece no menu do icone e no Registro de bips |
+| 5 | (T5) Rode o "Iniciar com o Windows.cmd" de `C:\PadelTeste`, desligue, renomeie a pasta para `C:\PadelTeste2` e abra o programa de la | o Registro de bips diz que o inicio automatico foi corrigido |
+| 6 | (T5) "Desligar programa" e reinicie o Windows | o programa de `C:\PadelTeste2` abre sozinho |
+
+Terminar: desligue a copia. Se o clube usa o inicio automatico, rode o "Iniciar com o
+Windows.cmd" da pasta verdadeira; se nao usa, o "Nao iniciar com o Windows.cmd". Apague
+`C:\PadelTeste2` e a pasta extraida e abra o programa pela pasta de sempre.
+
+### Outras conferencias no clube
+
+| # | Passo | Resultado esperado |
+|---|---|---|
+| 1 | Comparar o relogio do PC com o celular | mesma hora; se estiver 1 hora adiantado, ver docs/pesquisa.md 6.1 |
+| 2 | "Testar som" com o Hayonik ligado e a musica tocando, uma pessoa em cada quadra | os dois sons sao ouvidos e distinguidos; a musica abaixa e volta sem estalo |
+| 3 | "Adicionar som" com um MP3 de 30 segundos exatos e "Testar som" | aceito e toca inteiro. Se disser que o Windows nao tem suporte a MP3, usar WAV |
+| 4 | "Adicionar som" com um WAV do pendrive, tirar o pendrive e testar | toca |
+| 5 | Olhar a grade na tela do clube com o Modo Edicao desligado | bips e cadeado legiveis de longe |
+| 6 | Desligar o monitor com a musica tocando | a musica continua; se parar, o bip tambem para |
+| 7 | "Testar som" com o Gripo aberto no Chrome | o Gripo continua funcionando |
+| 8 | Quando houver adaptador USB: plugar e escolher em "Saida dos bips" | a musica nao muda de saida sozinha; o bip sai so pelo adaptador |
+| 9 | Deixar rodando um dia inteiro, passando da meia-noite | bips na hora certa e celulas sem cadeado religadas |
+
+## Como rodar os testes automaticos
 
 Compilar em Debug: `PadelAlarm.Desktop\bin\Release\net48` tem o `config.json` de
 uso real do Iago, e abrir o app ali mexe nele.
@@ -16,12 +93,15 @@ compilada: `dotnet vstest` em partes paralelas, com `--TestCaseFilter` por
 
 | Pasta em PadelAlarm.Tests | O que cobre |
 |---|---|
-| Core | cascata, cadeado, reset, sobreposicao, horario por dia, periodos, escopos do dialogo, horario em andamento |
+| Core | cascata, cadeado, reset, sobreposicao, horario por dia, periodos, escopos do dialogo, replicacao, horario em andamento |
 | Agendador | disparo, tolerancia, app fechado, pausa, relogio alterado, meia-noite, registro |
 | Audio | ducking, duas saidas, falhas de dispositivo, validacao de WAV e MP3 |
-| Persistencia | ida e volta do config.json, arquivo corrompido, migracao |
+| Persistencia | ida e volta do config.json, arquivo corrompido, migracoes, backups, pasta de dados |
+| configs | um `config.json` de exemplo de cada formato, lido pelos testes de persistencia |
+| Atualizacao | correcao do inicio automatico, em uma chave de teste do registro |
+| Desktop | copia unica, trava da pasta compartilhada, ligacao dos servicos |
 | Integracao | as partes reais juntas, fechando e reabrindo o app |
-| Interface | telas, dialogos, Modo Edicao, UI Automation e bandeja, com audio simulado |
+| Interface | telas, dialogos, Modo Edicao, aviso rapido, UI Automation e bandeja, com audio simulado |
 
 ### No app aberto
 
@@ -60,67 +140,26 @@ powershell -ExecutionPolicy Bypass -File tools\PadelAlarm.UiTests\rodar.ps1
 O script diz no fim onde ficaram os resultados e as imagens.
 
 Os testes rodam no Windows 11 do PC de desenvolvimento. Windows 7, som no amplificador
-e uso real so na validacao manual abaixo.
+e uso real so no roteiro manual.
 
 ## Em aberto
 
+- **Roteiros do app aberto desatualizados:** `RoteiroDaGrade` ainda procura a faixa de
+  texto do Modo Edicao e le o aviso que agora some em 3 segundos; `RoteiroDosDialogos`
+  espera que "aplicar a todos" mude celula travada; `RoteiroDoCadastro` e
+  `RoteiroTravado` nao conhecem a pergunta e as caixas de marcar da replicacao
+- **Duas copias em dobro:** com o programa em uma pasta que aceita gravacao, outro
+  usuario do Windows (ou uma copia em outra pasta) consegue abrir ao mesmo tempo, e o
+  bip toca em dobro
 - **Som anterior preso em `.entrada`.** Se a energia cair no meio de "Substituir" um
   som, o antigo fica em uma subpasta e some da lista, sem aviso. Janela muito curta.
   Origem: `CadastroDeSons`
 - **"O pre-final nao cabe" escrito duas vezes**, em `AvisosDaConfiguracao` e em
   `AgendaDeBips`. Hoje dao o mesmo resultado; se uma mudar, a tela avisa errado
+- **Cadastro com a grade vazia** abre em branco; o texto "Nenhum horario cadastrado" so
+  aparece depois de remover o ultimo
 - **Lista de som aberta quando o Modo Edicao desliga:** corrigido, sem teste
   automatico proprio
-- **Empacotamento (E):** sons de exemplo, inicio com o Windows, watchdog e bloqueio de
-  segunda copia ainda nao existem. Os itens marcados com (E) dependem disso
-
-## Validacao manual no PC do Iago
-
-Usar uma pasta de teste com o conteudo de `PadelAlarm.Desktop\bin\Release\net48`,
-sem o `config.json` de uso real, e uma subpasta `sons` com `bip-simples.wav` e
-`bip-duplo.wav`. Baixar o volume do Windows antes. Para alterar qualquer coisa,
-ligar o "Modo Edicao".
-
-| # | Passo | Resultado esperado |
-|---|---|---|
-| 1 | YouTube tocando no Chrome, "Volume da musica" em 60, clicar "Testar som" | musica some em menos de meio segundo, o som toca inteiro, a musica volta aos poucos ao mesmo volume |
-| 2 | Mover a barrinha com a musica tocando | so o Chrome muda; o volume geral do Windows fica igual |
-| 3 | Cadastrar um horario que termine em 12 minutos, "Configurar para os dias da semana", esperar | pre-final 10 minutos antes e final na hora, os dois em "Registro de bips" |
-| 4 | Desligar um bip da celula de hoje sem cadeado, e em outra com cadeado; olhar no dia seguinte | a primeira voltou ligada, a segunda continua desligada |
-| 5 | Fechar a janela no X | icone continua na bandeja e o proximo bip toca |
-| 6 | "Desligar programa" durante um "Testar som" | som para, musica volta ao volume, processo sai do Gerenciador de Tarefas |
-| 7 | Suspender o PC antes de um bip e acordar mais de 1 minuto depois dele | nao toca; o registro mostra "NAO TOCOU" com o motivo |
-| 8 | Fone ou adaptador USB em "Saida dos bips", musica na outra | bip so no USB; a musica nao abaixa |
-| 9 | Desconectar esse USB e clicar "Testar som" | toca na saida padrao, com aviso no registro |
-| 10 | Olhar todas as abas em 100%, 125% e 150% de escala | nenhum texto cortado; cadeados, caixas e 3 pontinhos clicaveis |
-| 11 | Abrir o programa e clicar em tudo sem ligar o Modo Edicao | nada muda, e da para ler os bips de longe |
-| 12 | Ligar o Modo Edicao, fechar a janela e abrir de novo | a faixa amarela aparece em todas as abas; ao reabrir, desligado |
-| 13 | 3 pontinhos de hoje, mudar o fim para daqui a 12 minutos | so hoje muda de aparencia; os bips tocam pelo horario novo |
-| 14 | "Adicionar som" com um WAV e um MP3 reais, escolher e "Testar som"; fechar e abrir | os dois tocam inteiros e continuam na lista |
-| 15 | "Adicionar som" com uma musica comprida e com uma foto renomeada para .mp3 | recusados, com o motivo na tela |
-| 16 | Abrir com uma copia de um `config.json` com `"versao": 1` | horarios, cadeados e volume iguais; aparece `config.json.v1` ao lado |
-| 17 | Abrir o programa no meio de um horario, com a lista maior que a tela | o horario atual aparece no meio, em verde, escrito "AGORA" |
-| 18 | "Desligar programa" pouco antes de um bip e abrir ate 1 minuto depois; repetir abrindo mais tarde | na primeira toca atrasado; na segunda so aparece no registro |
-| 19 | Icone da bandeja, "Pausar os bips" | pergunta antes de pausar; "Retomar os bips" nao pergunta |
-
-## Validacao manual no PC do clube
-
-| # | Passo | Resultado esperado |
-|---|---|---|
-| 1 | Conferir Windows 7 SP1 e .NET Framework 4.8; abrir o programa de `C:\PadelAlarm` | abre sem erro, icone na bandeja |
-| 2 | Comparar o relogio do PC com o celular | mesma hora; se estiver 1 hora adiantado, ver docs/pesquisa.md 6.1 |
-| 3 | Fechar e abrir o programa depois de cadastrar a grade | grade, horarios proprios e cadeados continuam la |
-| 4 | "Testar som" com o Hayonik ligado, uma pessoa em cada quadra | os dois sons sao ouvidos e distinguidos nas 3 quadras, com jogo em andamento |
-| 5 | O mesmo com o YouTube tocando | a musica abaixa de forma audivel e volta ao mesmo volume, sem estalo |
-| 6 | "Adicionar som" com um MP3 e "Testar som" | aceito e toca inteiro. Se aparecer "Este Windows nao tem suporte a MP3" (Windows 7 N ou KN), usar WAV |
-| 7 | Repetir o MP3 com um exportado de 30 segundos exatos | aceito; os testes so exercitaram o decodificador do Windows 11 |
-| 8 | "Adicionar som" com um WAV direto do pendrive, tirar o pendrive e testar | toca, porque foi copiado para `sons` |
-| 9 | Olhar a grade na tela do clube, com o Modo Edicao desligado | da para ler os bips e o cadeado de longe; os botoes de manha e tarde cabem |
-| 10 | Desligar o monitor com a musica tocando | a musica continua; se parar, o bip tambem para |
-| 11 | "Testar som" com o Gripo aberto no Chrome | o Gripo continua funcionando |
-| 12 | Quando houver adaptador USB: escolher em "Saida dos bips" e testar | bip sai so por ele, musica segue na saida atual sem abaixar |
-| 13 | Plugar o adaptador com a musica tocando | a musica nao muda de saida sozinha |
-| 14 | (E) Reiniciar o Windows e entrar no usuario | o programa abre sozinho |
-| 15 | (E) Encerrar o processo no Gerenciador de Tarefas | reabre sozinho, com um so icone na bandeja |
-| 16 | (E) "Desligar programa" | fica desligado, o watchdog nao desfaz |
-| 17 | Deixar rodando um dia inteiro, passando da meia-noite | registro com todos os bips na hora certa e celulas sem cadeado religadas |
+- **Ainda nao existem:** watchdog (reabrir sozinho se o processo for encerrado) e 4 ou
+  5 sons de fabrica (hoje ha 2)
+- **Nunca testado no Windows 7:** o programa e o `atualizar.cmd`
