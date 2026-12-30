@@ -69,6 +69,7 @@ namespace PadelAlarm.Desktop.Telas
                 Dispositivos.Recarregar();
                 Sons.Recarregar();
             });
+            _edicao.Tentar(Volume.AdotarDoChrome);
             Atualizar();
         }
 

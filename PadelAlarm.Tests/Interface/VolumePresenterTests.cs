@@ -111,6 +111,33 @@ namespace PadelAlarm.Tests.Interface
             Assert.Equal(40, _cenario.Audio.VolumeMusica);
         }
 
+        [Fact]
+        public void AbrirAAbaAdotaOVolumeDoChromeAbertoDepois()
+        {
+            DesconhecerVolume();
+            _cenario.Presenter.RecarregarListas();
+            Assert.False(_cenario.Audio.VolumeConhecido);
+
+            _cenario.Interface.Audio.VolumeDoChrome = 55;
+            _cenario.Presenter.RecarregarListas();
+
+            Assert.Equal(55, _cenario.View.Volume);
+            Assert.Equal("55%", _cenario.View.ValorDoVolume);
+            Assert.Empty(_cenario.Interface.Chamadas);
+        }
+
+        [Fact]
+        public void AbrirAAbaNaoTrocaOVolumeAindaNaoGravadoPeloDoChrome()
+        {
+            DesconhecerVolume();
+            _cenario.MoverVolume(40);
+            _cenario.Interface.Audio.VolumeDoChrome = 55;
+            _cenario.Presenter.RecarregarListas();
+
+            Assert.Equal(40, _cenario.View.Volume);
+            Assert.False(_cenario.Audio.VolumeConhecido);
+        }
+
         private void DesconhecerVolume()
         {
             _cenario.Interface.Base.Configuracao.Alterar(

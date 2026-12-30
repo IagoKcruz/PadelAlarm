@@ -39,6 +39,18 @@ namespace PadelAlarm.Desktop.Telas
             MostrarValor();
         }
 
+        /// <summary>
+        /// Sem volume gravado, o Chrome aberto depois do programa passa a valer: a barrinha em 100% faria a primeira seta
+        /// jogar a musica para 95%.
+        /// </summary>
+        public void AdotarDoChrome()
+        {
+            if (!_gravacao.Pendente)
+            {
+                VolumeSemConfiguracao.AdotarDoChrome(_configuracaoService, _audioService);
+            }
+        }
+
         /// <summary>O usuario moveu a barrinha.</summary>
         public void VolumeMudou()
         {
