@@ -22,9 +22,13 @@ namespace PadelAlarm.Infrastructure.Storage
             return conteudo;
         }
 
-        public static void Gravar(string caminho, byte[] conteudo)
+        /// <param name="antesDeTrocar">
+        /// So roda com o conteudo novo ja no disco: com o disco cheio, o arquivo anterior nao sai do lugar.
+        /// </param>
+        public static void Gravar(string caminho, byte[] conteudo, Action antesDeTrocar = null)
         {
             string temporario = GravarTemporario(caminho, conteudo);
+            antesDeTrocar?.Invoke();
             Tentar(() => Trocar(temporario, caminho));
         }
 

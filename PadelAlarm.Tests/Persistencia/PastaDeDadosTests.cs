@@ -139,6 +139,7 @@ namespace PadelAlarm.Tests.Persistencia
         [InlineData("config.json.bak")]
         [InlineData("config.json.bak.1")]
         [InlineData("config.v2.bak.json")]
+        [InlineData("config.antes-de-atualizar-1.json")]
         public void QualquerCopiaDeSegurancaMostraQueNaoEAPrimeiraVez(string copia)
         {
             Directory.CreateDirectory(_alternativa.PastaBase);

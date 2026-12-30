@@ -93,6 +93,87 @@ namespace PadelAlarm.Tests.Persistencia
             Assert.Empty(_registro.Falhas);
         }
 
+        [Theory]
+        [InlineData("config.json.bak")]
+        [InlineData("config.json.bak.1")]
+        [InlineData("config.v2.bak.json")]
+        [InlineData("config.antes-de-atualizar-1.json")]
+        public void ArquivoAusenteComCopiaAvisaENaoInventaOVolume(string copia)
+        {
+            string caminhoDaCopia = Path.Combine(_pasta.Caminho, copia);
+            File.WriteAllText(caminhoDaCopia, "copia");
+
+            // O aviso sobrevive a reabrir o app, e a copia nunca e restaurada sozinha.
+            for (int abertura = 0; abertura < 2; abertura++)
+            {
+                JsonConfiguracaoRepository repository = CriarRepository();
+                ConfiguracaoDoApp configuracao = repository.Carregar();
+
+                Assert.Empty(configuracao.Grade.Horarios);
+                Assert.False(configuracao.Audio.VolumeConhecido);
+                Assert.Contains(caminhoDaCopia, repository.AvisoDeLeitura);
+                Assert.DoesNotContain("volumeMusica", File.ReadAllText(_pasta.Config));
+            }
+
+            Assert.Contains(caminhoDaCopia, Assert.Single(_registro.Falhas));
+            Assert.Equal("copia", File.ReadAllText(caminhoDaCopia));
+        }
+
+        [Fact]
+        public void ArquivoAusenteApontaACopiaMaisNova()
+        {
+            string nova = Path.Combine(_pasta.Caminho, "config.antes-de-atualizar-2.json");
+            foreach (string nome in new[] { "config.antes-de-atualizar-1.json", "config.json.bak", "config.v2.bak.json" })
+            {
+                string antiga = Path.Combine(_pasta.Caminho, nome);
+                File.WriteAllText(antiga, "antiga");
+                File.SetLastWriteTimeUtc(antiga, DateTime.UtcNow.AddDays(-1));
+            }
+
+            File.WriteAllText(nova, "nova");
+            JsonConfiguracaoRepository repository = CriarRepository();
+            repository.Carregar();
+
+            Assert.Contains(nova, repository.AvisoDeLeitura);
+        }
+
+        /// <summary>Com o disco cheio, renomear funciona e gravar nao. Uma pasta com o nome do temporario imita isso.</summary>
+        [Fact]
+        public void GravacaoQueFalhaNaoTiraOOriginalDoLugar()
+        {
+            string conteudo = CriarJson(DoisHorarios);
+            File.WriteAllText(_pasta.Config, conteudo);
+            JsonConfiguracaoRepository repository = CriarRepository();
+            using (File.Open(_pasta.Config, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                repository.Carregar();
+            }
+
+            Directory.CreateDirectory(_pasta.Config + ".tmp");
+            Assert.ThrowsAny<Exception>(() => repository.Salvar(new ConfiguracaoDoApp()));
+
+            Assert.Equal(conteudo, File.ReadAllText(_pasta.Config));
+            Assert.False(File.Exists(_pasta.Config + ".bak"));
+            Assert.Equal(2, CriarRepository().Carregar().Grade.Horarios.Count);
+
+            Directory.Delete(_pasta.Config + ".tmp");
+            repository.Salvar(new ConfiguracaoDoApp());
+            Assert.Equal(conteudo, File.ReadAllText(_pasta.Config + ".bak"));
+        }
+
+        [Fact]
+        public void PrimeiraInstalacaoNaoTemAviso()
+        {
+            for (int abertura = 0; abertura < 2; abertura++)
+            {
+                JsonConfiguracaoRepository repository = CriarRepository();
+                Assert.True(repository.Carregar().Audio.VolumeConhecido);
+                Assert.Null(repository.AvisoDeLeitura);
+            }
+
+            Assert.Empty(_registro.Falhas);
+        }
+
         [Fact]
         public void PastaAusenteECriada()
         {

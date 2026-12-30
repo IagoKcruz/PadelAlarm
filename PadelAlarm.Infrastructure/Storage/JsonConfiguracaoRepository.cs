@@ -54,7 +54,7 @@ namespace PadelAlarm.Infrastructure.Storage
             _protecao = null;
             if (!File.Exists(_caminho))
             {
-                return Criar(new ConfiguracaoDoApp());
+                return ComecarSemArquivo();
             }
 
             byte[] conteudo;
@@ -89,12 +89,37 @@ namespace PadelAlarm.Infrastructure.Storage
             }
 
             byte[] conteudo = _serializador.Serializar(configuracao);
-            if (_arquivoPendenteDePreservacao)
+            ArquivoAtomico.Gravar(_caminho, conteudo, () =>
             {
-                PreservarArquivo();
+                if (_arquivoPendenteDePreservacao)
+                {
+                    PreservarArquivo();
+                }
+            });
+        }
+
+        /// <summary>
+        /// Havendo copia, nao e a primeira instalacao: a grade sumiu. A copia pode ser velha, entao quem decide usa-la e o
+        /// clube.
+        /// </summary>
+        private ConfiguracaoDoApp ComecarSemArquivo()
+        {
+            string copia = ObterCopiaMaisNova();
+            if (copia == null)
+            {
+                return Criar(new ConfiguracaoDoApp());
             }
 
-            ArquivoAtomico.Gravar(_caminho, conteudo);
+            AvisoDeLeitura = Modelo.Preencher(Mensagens.GradeSumidaComCopia, copia);
+            _registro.RegistrarFalha(AvisoDeLeitura);
+            return Criar(CriarSemVolume());
+        }
+
+        private string ObterCopiaMaisNova()
+        {
+            string copia = null;
+            ArquivoAtomico.TentarSemLancar(() => copia = _caminhos.ListarCopiasDaConfiguracao().FirstOrDefault());
+            return copia;
         }
 
         private ConfiguracaoDoApp Interpretar(byte[] conteudo)
@@ -120,10 +145,11 @@ namespace PadelAlarm.Infrastructure.Storage
                 GravarMigrada(configuracao, conteudo, saltos);
             }
 
-            if (configuracao.Grade.Horarios.Count == 0 && File.Exists(_caminho + ExtensaoDoInvalido))
+            string copia = configuracao.Grade.Horarios.Count == 0 ? ObterCopiaMaisNova() : null;
+            if (copia != null)
             {
                 // O aviso precisa sobreviver a reabrir o app: o arquivo novo, vazio, ja e valido.
-                AvisoDeLeitura = Modelo.Preencher(Mensagens.GradeVaziaComCopia, _caminho + ExtensaoDoInvalido);
+                AvisoDeLeitura = Modelo.Preencher(Mensagens.GradeVaziaComCopia, copia);
             }
 
             return configuracao;

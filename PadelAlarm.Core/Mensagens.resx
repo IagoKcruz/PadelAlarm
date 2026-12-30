@@ -153,6 +153,9 @@
   <data name="GradeNaoCarregadaComDetalhe" xml:space="preserve">
     <value>{0} Detalhe: {1}</value>
   </data>
+  <data name="GradeSumidaComCopia" xml:space="preserve">
+    <value>A grade não foi carregada: o config.json não está na pasta do PadelAlarm. Nenhum bip toca até os horários serem cadastrados de novo. Há uma cópia anterior em {0}.</value>
+  </data>
   <data name="GradeVaziaComCopia" xml:space="preserve">
     <value>A grade está vazia, e existe uma cópia anterior em {0}. Cadastre os horários de novo ou recupere essa cópia.</value>
   </data>

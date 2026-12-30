@@ -134,9 +134,7 @@ namespace PadelAlarm.Infrastructure.Storage
                 return null;
             }
 
-            string copia = _alternativa.ListarCopiasDaConfiguracao()
-                .OrderByDescending(File.GetLastWriteTimeUtc)
-                .FirstOrDefault();
+            string copia = _alternativa.ListarCopiasDaConfiguracao().FirstOrDefault();
             if (copia == null)
             {
                 // Sem o marcador, o app so nao sabe o que venceu enquanto estava fechado.

@@ -76,10 +76,21 @@ namespace PadelAlarm.Core.Application
                 PastaBase, "config.v" + versao.ToString(CultureInfo.InvariantCulture) + ".bak.json");
         }
 
-        /// <summary>Toda copia anterior do config.json: os backups de versao e os .bak de arquivo com defeito.</summary>
+        /// <summary>
+        /// Toda copia anterior do config.json, da mais nova para a mais velha: os backups de versao, os .bak de arquivo com
+        /// defeito e as que o atualizar.cmd guarda.
+        /// </summary>
         public IReadOnlyList<string> ListarCopiasDaConfiguracao()
         {
-            return Directory.GetFiles(PastaBase, "config*.bak*");
+            if (!Directory.Exists(PastaBase))
+            {
+                return Array.Empty<string>();
+            }
+
+            return Directory.GetFiles(PastaBase, "config*.bak*")
+                .Concat(Directory.GetFiles(PastaBase, "config.antes-de-atualizar-*.json"))
+                .OrderByDescending(File.GetLastWriteTimeUtc)
+                .ToList();
         }
 
         public IReadOnlyList<string> ListarBackupsDeVersao()
