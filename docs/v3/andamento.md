@@ -45,6 +45,8 @@ Confirmado no chat em 29/12/2026, depois das 23h:
   versão a ir para lá, só quando o trabalho terminar.
 - **MVP: volta para a v3.** Substitui a decisão das 21:30 em `DECISOES-DO-IAGO.md`. Valem as restrições do 4.4.
   B7 e B8 mantidas.
+- **Modelos, para gastar menos:** Haiku no `MAPA.md` e em troca de textos; Sonnet na B8, no MVP da Grade e nos
+  documentos; Opus na revisão das telas e em defeito sério. Etapa que falhar duas vezes volta para o Opus.
 - **12.1: sim** à versão restrita. O início automático só se corrige quando o programa apontado não
   existir mais.
 - **Apagar a v1 e a v2 desta máquina quando a v3 terminar.** São as branches `main` (b77df83) e
